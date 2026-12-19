@@ -7,4 +7,4 @@ observAItory aggregates historical statistics from AI-assisted research platform
 crossmatches results that refer to the same problem, and offers a search engine
 over all of them. It is a static site hosted on GitHub Pages, rebuilt by GitHub Actions.
 
-Status: planning. See `spec.md` (coming soon).
+Status: planning. See [`spec.md`](spec.md) for the product spec and [`CLAUDE.md`](CLAUDE.md) for contributor guidance.
