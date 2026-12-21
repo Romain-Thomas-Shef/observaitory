@@ -1,0 +1,154 @@
+---
+/**
+ * The review page (spec.md §6.2, §10.1): close titles on two platforms, for a person to say
+ * whether they are the same work. Only in the dev server; open it with `npm run review`.
+ */
+import "katex/dist/katex.min.css";
+import { existsSync, readFileSync } from "node:fs";
+import { resolve } from "node:path";
+import Page from "../layouts/Page.astro";
+import { renderTitle } from "../lib/math";
+import { OVERRIDES } from "./integration";
+import { decidedPairs, pairKey } from "./overrides";
+import { onlyIn } from "./titles";
+
+interface Side {
+  id: string;
+  platform: string;
+  title: string;
+  url: string;
+  date: string;
+}
+interface Pair {
+  a: Side;
+  b: Side;
+  score: number;
+}
+
+const FILE = resolve(process.cwd(), "../local-data/review/proposals.json");
+const all: Pair[] = existsSync(FILE) ? JSON.parse(readFileSync(FILE, "utf-8")) : [];
+const decided = decidedPairs(existsSync(OVERRIDES) ? readFileSync(OVERRIDES, "utf-8") : "");
+const pairs = all.filter((p) => !decided.has(pairKey([p.a.id, p.b.id])));
+const day = (iso: string) =>
+  new Date(`${iso}T00:00:00Z`).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" });
+---
+
+<Page title="Review proposals: The observAItory" description="Dev only: review title proposals.">
+  <article class="gutter">
+    <header class="read head">
+      <p class="eyebrow">Dev server only</p>
+      <h1>Review proposals</h1>
+      <p class="lede">
+        Works on two platforms whose titles are at least 90% alike (spec §6.2). Each answer is written to
+        <code>data/overrides.yaml</code> at once; commit that file through a PR. A pair left alone stays proposed.
+      </p>
+      <p class="count mono" id="count" data-total={pairs.length}>
+        {pairs.length} to review{all.length > pairs.length && `, ${all.length - pairs.length} decided earlier`}
+      </p>
+      {
+        !existsSync(FILE) && (
+          <p class="lede">
+            No proposals file: start the page with <code>npm run review</code>.
+          </p>
+        )
+      }
+    </header>
+
+    <ol class="plate pairs">
+      {
+        pairs.map((p, i) => (
+          <li class="pair" data-a={p.a.id} data-b={p.b.id} data-score={p.score}>
+            <p class="meta mono">
+              <span>{i + 1}</span>
+              <span>score {p.score}</span>
+            </p>
+            <div class="sides">
+              {[
+                [p.a, p.b],
+                [p.b, p.a],
+              ].map(([s, o]) => (
+                <div class="side">
+                  <p class="mono where">
+                    {s.platform} · {day(s.date)}
+                  </p>
+                  <a class="title" href={s.url} target="_blank" rel="noopener" set:html={renderTitle(s.title)} />
+                  {onlyIn(s.title, o.title).length > 0 && (
+                    <p class="mono only">
+                      Only here: <span>{onlyIn(s.title, o.title).join(" ")}</span>
+                    </p>
+                  )}
+                  <p class="mono id">{s.id}</p>
+                </div>
+              ))}
+            </div>
+            <p class="answer">
+              <button type="button" data-action="match">Same work</button>
+              <button type="button" data-action="split">Different</button>
+              <span class="status" role="status" />
+              <button type="button" class="undo" data-action="undo" hidden>Undo</button>
+            </p>
+          </li>
+        ))
+      }
+    </ol>
+  </article>
+</Page>
+
+<style>
+  .head { padding-top: clamp(2rem, 6vh, 4rem); }
+  .count { margin-top: 18px; color: var(--muted); }
+  code { font-family: var(--f-mono); font-size: 0.85em; background: var(--wash); padding: 1px 4px; border-radius: var(--radius); }
+  .pairs { list-style: none; padding: 0; margin-top: 2.5rem; margin-bottom: 4rem; }
+  .pair { border-top: 1px solid var(--rule); padding: 18px 0 20px; }
+  .meta { display: flex; gap: 16px; color: var(--muted); }
+  .sides { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; margin-top: 10px; }
+  .where, .id, .only { color: var(--muted); }
+  .only { margin-top: 6px; }
+  .only span { color: var(--accent); }
+  .id { margin-top: 6px; overflow-wrap: anywhere; }
+  .title { display: block; margin-top: 4px; font-size: 1.08rem; line-height: 1.35; }
+  .answer { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-top: 14px; }
+  button { padding: 4px 12px; border: 1px solid var(--rule); border-radius: var(--radius); background: transparent; color: var(--ink); font-family: var(--f-ui); font-size: 0.95rem; cursor: pointer; }
+  button:hover { background: var(--wash); }
+  button:disabled { cursor: default; opacity: 0.45; background: transparent; }
+  .status { font-family: var(--f-ui); color: var(--accent); }
+  .pair.done .sides { opacity: 0.55; }
+  @media (max-width: 640px) {
+    .sides { grid-template-columns: 1fr; gap: 14px; }
+  }
+</style>
+
+<script>
+  const count = document.getElementById("count")!;
+  const total = Number(count.dataset.total);
+  const said = { match: "Saved: same work", split: "Saved: different" } as Record<string, string>;
+
+  function left() {
+    const done = document.querySelectorAll(".pair.done").length;
+    count.textContent = `${total - done} to review, ${done} answered on this visit`;
+  }
+
+  for (const pair of document.querySelectorAll<HTMLElement>(".pair")) {
+    const status = pair.querySelector<HTMLElement>(".status")!;
+    const undo = pair.querySelector<HTMLButtonElement>(".undo")!;
+    const answers = [...pair.querySelectorAll<HTMLButtonElement>("button:not(.undo)")];
+    for (const button of pair.querySelectorAll<HTMLButtonElement>("button")) {
+      button.addEventListener("click", async () => {
+        const action = button.dataset.action!;
+        const records = [pair.dataset.a, pair.dataset.b];
+        const body = JSON.stringify({ action, records, score: Number(pair.dataset.score) });
+        const response = await fetch("/review/save", { method: "POST", body }).catch(() => undefined);
+        if (!response?.ok) {
+          status.textContent = `Not saved: ${response ? await response.text() : "the dev server is not answering"}`;
+          return;
+        }
+        const done = action !== "undo";
+        pair.classList.toggle("done", done);
+        status.textContent = done ? said[action] : "";
+        undo.hidden = !done;
+        for (const answer of answers) answer.disabled = done;
+        left();
+      });
+    }
+  }
+</script>
