@@ -29,9 +29,18 @@ const fonts =
     <meta name="color-scheme" content="dark light" />
     <script is:inline>
       // Before anything is drawn, so a page never flashes in the wrong theme. Dark unless light was chosen.
-      try {
-        if (localStorage.getItem("theme") === "light") document.documentElement.dataset.theme = "light";
-      } catch {}
+      // With ?embed=<n>, the page shows only its figure n, for another website (spec.md §8.2.5): light
+      // unless ?theme=dark, as most pages around it are light.
+      const params = new URLSearchParams(location.search);
+      const embedded = /^\d+$/.test(params.get("embed") ?? "");
+      if (embedded) {
+        document.documentElement.classList.add("embed");
+        if (params.get("theme") !== "dark") document.documentElement.dataset.theme = "light";
+      } else {
+        try {
+          if (localStorage.getItem("theme") === "light") document.documentElement.dataset.theme = "light";
+        } catch {}
+      }
       // Links to other websites open in a new tab (spec.md §8.2.4), also those drawn after the page loads.
       document.addEventListener(
         "click",
@@ -45,12 +54,30 @@ const fonts =
             return;
           }
           const ours = url.host === location.host || url.hostname === "observaitory.org" || url.hostname === "www.observaitory.org";
-          if (ours || !/^https?:$/.test(url.protocol)) return;
+          // In a frame on another website, every link opens a new tab, so the reader keeps that page.
+          if ((ours && !embedded) || !/^https?:$/.test(url.protocol)) return;
           link.setAttribute("target", "_blank");
           link.setAttribute("rel", "noopener");
         },
         true,
       );
+      // Embedded: every part of the page but the figure's plate, and what it opens, is hidden.
+      if (embedded) {
+        document.addEventListener("DOMContentLoaded", () => {
+          const main = document.getElementById("main");
+          const figure = main?.querySelector(`figure[data-number="${params.get("embed")}"]`);
+          if (!main || !figure) return;
+          const keep = [figure.closest(".plate") ?? figure, ...main.querySelectorAll("[data-embed-keep]")];
+          for (const element of keep) {
+            for (let node = element; node && node !== main; node = node.parentElement) {
+              for (const sibling of node.parentElement?.children ?? []) {
+                if (!keep.some((k) => sibling.contains(k))) sibling.classList.add("embed-off");
+              }
+            }
+          }
+          document.documentElement.classList.add("embed-ready");
+        });
+      }
     </script>
     <title>{title}</title>
     <meta name="description" content={description} />
@@ -79,3 +106,17 @@ const fonts =
     <Footer />
   </body>
 </html>
+
+<style is:global>
+  /* ?embed=<n>: the logo and name, then the figure alone (spec.md §8.2.5). */
+  html.embed body { background: transparent; }
+  html.embed .skip, html.embed footer, html.embed .notice, html.embed header nav, html.embed #theme { display: none; }
+  html.embed header .bar { padding-block: 8px 0; }
+  html.embed header .home { font-size: 1.05rem; gap: 8px; }
+  html.embed header .home svg { width: 22px; height: 22px; }
+  html.embed main { visibility: hidden; }
+  html.embed.embed-ready main { visibility: visible; }
+  html.embed .embed-off { display: none !important; }
+  html.embed main section { padding-block: 0; }
+  html.embed .embed-open, html.embed .embed-panel { display: none; }
+</style>

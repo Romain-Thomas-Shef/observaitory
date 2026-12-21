@@ -49,7 +49,7 @@ const data = { ...strip, example: dataKind === "example" };
   </div>
 
   <div class="plate">
-    <Figure number={1} example={dataKind === "example"}>
+    <Figure number={1} example={dataKind === "example"} embed={{ title: "OEIS sequences, by block", height: 2540 }}>
       <Fragment slot="content">
         <div class="controls" role="group" aria-label="Colour by">
           <span>Colour by</span>
@@ -64,7 +64,7 @@ const data = { ...strip, example: dataKind === "example" };
     </Figure>
   </div>
 
-  <section class="read works" id="works" hidden aria-live="polite"></section>
+  <section class="read works" id="works" hidden aria-live="polite" data-embed-keep></section>
 
   <div class="read notes">
     <h2>What this figure shows</h2>

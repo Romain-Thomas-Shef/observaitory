@@ -52,7 +52,7 @@ const data = {
   </div>
 
   <div class="plate">
-    <Figure number={1} example={dataKind === "example"}>
+    <Figure number={1} example={dataKind === "example"} embed={{ title: "The Erdős board", height: 2070 }}>
       <Fragment slot="content">
         <div class="controls" role="group" aria-label="Colour by">
           <span>Colour by</span>
@@ -68,7 +68,7 @@ const data = {
     </Figure>
   </div>
 
-  <section class="read works" id="works" hidden aria-live="polite"></section>
+  <section class="read works" id="works" hidden aria-live="polite" data-embed-keep></section>
 
   <div class="read notes">
     <h2>What this board shows</h2>

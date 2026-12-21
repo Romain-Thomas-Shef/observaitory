@@ -47,7 +47,7 @@ const platforms = names.length > 1 ? `${names.slice(0, -1).join(", ")} and ${nam
   </div>
 
   <div class="plate">
-    <Figure number={1} example={example}>
+    <Figure number={1} example={example} embed={{ title: "Mathematics, by area", height: 1250 }}>
       <Fragment slot="content">
         <AreaTiles areas={data.areas} total={data.total} label="Contributions in mathematics by arXiv area, most first" />
       </Fragment>

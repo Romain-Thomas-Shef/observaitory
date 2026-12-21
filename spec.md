@@ -339,7 +339,8 @@ Figure 1 can be shown in other websites (decided 2026-12-21). Its caption ends w
 - **The embed page**, `/embed/growth/`, holds the figure alone: no menu or footer. Above it, the logo and the site's name link to the front page. The figure works as on the front page (ranges, line switches, scale, events), and the list of events folds away under "The numbered events", so the figure fits a frame of modest height. Its caption has no embed link.
 - It updates with the site, and its links open in a new tab, so a reader never leaves the page around it inside the frame.
 - Light colours unless the address asks for `?theme=dark`, as most pages around it are light; its background is transparent. It is not indexed by search engines, and names the front page as the main version. Visits are counted as on every page (§8.2.3).
-- Other figures, and a dated image of a figure for papers and talks, may follow on the same model.
+- **Every observation's figures** can be embedded too (decided 2026-12-21), with "Embed this figure" at the end of each caption. Their embed address is the observation's own page with `?embed=<figure number>`, such as `/observations/erdos/?embed=1`: the page then shows only that figure's plate (with what belongs to it, such as the list that opens when a cell is chosen), under the logo and the site's name, and with the same colours, links and visits as the embed page of Figure 1. The page's canonical address stays the one without `?embed`, so search engines do not list it twice.
+- Platform pages, and a dated image of a figure for papers and talks, may follow on the same model.
 
 ### 8.3 Budgets
 - First load of `/` under 300 KB transferred, excluding fonts.
