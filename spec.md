@@ -336,6 +336,8 @@ The front page, each platform's page and each observation has one small share ic
 ### 8.2.3 Visits
 Visits are counted with Cloudflare Web Analytics (decided 2026-12-20): its script, loaded from `static.cloudflareinsights.com` on every page, sends each page view (address, referrer, browser, country) to Cloudflare, with no cookie and no identifier that follows a visitor across sites. It is only in the build of the official site, never in a dev server or with example or local data, so test runs are not counted. Its token is public, as it is in every page.
 
+**Follow.** The footer of every page links to the project's Bluesky account, @observaitory.org (decided 2026-12-21).
+
 **Privacy note.** The footer of every page says, in one line, that visits are counted with Cloudflare Web Analytics, without cookies (shortened at the maintainer's request, 2026-12-20).
 
 ### 8.2.4 Links to other websites
