@@ -1,11 +1,11 @@
 ---
-/** One tile per area, from the most contributions to the fewest, shaded in proportion, each a link
- * to the search with that area chosen (spec.md §8.4). */
+/** One tile per area, from the most contributions to the fewest, shaded in proportion, with those of
+ * the last 7 days, each a link to the search with that area chosen (spec.md §8.4). */
 import { shade, share } from "../lib/areas";
 import { formatCount } from "../lib/overview";
 
 interface Props {
-  areas: [string, string, number][];
+  areas: [string, string, number, number][];
   total: number;
   label: string;
 }
@@ -14,11 +14,12 @@ const largest = areas[0]?.[2] ?? 1;
 ---
 
 <ul class="tiles" aria-label={label}>
-  {areas.map(([code, name, count]) => (
+  {areas.map(([code, name, count, week]) => (
     <li style={`--shade: ${shade(count, largest)}%`}>
       <a href={`/search/#area=${code}`} title={`See the ${formatCount(count)} contributions in the search`}>
         <span class="name">{name}<code>{code}</code></span>
         <span class="n">{formatCount(count)}<small>{share(count, total)}</small></span>
+        <span class="week">+{formatCount(week)} in 7 days</span>
       </a>
     </li>
   ))}
@@ -34,6 +35,7 @@ const largest = areas[0]?.[2] ?? 1;
   .name code { display: block; margin-top: 2px; font: 0.68rem var(--f-mono); }
   .n { margin-top: 8px; font: 1.25rem var(--f-mono); letter-spacing: -0.02em; }
   .n small { margin-left: 6px; font-size: 0.72rem; letter-spacing: 0; }
+  .week { margin-top: 2px; font: 0.72rem var(--f-mono); color: color-mix(in srgb, var(--text) 62%, transparent); }
   @media (max-width: 640px) {
     .tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); }
     .tiles a { min-height: 84px; padding: 9px 10px; }

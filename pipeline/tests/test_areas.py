@@ -86,9 +86,9 @@ def test_mathematics(tmp_path: Path) -> None:
     # h1, h2, p1 (its first class), a1, k1, l1, l3
     assert out["total"] == 7
     assert out["areas"][:3] == [
-        ["math.CO", "Combinatorics", 3],
-        ["math.NT", "Number theory", 3],
-        ["math.AP", "Analysis of PDEs", 1],
+        ["math.CO", "Combinatorics", 3, 0],
+        ["math.NT", "Number theory", 3, 0],
+        ["math.AP", "Analysis of PDEs", 1, 0],
     ]
     assert out["uncategorised"] == 1
     assert out["elsewhere"] == 1  # l2, in computer science only
@@ -101,9 +101,9 @@ def test_computer_science(tmp_path: Path) -> None:
     # h3, p2, x1, l3
     assert out["total"] == 4
     assert out["areas"] == [
-        ["cs.CC", "Computational complexity", 2],
-        ["cs.DS", "Data structures and algorithms", 1],
-        ["cs.LG", "Machine learning", 1],
+        ["cs.CC", "Computational complexity", 2, 0],
+        ["cs.DS", "Data structures and algorithms", 1, 0],
+        ["cs.LG", "Machine learning", 1, 0],
     ]
     assert out["known"] == 40
     # Only "Computer science", or Left to Solve's "Computer Science" alone: no area.
@@ -130,8 +130,22 @@ def test_a_copy_counts_once_under_the_first_posting_with_an_area(tmp_path: Path)
     )
     out = files(sources(tmp_path), records, [work], END, areas.default())["mathematics.json"]
     assert out["total"] == 1
-    assert out["areas"] == [["math.NT", "Number theory", 1]]
+    assert out["areas"] == [["math.NT", "Number theory", 1, 0]]
     assert out["copies"] == 1
+
+
+def test_the_last_seven_days(tmp_path: Path) -> None:
+    records = [
+        # Before the 7 days, which end on the last full day (20 January) and start on the 14th.
+        at("hexagon", "h1", identifiers=["subject: math.NT"], published_at=utc(13, 23)),
+        at("hexagon", "h2", identifiers=["subject: math.NT"], published_at=utc(14, 0)),
+        at("hexagon", "h3", identifiers=["subject: math.NT"], published_at=utc(20, 23)),
+        # After the last full day: in neither count.
+        at("hexagon", "h4", identifiers=["subject: math.NT"], published_at=utc(21, 0)),
+        at("askully", "k1", subfield="Combinatorics (math.CO)", published_at=utc(2)),
+    ]
+    out = files(sources(tmp_path), records, [], END, areas.default())["mathematics.json"]
+    assert out["areas"] == [["math.NT", "Number theory", 3, 2], ["math.CO", "Combinatorics", 1, 0]]
 
 
 def test_build_gives_each_area_its_counted_records(tmp_path: Path) -> None:
@@ -140,5 +154,5 @@ def test_build_gives_each_area_its_counted_records(tmp_path: Path) -> None:
     assert built.members["cs.CC"] == ["hexagon:h3", "lefttosolve:l3"]
     assert built.names["cs.LG"] == "Machine learning"
     for name, data in built.files.items():
-        counts = {code: n for code, _, n in data["areas"]}
+        counts = {code: n for code, _, n, _ in data["areas"]}
         assert counts == {code: len(built.members[code]) for code in counts}, name

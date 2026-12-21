@@ -9,7 +9,7 @@ import re
 from collections import Counter
 from collections.abc import Iterable, Mapping
 from dataclasses import dataclass
-from datetime import date
+from datetime import date, timedelta
 from functools import cache
 from pathlib import Path
 from typing import Any
@@ -161,6 +161,9 @@ def _field_file(
         skip.update(r.record_id for r in [r for r in members if r.record_id in found][1:])
 
     count: Counter[str] = Counter()
+    # Contributions of the last 7 days, the last full day included, as "in 7 days" elsewhere.
+    week: Counter[str] = Counter()
+    first_day = end - timedelta(days=6)
     per_source: Counter[str] = Counter()
     members: dict[str, list[str]] = {}
     for record_id, mine in found.items():
@@ -168,6 +171,8 @@ def _field_file(
             continue
         per_source[by_id[record_id].source] += 1
         count.update(mine)
+        if _published(by_id[record_id]) >= first_day:
+            week.update(mine)
         for area in mine:
             members.setdefault(area, []).append(record_id)
     order = sorted(count, key=lambda a: (-count[a], a))
@@ -180,7 +185,8 @@ def _field_file(
         "until": end.isoformat(),
         "total": sum(per_source.values()),
         "known": len(field.names),
-        "areas": [[a, field.names[a], count[a]] for a in order],
+        # Code, name, contributions, and those of the last 7 days.
+        "areas": [[a, field.names[a], count[a], week[a]] for a in order],
         "sources": named(per_source),
         "copies": len(skip),
         "noArea": named(no_area),

@@ -333,5 +333,5 @@ def test_each_area_has_a_file_with_the_records_its_tile_counts(tmp_path: Path) -
     assert files.files["areas/cs.cc.json"] == [0]
     assert {"key": "math.NT", "name": "Number theory"} in files.files["meta.json"]["areas"]
     assert len(files.files["meta.json"]["areas"]) == 3
-    tiles = {code: n for code, _, n in by_area.files["mathematics.json"]["areas"]}
+    tiles = {code: n for code, _, n, _ in by_area.files["mathematics.json"]["areas"]}
     assert tiles == {"math.NT": 2, "math.AP": 1}

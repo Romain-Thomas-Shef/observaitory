@@ -5,8 +5,8 @@ export interface Areas {
   /** Contributions counted, and how many areas arXiv has. */
   total: number;
   known: number;
-  /** Code, arXiv's name, contributions; most first. */
-  areas: [string, string, number][];
+  /** Code, arXiv's name, contributions, and those of the last 7 days; most first. */
+  areas: [string, string, number, number][];
   /** Contributions counted from each platform, most first. */
   sources: [string, number][];
   /** Later postings of a work already counted. */
@@ -36,10 +36,11 @@ export function share(count: number, total: number): string {
 
 /** Made-up areas, the same on every build. */
 export function exampleAreas(until: string): Areas {
-  const areas: [string, string, number][] = Array.from({ length: 12 }, (_, i) => [
+  const areas: [string, string, number, number][] = Array.from({ length: 12 }, (_, i) => [
     `math.E${String.fromCharCode(65 + i)}`,
     `Example area ${i + 1}`,
     Math.round(4000 / (i + 1) ** 1.4),
+    Math.round(400 / (i + 1) ** 1.6),
   ]);
   return {
     until,
