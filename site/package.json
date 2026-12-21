@@ -12,6 +12,8 @@
     "dev:example": "OBSERVAITORY_DATA=example astro dev",
     "predev:local": "npm run search -- --data local",
     "dev:local": "OBSERVAITORY_DATA=local astro dev",
+    "prereview": "npm run search && cd .. && uv run python -m pipeline.review",
+    "review": "astro dev --open /review",
     "prebuild": "npm run search",
     "build": "astro build",
     "search": "cd .. && uv run python -m pipeline.search",
