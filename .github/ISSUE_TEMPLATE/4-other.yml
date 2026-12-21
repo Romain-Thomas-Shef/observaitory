@@ -1,0 +1,9 @@
+name: Something else
+description: A question, an idea for the site, or a problem with the code.
+body:
+  - type: textarea
+    id: details
+    attributes:
+      label: What is it about?
+    validations:
+      required: true
