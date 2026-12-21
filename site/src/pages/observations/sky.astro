@@ -51,7 +51,7 @@ const inline = example ? sky : null;
   </div>
 
   <div class="plate">
-    <Figure number={1} example={example}>
+    <Figure number={1} example={example} embed={{ title: "The sky of AI-assisted astronomy", height: 610 }}>
       <Fragment slot="content">
         <div class="controls">
           <span role="group" aria-label="Colour by">
@@ -79,11 +79,11 @@ const inline = example ? sky : null;
     </Figure>
   </div>
 
-  <section class="read works" id="works" hidden aria-live="polite"></section>
+  <section class="read works" id="works" hidden aria-live="polite" data-embed-keep></section>
 
   {named.length > 0 && (
     <div class="plate second">
-      <Figure number={2} example={example}>
+      <Figure number={2} example={example} embed={{ title: "Catalogues and surveys named in AI-assisted astronomy", height: 720 }}>
         <dl slot="content" class="bars">
           {named.map(([name, count]) => (
             <div>
