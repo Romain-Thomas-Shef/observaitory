@@ -6,28 +6,21 @@ model, over time", every source is added together.
 """
 
 from collections import Counter
-from collections.abc import Iterable, Mapping
+from collections.abc import Iterable
 from datetime import date, timedelta
 from typing import Any
 
 from pipeline import ai_models
 from pipeline.ai_weeks import MIN, _monday
 from pipeline.build import _published
-from pipeline.config import Source
 from pipeline.records import Record
 
 
-def files(
-    sources: Mapping[str, Source],
-    records: Iterable[Record],
-    end: date,
-    catalogue: ai_models.Catalogue,
-) -> dict[str, Any]:
+def files(records: Iterable[Record], end: date, catalogue: ai_models.Catalogue) -> dict[str, Any]:
     """`open.json`, for the active records up to `end`."""
     # By week: contributions naming a model, those naming open models only, and those naming
     # open models beside closed ones.
     weeks: dict[date, list[int]] = {}
-    by_source: dict[str, list[int]] = {}
     by_model: Counter[str] = Counter()
     for record in records:
         if record.status != "active" or _published(record) > end:
@@ -38,13 +31,10 @@ def files(
             continue
         open_ = [n for n in models if n.weights]
         kind = 0 if not open_ else 1 if len(open_) == len(models) else 2
-        for row in (
-            weeks.setdefault(_monday(_published(record)), [0, 0, 0]),
-            by_source.setdefault(record.source, [0, 0, 0]),
-        ):
-            row[0] += 1
-            if kind:
-                row[kind] += 1
+        row = weeks.setdefault(_monday(_published(record)), [0, 0, 0])
+        row[0] += 1
+        if kind:
+            row[kind] += 1
         by_model.update(n.name for n in open_)
     enough = [w for w, row in weeks.items() if row[0] >= MIN]
     if not enough:
@@ -61,11 +51,6 @@ def files(
             "min": MIN,
             "weeks": [w.isoformat() for w in mondays],
             "all": [weeks.get(w, [0, 0, 0]) for w in mondays],
-            "sources": [
-                {"key": k, "name": sources[k].name, "counts": by_source[k]}
-                for k in sources
-                if by_source.get(k, [0, 0, 0])[1] + by_source.get(k, [0, 0, 0])[2]
-            ],
             "models": sorted(
                 (
                     {

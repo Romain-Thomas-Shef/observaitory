@@ -291,7 +291,7 @@ def build_search(
     ai = (
         ai_weeks.files(sources, records, end, catalogue)
         | ai_pairs.files(sources, records, end, catalogue)
-        | ai_open.files(sources, records, end, catalogue)
+        | ai_open.files(records, end, catalogue)
     )
     Files(ai).write(out.parent / "ai")
     Files(by_area.files).write(out.parent / "areas")
