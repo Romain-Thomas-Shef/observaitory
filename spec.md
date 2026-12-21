@@ -486,6 +486,7 @@ The whole pipeline and the site run on the maintainer's computer, with real data
   - The entry has the record ids and the day of the request, and nothing else: no title, name or reason, as the file is public. CI checks that each id is one we hold.
   - Copies on other sources and follow-ups are records of their own, listed too when the request covers them.
   - Snapshots already published are never edited, so the item stays in the repository's history. The Method page says so.
+- **Issue forms** (decided 2026-12-21). New issues open from forms in `.github/ISSUE_TEMPLATE/`, one per thing the footer and the Method page ask for: suggest a platform, report an error in the data, ask for an item to be removed; and a fourth for anything else. Blank issues are turned off, and the template picker gives the email address for what should not be public. The forms ask for links and facts, never for names; GitHub already shows who opened an issue. The removal form says that issues are public. Each form adds its label (`platform`, `data error`, `removal`). The footer and the Method page link straight to the form picker (`/issues/new/choose`).
 - Licence: code under MIT; derived data under CC BY 4.0, subject to each source's own terms (compatibility checked per source, Q8). Left to Solve's records are under CC BY-SA 4.0, as some of their titles are.
 
 ## 12. Decisions and open questions

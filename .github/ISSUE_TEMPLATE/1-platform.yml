@@ -1,0 +1,60 @@
+name: Suggest a platform
+description: A place where AI-assisted research results are posted, for us to follow.
+title: "Platform: "
+labels: ["platform"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        We follow places where AI-assisted results are **posted**: papers, proofs, solved problems, sequences and the like.
+        Catalogues of results posted elsewhere, or lists that give each result a verdict, are not tracked.
+        Each suggestion is checked by hand before it is added.
+  - type: input
+    id: name
+    attributes:
+      label: Name of the platform
+    validations:
+      required: true
+  - type: input
+    id: link
+    attributes:
+      label: Link
+      placeholder: https://
+    validations:
+      required: true
+  - type: dropdown
+    id: kind
+    attributes:
+      label: What is posted there
+      multiple: true
+      options:
+        - Papers or preprints
+        - Proofs
+        - Solved problems
+        - Sequences or other data
+        - Something else
+    validations:
+      required: true
+  - type: dropdown
+    id: fields
+    attributes:
+      label: Fields
+      multiple: true
+      options:
+        - Mathematics
+        - Computer science
+        - Astronomy
+        - Physics
+        - Other
+    validations:
+      required: true
+  - type: textarea
+    id: access
+    attributes:
+      label: How its content can be reached, if you know
+      description: An API, a GitHub repository, a page listing everything, a data dump…
+  - type: textarea
+    id: more
+    attributes:
+      label: Anything else
+      description: Its licence, since when it exists, whether it is still active, how many results it holds.

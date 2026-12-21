@@ -1,0 +1,38 @@
+name: Report an error in the data
+description: A wrong count, date or link, a wrong match, or a contribution missing or listed twice.
+title: "Error: "
+labels: ["data error"]
+body:
+  - type: input
+    id: page
+    attributes:
+      label: Page with the error
+      description: The link to the page on observaitory.org.
+      placeholder: https://observaitory.org/
+    validations:
+      required: true
+  - type: dropdown
+    id: kind
+    attributes:
+      label: What is wrong
+      options:
+        - A count
+        - A date
+        - A wrong match between platforms
+        - A contribution missing
+        - A contribution listed twice
+        - A broken link
+        - Something else
+    validations:
+      required: true
+  - type: textarea
+    id: details
+    attributes:
+      label: What you see, and what it should be
+    validations:
+      required: true
+  - type: textarea
+    id: check
+    attributes:
+      label: Where it can be checked
+      description: A link to the platform's own page, for example.

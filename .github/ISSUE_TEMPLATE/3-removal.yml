@@ -1,0 +1,32 @@
+name: Ask for an item to be removed
+description: For an author or a platform that wants one of its items left out of the site.
+title: "Removal: "
+labels: ["removal"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        **This issue will be public.** If you would rather not ask in public, write to [admin@observaitory.org](mailto:admin@observaitory.org) instead.
+
+        Once removed, an item is left out of every page, total, search and observation. Snapshots already published are never edited, so it stays in the repository's history; see the [Method page](https://observaitory.org/method/).
+  - type: textarea
+    id: items
+    attributes:
+      label: The items
+      description: For each, its link on observaitory.org or on the platform. One per line.
+    validations:
+      required: true
+  - type: dropdown
+    id: who
+    attributes:
+      label: You are asking as
+      options:
+        - An author of the item
+        - The platform
+        - Someone else
+    validations:
+      required: true
+  - type: textarea
+    id: reason
+    attributes:
+      label: Reason (optional)
