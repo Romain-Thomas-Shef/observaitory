@@ -1,0 +1,12 @@
+---
+/** Figure 1 alone, for other websites (spec.md §8.2.5). */
+import GrowthFigure from "../../components/GrowthFigure.astro";
+import Embed from "../../layouts/Embed.astro";
+import { loadOverview } from "../../lib/data";
+
+const data = loadOverview();
+---
+
+<Embed title="Contributions over time: The observAItory" home="/">
+  <GrowthFigure data={data} embedded />
+</Embed>

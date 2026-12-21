@@ -1,9 +1,8 @@
 ---
-import Figure from "../components/Figure.astro";
+import GrowthFigure from "../components/GrowthFigure.astro";
 import Notice from "../components/Notice.astro";
 import Share from "../components/Share.astro";
 import Page from "../layouts/Page.astro";
-import { embed } from "../lib/embed";
 import { dataKind, loadOverview } from "../lib/data";
 import {
   HIGHLIGHTED,
@@ -13,7 +12,6 @@ import {
   growth,
   sourceColors,
   largestSources,
-  rangesFor,
 } from "../lib/overview";
 import { overviewDescription } from "../lib/previews";
 
@@ -21,11 +19,6 @@ const data = loadOverview();
 
 const largest = largestSources(data, HIGHLIGHTED);
 const colors = sourceColors(data);
-const range = `${formatDate(data.dates[0])} to ${formatDate(data.dates.at(-1)!)}`;
-const summary = (items: { name: string; count: number }[]) =>
-  items.map((i) => `${i.name} ${formatCount(i.count)}`).join(", ");
-const ranges = rangesFor(data);
-const latest = largest.map((s) => ({ name: s.name, count: s.cumulative.at(-1)! }));
 ---
 
 <Page
@@ -61,43 +54,7 @@ const latest = largest.map((s) => ({ name: s.name, count: s.cumulative.at(-1)! }
       <p class="lede">How each platform has grown, day by day{data.events.length > 0 && ", next to the main AI events"}.</p>
     </div>
     <div class="plate">
-      <Figure number={1} example={dataKind === "example"}>
-        <Fragment slot="content">
-          <div class="controls">
-            {data.events.length > 0 && (
-              <button type="button" id="events-switch" aria-pressed="true">Events</button>
-            )}
-            {ranges.length > 0 && (
-              <div role="group" aria-label="Date range">
-                <button type="button" data-range="all" aria-pressed="true">All</button>
-                {ranges.map((n) => (
-                  <button type="button" data-range={n} aria-pressed="false">{n} {n === 1 ? "month" : "months"}</button>
-                ))}
-              </div>
-            )}
-            <div role="group" aria-label="Vertical scale">
-              <button type="button" data-scale="log" aria-pressed="true">Log</button>
-              <button type="button" data-scale="linear" aria-pressed="false">Linear</button>
-            </div>
-          </div>
-          <div
-            id="growth"
-            role="img"
-            aria-label={`Cumulative contributions per platform at each daily snapshot, ${range}. Largest: ${summary(latest)}.`}
-          ></div>
-        </Fragment>
-        Timeline of contributions: the running total of each platform, day by day, one line per platform.{data.events.length > 0 && " The numbered dashed lines mark AI events, listed below; Events hides them."} Data up to {formatDate(data.snapshot)}.
-      </Figure>
-      <ol id="events">
-        {data.events.map(({ date, title, url }, i) => (
-          <li>
-            <span class="number" aria-hidden="true">{i + 1}</span>
-            <time datetime={date}>{formatDate(date)}</time>
-            <a href={url}>{title}</a>
-          </li>
-        ))}
-      </ol>
-      <noscript><p class="lede">The figure needs JavaScript.</p></noscript>
+      <GrowthFigure data={data} />
     </div>
   </section>
 
@@ -130,12 +87,9 @@ const latest = largest.map((s) => ({ name: s.name, count: s.cumulative.at(-1)! }
     </div>
   </section>
 
-  <script is:inline type="application/json" id="overview-data" set:html={embed(data)} />
 </Page>
 
 <script>
-  import "../scripts/charts";
-
   // The search page reads its search from the part of the address after "#", which is never sent to a server.
   const find = document.querySelector<HTMLFormElement>("#find")!;
   find.addEventListener("submit", (e) => {
@@ -175,29 +129,9 @@ const latest = largest.map((s) => ({ name: s.name, count: s.cumulative.at(-1)! }
   .ledger-note a { white-space: nowrap; }
   .detail { font-family: var(--f-ui); font-size: 0.92rem; line-height: 1.35; color: var(--muted); }
 
-  .controls { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 6px 18px; }
-  .controls div { display: flex; gap: 2px; }
-  .controls button { padding: 3px 10px; border: 1px solid transparent; border-radius: var(--radius); background: transparent; color: var(--muted); font-family: var(--f-ui); font-size: 0.92rem; cursor: pointer; }
-  .controls button:hover { color: var(--ink); }
-  .controls button[aria-pressed="true"] { border-color: var(--rule); background: var(--wash); color: var(--ink); }
-  #growth { min-height: 410px; }
-  #growth :global(.key) { display: flex; flex-wrap: wrap; gap: 6px 16px; margin: 10px 0 0; padding: 0; list-style: none; font-family: var(--f-mono); font-size: 0.75rem; color: var(--muted); }
-  #growth :global(.key button) { display: flex; align-items: center; gap: 6px; padding: 0; border: 0; background: none; color: inherit; font: inherit; cursor: pointer; }
-  #growth :global(.switch) { cursor: pointer; }
-  #growth :global(.switch:focus-visible) { outline: 1px solid var(--ink); }
-  #growth :global([aria-pressed="false"]) { opacity: 0.4; text-decoration: line-through; }
-  #growth :global(.key i) { width: 14px; height: 3px; border-radius: 2px; }
-  #events { display: grid; grid-template-columns: 1fr 1fr; gap: 6px 28px; margin: 14px 0 0; padding: 0; list-style: none; font-family: var(--f-ui); font-size: 0.95rem; line-height: 1.4; }
-  #events[hidden], #events li[hidden] { display: none; }
-  #events li { display: grid; grid-template-columns: 18px 8.5rem 1fr; gap: 0 10px; align-items: baseline; }
-  #events time { color: var(--muted); }
-  .number { display: inline-grid; place-items: center; width: 18px; height: 18px; border: 1px solid var(--muted); border-radius: 50%; font-family: var(--f-mono); font-size: 0.66rem; line-height: 1; }
 
 
   @media (max-width: 760px) {
-    #events { grid-template-columns: 1fr; gap: 10px; }
-    #events li { grid-template-columns: 18px 1fr; }
-    #events a { grid-column: 2; }
     .ledger { grid-auto-flow: row; grid-template-columns: 1fr 1fr; }
     .ledger div:last-child:nth-child(odd) { grid-column: 1 / -1; }
     .ledger div + div:nth-child(odd) { padding-left: 0; border-left: 0; }

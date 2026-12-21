@@ -1,0 +1,58 @@
+---
+/**
+ * A figure alone, for other websites to show in a frame (spec.md §8.2.5): no menu or footer. Light
+ * colours unless the address asks for ?theme=dark, as most pages around it are light. Not indexed:
+ * the figure's own page is the one to find.
+ */
+import "../styles/global.css";
+import Brand from "../components/Brand.astro";
+import Logo from "../components/Logo.astro";
+import { dataKind } from "../lib/data";
+
+interface Props {
+  title: string;
+  /** The page on the site where the figure belongs. */
+  home: string;
+}
+const { title, home } = Astro.props;
+const analytics = import.meta.env.PROD && dataKind === "official";
+const BEACON = '{"token": "2951892dd0324997ab1a5a3a0a8abf7f"}';
+const fonts =
+  "https://fonts.googleapis.com/css2?family=Alegreya:wght@400;500&family=JetBrains+Mono:wght@400;500&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400&family=Quattrocento:wght@400;700&display=swap";
+---
+
+<!doctype html>
+<html lang="en-GB" data-theme="light">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex" />
+    <script is:inline>
+      if (new URLSearchParams(location.search).get("theme") === "dark") delete document.documentElement.dataset.theme;
+    </script>
+    <title>{title}</title>
+    <link rel="canonical" href={new URL(home, Astro.site).href} />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link rel="stylesheet" href={fonts} />
+    {analytics && <script is:inline type="module" src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon={BEACON}></script>}
+  </head>
+  <body>
+    <main>
+      <a class="home" href={new URL(home, "https://observaitory.org").href} target="_blank" rel="noopener">
+        <Logo size={22} />
+        <Brand />
+      </a>
+      <slot />
+    </main>
+  </body>
+</html>
+
+<style>
+  /* The page around shows through, so the figure sits on its own panel. */
+  body { margin: 0; background: transparent; }
+  main { padding: 8px; }
+  main :global(figure) { margin: 8px 0 0; }
+  .home { display: inline-flex; align-items: center; gap: 8px; font-size: 1.05rem; text-decoration: none; }
+</style>
