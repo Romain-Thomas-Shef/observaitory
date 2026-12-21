@@ -1,13 +1,16 @@
 /**
  * Draws the logo for anyone who needs it outside the site: the planet alone, and the planet with
- * the name, as in the header. Each comes in the dark and the light theme, on that theme's page
- * colour, as SVG (letters turned into shapes, so no font is needed) and as PNG. The drawing comes
+ * the name, as in the header; and a 3:1 banner for profiles on social networks, with the front
+ * page's title and the number of platforms tracked. Each comes in the dark and the light theme, on
+ * that theme's page colour, as SVG (letters turned into shapes, so no font is needed) and as PNG. The drawing comes
  * from `Logo.astro` and the colours from `tokens.css`, so there is one of each.
  *
- * Run with `npm run brand`; it writes `public/brand/`. Run it again if the logo changes.
+ * Run with `npm run brand`; it writes `public/brand/`. Run it again if the logo changes, or when a
+ * platform is added or removed in `sources.yaml`.
  */
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { Resvg } from "@resvg/resvg-js";
+import { parse } from "yaml";
 
 const read = (path: string) => readFileSync(new URL(`../${path}`, import.meta.url), "utf8");
 
@@ -22,7 +25,7 @@ const themes = { dark, light: { ...dark, ...block(lightBlock) } };
 
 const shape = read("src/components/Logo.astro").match(/<svg[^>]*>([\s\S]*?)<\/svg>/)?.[1];
 if (!shape) throw new Error("No drawing found in Logo.astro");
-const fonts = ["Quattrocento-Regular.ttf", "Quattrocento-Bold.ttf"].map((f) => new URL(`../src/og/fonts/${f}`, import.meta.url).pathname);
+const fonts = ["Quattrocento-Regular.ttf", "Quattrocento-Bold.ttf", "JetBrainsMono.ttf"].map((f) => new URL(`../src/og/fonts/${f}`, import.meta.url).pathname);
 const render = (svg: string) => new Resvg(svg, { font: { fontFiles: fonts, loadSystemFonts: false, defaultFontFamily: "Quattrocento" } });
 const bare = (w: number, h: number, body: string) => `<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}">${body}</svg>`;
 
@@ -33,6 +36,12 @@ const k = 8;
 const [size, gap, font, margin] = [30 * k, 10 * k, 21.6 * k, 10 * k];
 // The planet alone goes in a 512px square, its drawn outline centred and 384px across at most.
 const S = 512;
+// The platforms tracked, as on the front page: the enabled sources.
+const sources: Record<string, { enabled?: boolean }> = parse(read("../sources.yaml"));
+const tracked = Object.values(sources).filter((s) => s.enabled).length;
+// The banner: 3:1 like Bluesky's, drawn on 1500×500 and saved as 3000×1000. Its text is centred,
+// so a narrow view keeps it, and stays above the bottom left, which the profile picture covers.
+const [BW, BH] = [1500, 500];
 
 const out = new URL("../public/brand/", import.meta.url);
 mkdirSync(out, { recursive: true });
@@ -62,9 +71,21 @@ for (const [theme, raw] of Object.entries(themes)) {
   const scale = 384 / Math.max(drawn.width, drawn.height);
   const [lx, ly] = [S / 2 - (drawn.x + drawn.width / 2) * scale, S / 2 - (drawn.y + drawn.height / 2) * scale];
 
+  const banner = svg(
+    BW,
+    BH,
+    `<text x="${BW / 2}" y="196" font-family="Quattrocento" font-size="84" letter-spacing="-2.5" fill="${token("text")}" text-anchor="middle">Observing <tspan fill="${token("accent")}">AI-assisted</tspan> research</text>
+    <text x="${BW / 2}" y="262" font-family="Quattrocento" font-size="34" fill="${token("ink")}" text-anchor="middle">A daily record of what is posted, and where.</text>
+    <text x="${BW / 2}" y="322" font-family="JetBrains Mono" font-size="20" letter-spacing="2" fill="${token("muted")}" text-anchor="middle">${tracked} PLATFORM${tracked === 1 ? "" : "S"} TRACKED · OBSERVAITORY.ORG</text>`,
+  );
+
   const images = {
     [`observaitory-logo-${theme}`]: render(svg(S, S, logo(lx, ly, 24 * scale))),
     [`observaitory-logo-name-${theme}`]: render(svg(width, size + 2 * margin, logo(margin, margin, size) + name(margin + size + gap - box.x, baseline))),
+    [`observaitory-banner-${theme}`]: new Resvg(banner, {
+      fitTo: { mode: "width", value: 2 * BW },
+      font: { fontFiles: fonts, loadSystemFonts: false, defaultFontFamily: "Quattrocento" },
+    }),
   };
   for (const [file, image] of Object.entries(images)) {
     writeFileSync(new URL(`${file}.svg`, out), image.toString());
