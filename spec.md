@@ -201,6 +201,8 @@ AI events shown on the front page chart and on each source's Figure 1, so reader
 | `kind` | `model` (major model release), `milestone` (scientific result by an AI system), `tool` (research tool opened to the public), `counting` (a source changed how it counts) |
 | `title` | short and neutral: what happened, never what it caused |
 | `url` | the original announcement, not press coverage |
+| `weights` | for `model` events only: `open` when the weights can be downloaded, `closed` otherwise |
+| `everywhere` | for `open` model events only, optional: `true` shows it on every figure |
 
 - Test for inclusion: could it plausibly change how much AI-assisted research gets published?
 - Left out: business news (funding, partnerships, hiring), opinion, rumours, announcements with nothing released. Releases by companies, such as models and tools, are in.
@@ -209,6 +211,7 @@ AI events shown on the front page chart and on each source's Figure 1, so reader
 - The front page shows every event, as a number above its line that refers to the list of titles below the figure (decided 2026-12-20: with many events, titles on the chart crossed the lines). On the other figures each title is written vertically along its line, across the plot; titles of close events are nudged apart so they never overlap. On narrow screens these have numbers too.
 - On the front page, events show when the page opens, and a switch hides them (decided 2026-12-20; hidden at first until then). While they show, the chart starts at the earliest event if it comes before the first day of data.
 - Events after the last day of data are left out.
+- **Two classes of model events** (decided 2026-12-21). Releases of closed models show on every figure, like the other kinds. Releases of open-weight models show only on figures about open weights, so the other figures do not get more crowded; one that matters to everyone is given `everywhere: true` by hand and then shows on every figure too. The file is refused if a model event has no `weights`, or another kind has one.
 
 ## 6. Crossmatching
 

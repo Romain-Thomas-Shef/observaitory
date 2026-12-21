@@ -1,10 +1,10 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { test } from "node:test";
-import { eventsBetween, eventsForSource, parseEvents } from "./events.ts";
+import { eventsBetween, eventsForSource, parseEvents, shownEverywhere } from "./events.ts";
 
-const entry = (date: string, title: string, kind = "model") =>
-  `- date: ${date}\n  kind: ${kind}\n  title: ${title}\n  url: https://example.org/\n`;
+const entry = (date: string, title: string, kind = "model", extra = kind === "model" ? "  weights: closed\n" : "") =>
+  `- date: ${date}\n  kind: ${kind}\n  title: ${title}\n  url: https://example.org/\n${extra}`;
 const titles = (events: { title: string }[]) => events.map((e) => e.title);
 const events = parseEvents(
   entry("2026-01-04", "After") +
@@ -24,6 +24,23 @@ test("a mistake in the file is refused", () => {
   assert.throws(() => parseEvents(entry("2026-01-01", "A", "rumour")), /unknown kind/);
   assert.throws(() => parseEvents(entry("2026-02-30", "A")), /not a date/);
   assert.throws(() => parseEvents("- date: 2026-01-01\n  kind: model\n  title: A\n"), /needs a title and a url/);
+  assert.throws(() => parseEvents(entry("2026-01-01", "A", "model", "")), /only a model release has weights/);
+  assert.throws(() => parseEvents(entry("2026-01-01", "A", "model", "  weights: free\n")), /only a model release/);
+  assert.throws(() => parseEvents(entry("2026-01-01", "A", "tool", "  weights: open\n")), /only a model release/);
+  const closedEverywhere = "  weights: closed\n  everywhere: true\n";
+  assert.throws(() => parseEvents(entry("2026-01-01", "A", "model", closedEverywhere)), /everywhere is only/);
+});
+
+test("open-weight releases show only where asked, unless marked everywhere", () => {
+  const mixed = parseEvents(
+    entry("2026-01-01", "Closed") +
+      entry("2026-01-02", "Open", "model", "  weights: open\n") +
+      entry("2026-01-03", "Open, everywhere", "model", "  weights: open\n  everywhere: true\n") +
+      entry("2026-01-04", "Milestone", "milestone"),
+  );
+  assert.deepEqual(titles(mixed.filter(shownEverywhere)), ["Closed", "Open, everywhere", "Milestone"]);
+  assert.equal(mixed[1].weights, "open");
+  assert.equal(mixed[3].weights, undefined);
 });
 
 test("events after the last day are left out", () => {

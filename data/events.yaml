@@ -1,5 +1,6 @@
 # AI news (spec §5.5). The only list: every figure that shows events reads it when the site is built. Chosen by the maintainer.
 # Each link is the original announcement; each date is the day it became public, in UTC.
+# A model release says whether its weights are open or closed; open ones show only on figures about open weights, unless marked everywhere: true.
 # Checked on 2026-12-19.
 
 - date: 2026-01-06
@@ -14,6 +15,7 @@
 
 - date: 2026-06-09
   kind: model
+  weights: closed
   title: Claude Fable 5 released
   url: https://claude.com/changelog/claude-fable-5-and-mythos-5
 
@@ -24,11 +26,13 @@
 
 - date: 2026-09-01
   kind: model
+  weights: closed
   title: Claude Fable 5.1 and Mythos 5.1
   url: https://claude.com/changelog/claude-fable-5-1-and-mythos-5-1
 
 - date: 2026-09-03
   kind: model
+  weights: closed
   title: GPT-6 Astra released
   url: https://openai.com/index/gpt-6-astra/
 
@@ -39,6 +43,7 @@
 
 - date: 2026-09-22
   kind: model
+  weights: closed
   title: Claude Opus 5.5 released
   url: https://www.anthropic.com/news/claude-opus-5-5
 
@@ -49,20 +54,24 @@
 
 - date: 2026-10-13
   kind: model
+  weights: closed
   title: Gemini 4 Argon released
   url: https://blog.google/innovation-and-ai/models-and-research/gemini-models/introducing-gemini-4-argon/
 
 - date: 2026-11-09
   kind: model
+  weights: closed
   title: Claude Fable 5.2 and Mythos 5.2
   url: https://claude.com/changelog/claude-fable-5-2-and-mythos-5-2
 
 - date: 2026-11-17
   kind: model
+  weights: closed
   title: GPT-6.2 Astra and Sol
   url: https://openai.com/index/introducing-gpt-6-2-astra-sol/
 
 - date: 2026-11-18
   kind: model
+  weights: closed
   title: Gemini 4 Neon released
   url: https://blog.google/innovation-and-ai/models-and-research/gemini-models/introducing-gemini-4-neon/

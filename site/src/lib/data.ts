@@ -1,6 +1,6 @@
 /** Picks the data the site is built from. Only runs at build time. */
 import { existsSync, readFileSync, readdirSync } from "node:fs";
-import { eventsBetween, eventsForSource, parseEvents } from "./events";
+import { eventsBetween, eventsForSource, parseEvents, shownEverywhere } from "./events";
 import { exampleOverview, exampleSourcePages } from "./example";
 import type { Overview, SourcePage } from "./overview";
 
@@ -33,7 +33,10 @@ function readOverview() {
 }
 
 /** AI events, with official and local data alike; the example data has its own made-up events. */
-export const loadEvents = () => parseEvents(readFileSync("../data/events.yaml", "utf-8"));
+export const loadAllEvents = () => parseEvents(readFileSync("../data/events.yaml", "utf-8"));
+
+/** The events every figure shows: open-weight releases only when marked `everywhere` (spec.md §5.5). */
+export const loadEvents = () => loadAllEvents().filter(shownEverywhere);
 
 export function loadOverview(): Overview {
   if (dataKind === "example") return exampleOverview;
