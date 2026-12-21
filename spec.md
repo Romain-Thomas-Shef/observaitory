@@ -66,7 +66,7 @@ A source set to `enabled: false` in `sources.yaml` is neither fetched nor shown 
 | **GitHub collections** | Any | A result in a personal repository | Repository files, README tables | Commit history | One adapter, configured per repository. Discovered by §4.3. |
 
 ### 4.2 Later sources (v1.x)
-JAIGP, the 2025 aiXiv project (arXiv:2508.15126) and AiraXiv (if in production), Zenodo records, the curated log `teorth/erdosproblems` wiki ("AI contributions to Erdős problems"), and the list of AI preprint servers maintained by Martin Monperrus (as a discovery seed). Each needs an access check first.
+JAIGP, the 2025 aiXiv project (arXiv:2508.15126) and AiraXiv (if in production), Zenodo records, and the list of AI preprint servers maintained by Martin Monperrus (as a discovery seed). Each needs an access check first.
 
 ### 4.2.1 Considered and not tracked
 | Site | Why not |
@@ -74,6 +74,7 @@ JAIGP, the 2025 aiXiv project (arXiv:2508.15126) and AiraXiv (if in production),
 | whataifound (whataifound.org) | A registry of notable results chosen by its editors, many of them published papers (the rule above). Tracked for a few hours on 2026-12-19, before any official snapshot, then removed; its adapter is kept, disabled. |
 | openai/math (GitHub) | One lab's collection of manuscripts, where nobody else can post; 722 of its 752 came out in one day. Tracked until 2026-12-20, then removed (decided 2026-12-20): its release is an event (§5.5) instead, and nearly all its manuscripts are also on aiXiv. Its snapshots and adapter are kept, disabled. |
 | AI Science Tracker (aisciencetracker.org) | A curated catalogue of AI-driven discoveries, mostly published papers. |
+| "AI contributions to Erdős problems" (wiki of `teorth/erdosproblems` on GitHub) | A catalogue of results posted elsewhere, each with a verdict on it (solved, partial, incorrect, unverified), which we never store; no longer updated since 2026-06-30 (decided 2026-12-20). |
 
 ### 4.3 Discovery of new collections
 A weekly job (`pipeline/discover.py`) searches for candidate sources and writes them to `data/candidates.yaml`. It never adds a source to tracking by itself.
@@ -531,6 +532,6 @@ The whole pipeline and the site run on the maintainer's computer, with real data
 | **M3: Crossmatch** | Identifier extraction, entity registry, overrides, `/problem/<key>` pages | Entities with 2+ sources appear with correct first-on-record |
 | **M4: Search** | Index build, `/search`, identifier jump | Search over all records within budget |
 | **M5: Discovery** | `discover.py`, candidates PR, GitHub collection adapter | First batch of approved GitHub collections tracked |
-| **M6: More sources** | JAIGP, Zenodo, Erdős wiki, others from §4.2 | As each passes its access check |
+| **M6: More sources** | JAIGP, Zenodo, others from §4.2 | As each passes its access check |
 
 Before M1, each source in §4.1 gets a short access check (Q1, Q2, Q4) recorded in `docs/sources/<source>.md`.
