@@ -46,6 +46,10 @@ class Name:
     # name alone ("OpenAI"). Either gives way to a more precise name of the same company, and a
     # company's name to its family's.
     generic: Literal["family", "company"] | None
+    # For a model whose weights can be downloaded: the page where its maker offers them, and
+    # the licence named there (spec.md §7.1). None for a closed model or a tool.
+    weights: str | None = None
+    licence: str | None = None
 
 
 @dataclass(frozen=True)
@@ -76,6 +80,8 @@ def load(path: Path = CATALOGUE_FILE) -> Catalogue:
             kind=kind,
             pattern=re.compile(rf"(?<![\w.]){entry['match']}(?![\w])", re.I),
             generic=entry.get("generic"),
+            weights=entry.get("weights"),
+            licence=entry.get("licence"),
         )
         for kind, plural in (("model", "models"), ("tool", "tools"))
         for company, entries in (data.get(plural) or {}).items()
