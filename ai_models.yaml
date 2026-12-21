@@ -5,6 +5,9 @@
 # A name in `generic: family` (e.g. "Claude") or `generic: company` (e.g. "OpenAI") gives way to
 # a more precise name of the same company in the same contribution.
 #
+# A model whose maker offers its weights for anyone to download gives `weights`, the page that
+# offers them, and `licence`, the licence named there (spec §7.1). Checked by hand, on 2026-12-21.
+#
 # Separators between parts of a name vary ("gpt-6.2-sol", "GPT 6.2 Sol"); `[-\s._]?` allows them.
 
 # Declared texts that say nothing about the AI: patterns, matched against a whole item.
@@ -144,26 +147,26 @@ models:
     Grok 4.6: {match: 'grok[-\s._]?4[-\s._]6'}
     Grok, version not stated: {match: 'grok(?![-\s._]?bot)', generic: family}
   DeepSeek:
-    DeepSeek V4.1 Flash: {match: '(deepseek[-\s._/]*)?v4[-\s._]?1[-\s._]?flash|deepseek[-\s._]?(latest[-\s._]?)?flash|ds flash 4\.1'}
-    DeepSeek, version not stated: {match: 'deepseek', generic: family}
+    DeepSeek V4.1 Flash: {match: '(deepseek[-\s._/]*)?v4[-\s._]?1[-\s._]?flash|deepseek[-\s._]?(latest[-\s._]?)?flash|ds flash 4\.1', weights: 'https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash', licence: MIT}
+    DeepSeek, version not stated: {match: 'deepseek', generic: family, weights: 'https://huggingface.co/deepseek-ai'}
   Moonshot AI:
-    Kimi K3.1 Pro: {match: '(kimi[-\s._]?)?k3[-\s._]1[-\s._]?pro'}
-    Kimi K3: {match: 'kimi[-\s._]?k3'}
-    Kimi, version not stated: {match: 'kimi', generic: family}
+    Kimi K3.1 Pro: {match: '(kimi[-\s._]?)?k3[-\s._]1[-\s._]?pro', weights: 'https://huggingface.co/moonshotai/Kimi-K3.1-Pro', licence: Kimi K3.1 Pro License}
+    Kimi K3: {match: 'kimi[-\s._]?k3', weights: 'https://huggingface.co/moonshotai/Kimi-K3', licence: Kimi K3 License}
+    Kimi, version not stated: {match: 'kimi', generic: family, weights: 'https://huggingface.co/moonshotai'}
   Alibaba:
     Qwen 3.8 Flash: {match: 'qwen[-\s._]?3[-\s._]8[-\s._]?flash'}
-    Qwen 3.8 27B: {match: 'qwen[-\s._]?3[-\s._]8[-\s._]?27b'}
+    Qwen 3.8 27B: {match: 'qwen[-\s._]?3[-\s._]8[-\s._]?27b', weights: 'https://huggingface.co/Qwen/Qwen3.8-27B', licence: Apache 2.0}
     Qwen 4 Max: {match: 'qwen[-\s._]?4[-\s._]?max'}
     Qwen, version not stated: {match: 'qwen', generic: family}
   Zhipu AI:
-    GLM 5.3: {match: '(zai[-\s._]?)?glm[-\s._]?5[-\s._]3'}
+    GLM 5.3: {match: '(zai[-\s._]?)?glm[-\s._]?5[-\s._]3', weights: 'https://huggingface.co/zai-org/GLM-5.3', licence: GLM-5.3 License}
     GLM 5.4: {match: 'glm[-\s._]?5[-\s._]4'}
   MiniMax:
-    MiniMax M3.1 Flash: {match: 'minimax[-\s._]?m3[-\s._]1[-\s._]?flash'}
+    MiniMax M3.1 Flash: {match: 'minimax[-\s._]?m3[-\s._]1[-\s._]?flash', weights: 'https://huggingface.co/MiniMaxAI/MiniMax-M3.1-Flash', licence: MiniMax Community License}
     MiniMax, version not stated: {match: 'minimax', generic: family}
   Mistral AI:
-    Mistral Large 4: {match: 'mistral[-\s._]?large[-\s._]?4'}
-    Leanstral: {match: 'leanstral([-\s._]?\d([-._]\d)?)?'}
+    Mistral Large 4: {match: 'mistral[-\s._]?large[-\s._]?4', weights: 'https://huggingface.co/mistralai/Mistral-Large-4-1T-A52B', licence: Mistral Ecosystem Open-Weight License}
+    Leanstral: {match: 'leanstral([-\s._]?\d([-._]\d)?)?', weights: 'https://huggingface.co/mistralai/Leanstral-1.5-119B-A6B', licence: Apache 2.0}
     Mistral, version not stated: {match: 'mistral', generic: family}
   Cognition:
     SWE-2.1: {match: 'swe[-\s._]?2[-\s._]?1'}
@@ -208,7 +211,7 @@ models:
   Math Inc:
     Gauss: {match: 'gauss(?= \(autoformali[sz]ation)'}
   StepFun:
-    Step 5 Preview: {match: 'step[-\s._]?5[-\s._]?preview'}
+    Step 5 Preview: {match: 'step[-\s._]?5[-\s._]?preview', weights: 'https://huggingface.co/stepfun-ai/Step-5-Preview', licence: StepFun Model License 1.0}
     Step 5: {match: 'step[-\s._]?5(?=$)'}
 
 tools:

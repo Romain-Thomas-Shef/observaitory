@@ -22,7 +22,7 @@ from datetime import date
 from pathlib import Path
 from typing import Any
 
-from pipeline import ai_models, ai_pairs, ai_weeks, areas, crossmatch, erdos, oeis, sky
+from pipeline import ai_models, ai_open, ai_pairs, ai_weeks, areas, crossmatch, erdos, oeis, sky
 from pipeline.build import FIELD_NAMES, _published, last_full_day, page_files
 from pipeline.config import SOURCES_FILE, Source, load_sources
 from pipeline.records import Record
@@ -288,8 +288,10 @@ def build_search(
     Files(oeis.files(sources, records, end)).write(out.parent / "oeis")
     Files(sky.files(sources, records, entities, end)).write(out.parent / "sky")
     catalogue = ai_models.default()
-    ai = ai_weeks.files(sources, records, end, catalogue) | ai_pairs.files(
-        sources, records, end, catalogue
+    ai = (
+        ai_weeks.files(sources, records, end, catalogue)
+        | ai_pairs.files(sources, records, end, catalogue)
+        | ai_open.files(sources, records, end, catalogue)
     )
     Files(ai).write(out.parent / "ai")
     Files(by_area.files).write(out.parent / "areas")

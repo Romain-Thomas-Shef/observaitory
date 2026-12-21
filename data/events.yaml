@@ -75,3 +75,47 @@
   weights: closed
   title: Gemini 4 Neon released
   url: https://blog.google/innovation-and-ai/models-and-research/gemini-models/introducing-gemini-4-neon/
+
+# Releases of open-weight models: the day the weights could be downloaded (spec §5.5). Checked on 2026-12-21.
+
+- date: 2026-07-27
+  kind: model
+  weights: open
+  title: Kimi K3 weights released
+  url: https://www.kimi.com/blog/kimi-k3
+
+- date: 2026-08-14
+  kind: model
+  weights: open
+  title: Qwen 3.8 27B released with open weights
+  url: https://github.com/QwenLM/Qwen3.8
+
+- date: 2026-09-10
+  kind: model
+  weights: open
+  title: DeepSeek V4.1 Flash released with open weights
+  url: https://api-docs.deepseek.com/news/news260910
+
+- date: 2026-10-15
+  kind: model
+  weights: open
+  title: Step 5 Preview weights released
+  url: https://x.com/StepFun_ai/status/2110717330657616092
+
+- date: 2026-10-23
+  kind: model
+  weights: open
+  title: MiniMax M3.1 Flash weights released
+  url: https://x.com/MiniMax_AI/status/2113436864904610008
+
+- date: 2026-10-29
+  kind: model
+  weights: open
+  title: Mistral Large 4 weights released
+  url: https://mistral.ai/news/mistral-large-4-oss/
+
+- date: 2026-11-04
+  kind: model
+  weights: open
+  title: Kimi K3.1 Pro weights released
+  url: https://www.kimi.ai/blog/kimi-k3-1-pro
