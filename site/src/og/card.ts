@@ -286,19 +286,18 @@ export function aiCard(data: AiWeeks): string {
 
 /** The weekly bars of the share naming an open-weight model, alone (full colour) or beside closed ones (pale). */
 export function openWeightsCard(data: OpenWeights): string {
-  const shares = data.all.map(([named, only, mixed]) => (named >= data.min ? [only / named, mixed / named] : null));
-  const top = Math.max(0.001, ...shares.map((s) => (s ? s[0] + s[1] : 0)));
+  // Numbers, as Figure 1 opens: one beside a closed model at the bottom, open-weight models only above.
+  const top = Math.max(1, ...data.all.map(([, only, mixed]) => only + mixed));
   const band = FIGURE.w / Math.max(1, data.weeks.length);
   const y = (v: number) => FIGURE.y + FIGURE.h * (1 - v / top);
   let figure = `<line x1="${FIGURE.x}" x2="${FIGURE.x + FIGURE.w}" y1="${FIGURE.y + FIGURE.h}" y2="${FIGURE.y + FIGURE.h}" stroke="${tokens.ink}" stroke-opacity="0.3"/>`;
-  shares.forEach((s, i) => {
-    if (!s) return;
+  data.all.forEach(([, only, mixed], i) => {
     const x = (FIGURE.x + band * i + band * 0.1).toFixed(1);
     const w = (band * 0.8).toFixed(1);
-    const y1 = y(s[0]);
-    const y2 = y(s[0] + s[1]);
-    figure += `<rect x="${x}" width="${w}" y="${y2.toFixed(1)}" height="${(y1 - y2).toFixed(1)}" ${paint("color-mix(in srgb, var(--teal) 42%, transparent)")}/>`;
-    figure += `<rect x="${x}" width="${w}" y="${y1.toFixed(1)}" height="${(FIGURE.y + FIGURE.h - y1).toFixed(1)}" ${paint("var(--teal)")}/>`;
+    const y1 = y(mixed);
+    const y2 = y(mixed + only);
+    figure += `<rect x="${x}" width="${w}" y="${y1.toFixed(1)}" height="${(FIGURE.y + FIGURE.h - y1).toFixed(1)}" ${paint("var(--rust)")}/>`;
+    figure += `<rect x="${x}" width="${w}" y="${y2.toFixed(1)}" height="${(y1 - y2).toFixed(1)}" ${paint("var(--teal)")}/>`;
   });
   const [, only, mixed] = data.all.reduce((a, r) => a.map((v, j) => v + r[j]), [0, 0, 0]);
   return observationCard(["Open-weight", "models"], only + mixed, ["contributions name an", "open-weight model"], data.until, figure);
