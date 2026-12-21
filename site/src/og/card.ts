@@ -5,6 +5,7 @@
 import { Resvg } from "@resvg/resvg-js";
 import { dataKind } from "../lib/data";
 import { companies, layout, type AiPairs } from "../lib/aipairs";
+import type { OpenWeights } from "../lib/openweights";
 import type { AiWeeks } from "../lib/aiweeks";
 import { shade, type Areas } from "../lib/areas";
 import type { Board } from "../lib/erdos";
@@ -281,6 +282,26 @@ export function aiCard(data: AiWeeks): string {
   }
   const named = data.all.reduce((sum, week) => sum + week[1], 0);
   return observationCard(["Which model,", "over time"], named, ["contributions", "name a model"], data.until, figure);
+}
+
+/** The weekly bars of the share naming an open-weight model, alone (full colour) or beside closed ones (pale). */
+export function openWeightsCard(data: OpenWeights): string {
+  const shares = data.all.map(([named, only, mixed]) => (named >= data.min ? [only / named, mixed / named] : null));
+  const top = Math.max(0.001, ...shares.map((s) => (s ? s[0] + s[1] : 0)));
+  const band = FIGURE.w / Math.max(1, data.weeks.length);
+  const y = (v: number) => FIGURE.y + FIGURE.h * (1 - v / top);
+  let figure = `<line x1="${FIGURE.x}" x2="${FIGURE.x + FIGURE.w}" y1="${FIGURE.y + FIGURE.h}" y2="${FIGURE.y + FIGURE.h}" stroke="${tokens.ink}" stroke-opacity="0.3"/>`;
+  shares.forEach((s, i) => {
+    if (!s) return;
+    const x = (FIGURE.x + band * i + band * 0.1).toFixed(1);
+    const w = (band * 0.8).toFixed(1);
+    const y1 = y(s[0]);
+    const y2 = y(s[0] + s[1]);
+    figure += `<rect x="${x}" width="${w}" y="${y2.toFixed(1)}" height="${(y1 - y2).toFixed(1)}" ${paint("color-mix(in srgb, var(--teal) 42%, transparent)")}/>`;
+    figure += `<rect x="${x}" width="${w}" y="${y1.toFixed(1)}" height="${(FIGURE.y + FIGURE.h - y1).toFixed(1)}" ${paint("var(--teal)")}/>`;
+  });
+  const [, only, mixed] = data.all.reduce((a, r) => a.map((v, j) => v + r[j]), [0, 0, 0]);
+  return observationCard(["Open-weight", "models"], only + mixed, ["contributions name an", "open-weight model"], data.until, figure);
 }
 
 /** Submitters so far on each platform, as when the page opens. */
