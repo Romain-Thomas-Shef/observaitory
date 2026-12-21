@@ -1,0 +1,56 @@
+---
+/**
+ * "Embed this figure", at the end of a figure's caption: opens the code that shows the figure's
+ * embed page in another website (spec.md §8.2.5).
+ */
+interface Props {
+  /** The embed page, such as "/embed/growth/". */
+  path: string;
+  /** What the figure shows, for the frame's title. */
+  title: string;
+  /** The frame's height, in pixels, enough for the figure and its caption at full width. */
+  height: number;
+}
+const { path, title, height } = Astro.props;
+const url = new URL(path, "https://observaitory.org").href;
+const code = `<iframe src="${url}" title="${title} (The observAItory)" width="100%" height="${height}" style="border:0" loading="lazy"></iframe>`;
+---
+
+<button type="button" class="embed-open" aria-expanded="false">Embed this figure</button>
+<span class="embed-panel" hidden>
+  <span class="note">Copy this code into a web page to show the figure there. It stays up to date, and links back here. Add <code>?theme=dark</code> to the address for the dark colours.</span>
+  <span class="copy">
+    <textarea readonly rows="3" aria-label="Code to embed the figure">{code}</textarea>
+    <button type="button" class="embed-copy">Copy</button>
+  </span>
+</span>
+
+<script>
+  for (const open of document.querySelectorAll<HTMLButtonElement>(".embed-open")) {
+    const panel = open.nextElementSibling as HTMLElement;
+    const text = panel.querySelector("textarea")!;
+    const copy = panel.querySelector<HTMLButtonElement>(".embed-copy")!;
+    open.addEventListener("click", () => {
+      panel.hidden = !panel.hidden;
+      open.setAttribute("aria-expanded", String(!panel.hidden));
+    });
+    text.addEventListener("focus", () => text.select());
+    copy.addEventListener("click", async () => {
+      await navigator.clipboard.writeText(text.value).catch(() => text.select());
+      copy.textContent = "Copied";
+      setTimeout(() => (copy.textContent = "Copy"), 2000);
+    });
+  }
+</script>
+
+<style>
+  .embed-open { padding: 0; border: 0; background: none; color: var(--ink); font: inherit; text-decoration: underline; text-underline-offset: 2px; cursor: pointer; }
+  .embed-open:hover { color: var(--text); }
+  .embed-panel { display: block; margin-top: 10px; font-family: var(--f-ui); font-size: 0.92rem; }
+  .embed-panel[hidden] { display: none; }
+  .note { display: block; margin-bottom: 8px; line-height: 1.45; }
+  .copy { display: flex; gap: 8px; align-items: flex-start; }
+  textarea { flex: 1; min-width: 0; padding: 8px 10px; border: 1px solid var(--rule); border-radius: var(--radius); background: var(--wash); color: var(--text); font-family: var(--f-mono); font-size: 0.78rem; line-height: 1.45; resize: none; }
+  .embed-copy { padding: 4px 12px; border: 1px solid var(--rule); border-radius: var(--radius); background: var(--wash); color: var(--ink); font-family: var(--f-ui); font-size: 0.92rem; cursor: pointer; }
+  .embed-copy:hover { border-color: var(--ink); }
+</style>
