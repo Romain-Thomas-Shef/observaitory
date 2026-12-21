@@ -1,6 +1,6 @@
 ---
 import Brand from "./Brand.astro";
-import { CONTACT, ISSUES, REPOSITORY } from "../lib/contact";
+import { BLUESKY, CONTACT, ISSUES, REPOSITORY } from "../lib/contact";
 ---
 
 <footer class="gutter">
@@ -15,6 +15,10 @@ import { CONTACT, ISSUES, REPOSITORY } from "../lib/contact";
         To suggest a platform, report an error or ask for an item to be removed,{" "}
         <a href={ISSUES}>open an issue on GitHub</a> or write to <a href={`mailto:${CONTACT}`}>{CONTACT}</a>.
       </p>
+    </div>
+    <div class="links">
+      <span class="eyebrow">Follow</span>
+      <a href={BLUESKY.url}>Bluesky <span class="handle">{BLUESKY.handle}</span></a>
     </div>
     <div class="links">
       <span class="eyebrow">Project</span>
@@ -37,6 +41,7 @@ import { CONTACT, ISSUES, REPOSITORY } from "../lib/contact";
   .links { display: flex; flex-direction: column; gap: 6px; }
   .links a { text-decoration: none; }
   .links a:hover { text-decoration: underline; }
+  .handle { color: var(--muted); font-family: var(--f-mono); font-size: 0.85em; }
   .privacy { margin-block: 0; padding-block: 16px 28px; border-top: 1px solid var(--rule); font-size: 0.85rem; line-height: 1.5; }
   .privacy .eyebrow { margin-right: 8px; }
 </style>
