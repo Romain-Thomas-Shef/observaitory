@@ -1,17 +1,25 @@
 ---
-/** A figure plate. With a number, it gets a caption from the default slot. */
+/**
+ * A figure plate. With a number, it gets a caption from the default slot. With `embed`, the caption
+ * ends with "Embed this figure", for the page's own address with ?embed=<number> (spec.md §8.2.5).
+ */
+import EmbedCode from "./EmbedCode.astro";
+
 interface Props {
   number?: number;
   example?: boolean;
+  /** What the figure shows, and the frame's height in pixels at full width. */
+  embed?: { title: string; height: number };
 }
-const { number, example = false } = Astro.props;
+const { number, example = false, embed } = Astro.props;
 ---
 
-<figure>
+<figure data-number={number}>
   <div class="fig"><slot name="content" /></div>
   {number !== undefined && (
     <figcaption>
       <b>Figure {number}:</b> <slot />{example && <em> Example data.</em>}
+      {embed && <EmbedCode path={`${Astro.url.pathname}?embed=${number}`} title={embed.title} height={embed.height} />}
     </figcaption>
   )}
 </figure>
