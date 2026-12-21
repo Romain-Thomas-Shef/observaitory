@@ -2,6 +2,7 @@
 import type { APIRoute, GetStaticPaths } from "astro";
 import { loadAiPairs } from "../../lib/aipairs-data";
 import { loadAiWeeks } from "../../lib/aiweeks";
+import { loadOpenWeights } from "../../lib/openweights";
 import { loadAreas } from "../../lib/areas-data";
 import { loadOverview, loadSourcePages } from "../../lib/data";
 import { loadBoard } from "../../lib/erdos";
@@ -9,7 +10,7 @@ import { loadStrip } from "../../lib/oeis";
 import { HIGHLIGHTED, largestSources, sourceColors } from "../../lib/overview";
 import { loadSky } from "../../lib/sky";
 import { platforms } from "../../lib/submitters";
-import { aiCard, aiPairsCard, erdosCard, areasCard, oeisCard, overviewCard, skyCard, sourceCard, sourcesCard, submittersCard, toPng } from "../../og/card";
+import { aiCard, aiPairsCard, openWeightsCard, erdosCard, areasCard, oeisCard, overviewCard, skyCard, sourceCard, sourcesCard, submittersCard, toPng } from "../../og/card";
 
 export const getStaticPaths: GetStaticPaths = () => {
   const overview = loadOverview();
@@ -19,6 +20,7 @@ export const getStaticPaths: GetStaticPaths = () => {
     { params: { page: "index" }, props: { svg: overviewCard(overview, largestSources(overview, HIGHLIGHTED), colours) } },
     { params: { page: "platforms" }, props: { svg: sourcesCard(pages, colours) } },
     { params: { page: "observations-ai" }, props: { svg: aiCard(loadAiWeeks()) } },
+    { params: { page: "observations-open-weights" }, props: { svg: openWeightsCard(loadOpenWeights()) } },
     { params: { page: "observations-ai-together" }, props: { svg: aiPairsCard(loadAiPairs()) } },
     {
       params: { page: "observations-submitters" },

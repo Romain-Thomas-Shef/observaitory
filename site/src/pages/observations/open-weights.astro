@@ -26,6 +26,7 @@ const opens = data.events.filter((e) => e.weights === "open").length;
 
 <Page
   title="Open-weight models: The observAItory"
+  image="/og/observations-open-weights.png"
   description="How often AI-assisted research names a model whose weights anyone can download, week by week."
 >
   <Notice slot="notice" />
@@ -51,7 +52,7 @@ const opens = data.events.filter((e) => e.weights === "open").length;
   </div>
 
   <div class="plate">
-    <Figure number={1} example={example}>
+    <Figure number={1} example={example} embed={{ title: "Open-weight models", height: 560 }}>
       <Fragment slot="content">
         {data.events.length > 0 && (
           <div class="controls">
