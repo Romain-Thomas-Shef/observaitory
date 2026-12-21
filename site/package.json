@@ -18,7 +18,8 @@
     "build": "astro build",
     "search": "cd .. && uv run python -m pipeline.search",
     "preview": "astro preview",
-    "test": "node --test \"src/**/*.test.ts\""
+    "test": "node --test \"src/**/*.test.ts\"",
+    "brand": "node scripts/brand.ts"
   },
   "dependencies": {
     "@observablehq/plot": "^0.6.19",
