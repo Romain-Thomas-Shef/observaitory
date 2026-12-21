@@ -1,0 +1,453 @@
+- action: match
+  records: [aixiv:2610.01432, palomar:PALOMAR-2026-11-06-000014]
+  reason: Title proposal, score 100; reviewed as same work on 2026-12-21.
+- action: split
+  records: [aixiv:2611.01257, hexagon:2611.00367]
+  reason: Title proposal, score 99.3; reviewed as different works on 2026-12-21.
+- action: split
+  records: [aixiv:2611.01260, hexagon:2611.00368]
+  reason: Title proposal, score 99.3; reviewed as different works on 2026-12-21.
+- action: split
+  records: [aixiv:2610.02738, hexagon:2610.00539]
+  reason: Title proposal, score 98.9; reviewed as different works on 2026-12-21.
+- action: split
+  records: [aixiv:2610.02747, hexagon:2610.00540]
+  reason: Title proposal, score 98.9; reviewed as different works on 2026-12-21.
+- action: match
+  records: [hexagon:2612.04379, palomar:PALOMAR-2026-12-04-000014]
+  reason: Title proposal, score 98.9; reviewed as same work on 2026-12-21.
+- action: match
+  records: [aixiv:2610.01649, palomar:PALOMAR-2026-11-23-000021]
+  reason: Title proposal, score 98.7; reviewed as same work on 2026-12-21.
+- action: match
+  records: [aixiv:2612.02358, palomar:PALOMAR-2026-12-06-000084]
+  reason: Title proposal, score 98.5; reviewed as same work on 2026-12-21.
+- action: match
+  records: [aixiv:2612.04134, palomar:PALOMAR-2026-12-14-000037]
+  reason: Title proposal, score 98.5; reviewed as same work on 2026-12-21.
+- action: match
+  records: [hexagon:2612.00645, palomar:PALOMAR-2026-12-06-000084]
+  reason: Title proposal, score 98.5; reviewed as same work on 2026-12-21.
+- action: match
+  records: [aixiv:2612.04852, palomar:PALOMAR-2026-12-12-000033]
+  reason: Title proposal, score 98.2; reviewed as same work on 2026-12-21.
+- action: match
+  records: [hexagon:2612.02221, palomar:PALOMAR-2026-12-12-000033]
+  reason: Title proposal, score 98.2; reviewed as same work on 2026-12-21.
+- action: match
+  records: [aixiv:2611.00296, hexagon:2610.00584]
+  reason: Title proposal, score 98.1; reviewed as same work on 2026-12-21.
+- action: match
+  records: [aixiv:2610.02672, palomar:PALOMAR-2026-10-28-000002]
+  reason: Title proposal, score 98.1; reviewed as same work on 2026-12-21.
+- action: match
+  records: [aixiv:2612.00668, hexagon:2612.00634]
+  reason: Title proposal, score 97.9; reviewed as same work on 2026-12-21.
+- action: match
+  records: [aixiv:2612.06864, palomar:PALOMAR-2026-12-06-000042]
+  reason: Title proposal, score 97.7; reviewed as same work on 2026-12-21.
+- action: match
+  records: [hexagon:2612.03108, palomar:PALOMAR-2026-12-06-000042]
+  reason: Title proposal, score 97.7; reviewed as same work on 2026-12-21.
+- action: split
+  records: [aixiv:2612.01312, hexagon:2611.01248]
+  reason: Title proposal, score 97.6; reviewed as different works on 2026-12-21.
+- action: match
+  records: [aixiv:2612.06110, hexagon:2612.03243]
+  reason: Title proposal, score 97.6; reviewed as same work on 2026-12-21.
+- action: match
+  records: [aixiv:2610.02672, hexagon:2610.00542]
+  reason: Title proposal, score 97.5; reviewed as same work on 2026-12-21.
+- action: match
+  records: [aixiv:2612.07206, palomar:PALOMAR-2026-12-19-000294]
+  reason: Title proposal, score 97.3; reviewed as same work on 2026-12-21.
+- action: match
+  records: [hexagon:2612.04082, palomar:PALOMAR-2026-12-19-000294]
+  reason: Title proposal, score 97.3; reviewed as same work on 2026-12-21.
+- action: match
+  records: [aixiv:2612.04776, palomar:PALOMAR-2026-12-18-000006]
+  reason: Title proposal, score 97.2; reviewed as same work on 2026-12-21.
+- action: match
+  records: [hexagon:2612.01946, palomar:PALOMAR-2026-12-18-000006]
+  reason: Title proposal, score 97.2; reviewed as same work on 2026-12-21.
+- action: match
+  records: [aixiv:2610.03107, palomar:PALOMAR-2026-11-24-000005]
+  reason: Title proposal, score 97.1; reviewed as same work on 2026-12-21.
+- action: match
+  records: [aixiv:2612.06904, hexagon:2612.02921]
+  reason: Title proposal, score 97; reviewed as same work on 2026-12-21.
+- action: match
+  records: [aixiv:2612.06942, hexagon:2612.03300]
+  reason: Title proposal, score 97; reviewed as same work on 2026-12-21.
+- action: split
+  records: [aixiv:2612.06474, hexagon:2612.03030]
+  reason: Title proposal, score 96.9; reviewed as different works on 2026-12-21.
+- action: split
+  records: [aixiv:2612.06925, hexagon:2612.03003]
+  reason: Title proposal, score 96.9; reviewed as different works on 2026-12-21.
+- action: split
+  records: [aixiv:2612.04129, hexagon:2612.03582]
+  reason: Title proposal, score 96.8; reviewed as different works on 2026-12-21.
+- action: split
+  records: [aixiv:2612.05563, hexagon:2612.03582]
+  reason: Title proposal, score 96.8; reviewed as different works on 2026-12-21.
+- action: split
+  records: [aixiv:2610.00588, hexagon:2611.00251]
+  reason: Title proposal, score 96.4; reviewed as different works on 2026-12-21.
+- action: match
+  records: [aixiv:2612.03574, hexagon:2612.02601]
+  reason: Title proposal, score 96.4; reviewed as same work on 2026-12-21.
+- action: split
+  records: [aixiv:2612.01148, hexagon:2612.03105]
+  reason: Title proposal, score 96.2; reviewed as different works on 2026-12-21.
+- action: match
+  records: [aixiv:2612.04201, palomar:PALOMAR-2026-12-15-000065]
+  reason: Title proposal, score 96.2; reviewed as same work on 2026-12-21.
+- action: split
+  records: [aixiv:2612.06255, hexagon:2612.00234]
+  reason: Title proposal, score 96.2; reviewed as different works on 2026-12-21.
+- action: match
+  records: [aixiv:2612.07199, hexagon:2612.04048]
+  reason: Title proposal, score 96.2; reviewed as same work on 2026-12-21.
+- action: match
+  records: [hexagon:2612.01542, palomar:PALOMAR-2026-12-15-000065]
+  reason: Title proposal, score 96.2; reviewed as same work on 2026-12-21.
+- action: match
+  records: [aixiv:2610.02864, palomar:PALOMAR-2026-10-28-000013]
+  reason: Title proposal, score 96.1; reviewed as same work on 2026-12-21.
+- action: match
+  records: [hexagon:2610.00586, palomar:PALOMAR-2026-10-28-000013]
+  reason: Title proposal, score 96.1; reviewed as same work on 2026-12-21.
+- action: match
+  records: [aixiv:2612.03511, hexagon:2610.00680]
+  reason: Title proposal, score 95.8; reviewed as same work on 2026-12-21.
+- action: split
+  records: [aixiv:2612.06898, hexagon:2612.03195]
+  reason: Title proposal, score 96.4; reviewed as different works on 2026-12-21.
+- action: split
+  records: [aixiv:2612.06944, hexagon:2612.03233]
+  reason: Title proposal, score 96.9; reviewed as different works on 2026-12-21.
+- action: split
+  records: [aixiv:2612.06943, hexagon:2612.03274]
+  reason: Title proposal, score 96.9; reviewed as different works on 2026-12-21.
+- action: split
+  records: [aixiv:2612.06901, hexagon:2612.03221]
+  reason: Title proposal, score 96.4; reviewed as different works on 2026-12-21.
+- action: split
+  records: [aixiv:2612.07380, hexagon:2612.03906]
+  reason: Title proposal, score 95.7; reviewed as different works on 2026-12-21.
+- action: match
+  records: [hexagon:2610.00542, palomar:PALOMAR-2026-10-28-000002]
+  reason: Title proposal, score 95.5; checked by Claude against both abstracts as same work on 2026-12-21.
+- action: match
+  records: [hexagon:2612.05014, palomar:PALOMAR-2026-12-20-000142]
+  reason: Title proposal, score 95.2; checked by Claude against both abstracts as same work on 2026-12-21.
+- action: match
+  records: [aixiv:2610.01417, palomar:PALOMAR-2026-10-09-000003]
+  reason: Title proposal, score 94.9; checked by Claude against both abstracts as same work on 2026-12-21.
+- action: match
+  records: [aixiv:2610.02461, palomar:PALOMAR-2026-10-11-000018]
+  reason: Title proposal, score 94.7; checked by Claude against both abstracts as same work on 2026-12-21.
+- action: match
+  records: [hexagon:2610.00195, palomar:PALOMAR-2026-10-11-000018]
+  reason: Title proposal, score 94.7; checked by Claude against both abstracts as same work on 2026-12-21.
+- action: match
+  records: [aixiv:2612.03929, palomar:PALOMAR-2026-12-14-000036]
+  reason: Title proposal, score 94.7; checked by Claude against both abstracts as same work on 2026-12-21.
+- action: match
+  records: [hexagon:2612.01253, palomar:PALOMAR-2026-12-14-000036]
+  reason: Title proposal, score 94.7; checked by Claude against both abstracts as same work on 2026-12-21.
+- action: match
+  records: [hexagon:2612.02322, palomar:PALOMAR-2026-12-19-000121]
+  reason: Title proposal, score 94.4; checked by Claude against both abstracts as same work on 2026-12-21.
+- action: match
+  records: [aixiv:2612.04161, palomar:PALOMAR-2026-12-15-000048]
+  reason: Title proposal, score 94.3; checked by Claude against both abstracts as same work on 2026-12-21.
+- action: match
+  records: [aixiv:2612.02815, palomar:PALOMAR-2026-12-06-000026]
+  reason: Title proposal, score 93.8; checked by Claude against both abstracts as same work on 2026-12-21.
+- action: match
+  records: [aixiv:2611.02819, hexagon:2611.01305]
+  reason: Title proposal, score 93.3; checked by Claude against both abstracts as same work on 2026-12-21.
+- action: match
+  records: [hexagon:2611.01305, palomar:PALOMAR-2026-11-25-000002]
+  reason: Title proposal, score 93.3; checked by Claude against both abstracts as same work on 2026-12-21.
+- action: match
+  records: [hexagon:2612.03610, palomar:PALOMAR-2026-12-03-000119]
+  reason: Title proposal, score 93.3; checked by Claude against both abstracts as same work on 2026-12-21.
+- action: match
+  records: [aixiv:2612.07507, palomar:PALOMAR-2026-12-19-000232]
+  reason: Title proposal, score 92.3; checked by Claude against both abstracts as same work on 2026-12-21.
+- action: match
+  records: [hexagon:2612.04433, palomar:PALOMAR-2026-12-19-000232]
+  reason: Title proposal, score 92.3; checked by Claude against both abstracts as same work on 2026-12-21.
+- action: match
+  records: [aixiv:2611.00465, palomar:PALOMAR-2026-11-03-000024]
+  reason: Title proposal, score 91.8; checked by Claude against both abstracts as same work on 2026-12-21.
+- action: match
+  records: [aixiv:2612.02649, palomar:PALOMAR-2026-12-09-000006]
+  reason: Title proposal, score 91.1; checked by Claude against both abstracts as same work on 2026-12-21.
+- action: match
+  records: [hexagon:2612.00680, palomar:PALOMAR-2026-12-09-000006]
+  reason: Title proposal, score 91.1; checked by Claude against both abstracts as same work on 2026-12-21.
+- action: match
+  records: [aixiv:2612.04433, palomar:PALOMAR-2026-12-19-000111]
+  reason: Title proposal, score 91.1; checked by Claude against both abstracts as same work on 2026-12-21.
+- action: match
+  records: [hexagon:2612.04303, palomar:PALOMAR-2026-12-19-000111]
+  reason: Title proposal, score 91.1; checked by Claude against both abstracts as same work on 2026-12-21.
+- action: split
+  records: [aixiv:2611.00846, hexagon:2611.00255]
+  reason: Title proposal, score 95.6; checked by Claude against both abstracts as different works on 2026-12-21.
+- action: split
+  records: [aixiv:2611.02022, hexagon:2611.00231]
+  reason: Title proposal, score 95.6; checked by Claude against both abstracts as different works on 2026-12-21.
+- action: split
+  records: [aixiv:2612.05602, palomar:PALOMAR-2026-12-19-000025]
+  reason: Title proposal, score 95.2; checked by Claude against both abstracts as different works on 2026-12-21.
+- action: split
+  records: [aixiv:2612.05628, hexagon:2612.02648]
+  reason: Title proposal, score 94.7; checked by Claude against both abstracts as different works on 2026-12-21.
+- action: split
+  records: [aixiv:2612.05628, palomar:PALOMAR-2026-12-19-000063]
+  reason: Title proposal, score 94.7; checked by Claude against both abstracts as different works on 2026-12-21.
+- action: split
+  records: [aixiv:2612.05637, hexagon:2612.02606]
+  reason: Title proposal, score 94.7; checked by Claude against both abstracts as different works on 2026-12-21.
+- action: split
+  records: [aixiv:2612.05637, palomar:PALOMAR-2026-12-19-000016]
+  reason: Title proposal, score 94.7; checked by Claude against both abstracts as different works on 2026-12-21.
+- action: split
+  records: [hexagon:2612.02606, palomar:PALOMAR-2026-12-19-000063]
+  reason: Title proposal, score 94.7; checked by Claude against both abstracts as different works on 2026-12-21.
+- action: split
+  records: [hexagon:2612.02648, palomar:PALOMAR-2026-12-19-000016]
+  reason: Title proposal, score 94.7; checked by Claude against both abstracts as different works on 2026-12-21.
+- action: split
+  records: [hexagon:2612.04540, palomar:PALOMAR-2026-12-19-000317]
+  reason: Title proposal, score 94.7; checked by Claude against both abstracts as different works on 2026-12-21.
+- action: split
+  records: [aixiv:2612.02349, hexagon:2612.00446]
+  reason: Title proposal, score 94.5; checked by Claude against both abstracts as different works on 2026-12-21.
+- action: split
+  records: [aixiv:2612.05857, hexagon:2612.02482]
+  reason: Title proposal, score 94.5; checked by Claude against both abstracts as different works on 2026-12-21.
+- action: split
+  records: [aixiv:2612.05906, hexagon:2612.02690]
+  reason: Title proposal, score 94.5; checked by Claude against both abstracts as different works on 2026-12-21.
+- action: split
+  records: [aixiv:2612.06986, hexagon:2612.01400]
+  reason: Title proposal, score 94.5; checked by Claude against both abstracts as different works on 2026-12-21.
+- action: split
+  records: [aixiv:2612.01863, hexagon:2612.00519]
+  reason: Title proposal, score 94; checked by Claude against both abstracts as different works on 2026-12-21.
+- action: split
+  records: [aixiv:2612.02221, hexagon:2612.00517]
+  reason: Title proposal, score 94; checked by Claude against both abstracts as different works on 2026-12-21.
+- action: split
+  records: [aixiv:2612.06197, hexagon:2612.01821]
+  reason: Title proposal, score 93.5; checked by Claude against both abstracts as different works on 2026-12-21.
+- action: split
+  records: [aixiv:2611.03333, hexagon:2611.01345]
+  reason: Title proposal, score 93.4; checked by Claude against both abstracts as different works on 2026-12-21.
+- action: split
+  records: [aixiv:2610.02345, hexagon:2611.00216]
+  reason: Title proposal, score 93.3; checked by Claude against both abstracts as different works on 2026-12-21.
+- action: split
+  records: [aixiv:2611.00168, hexagon:2611.00333]
+  reason: Title proposal, score 93.3; checked by Claude against both abstracts as different works on 2026-12-21.
+- action: split
+  records: [aixiv:2611.00874, hexagon:2610.00281]
+  reason: Title proposal, score 93.3; checked by Claude against both abstracts as different works on 2026-12-21.
+- action: split
+  records: [aixiv:2611.01176, hexagon:2611.00039]
+  reason: Title proposal, score 93.3; checked by Claude against both abstracts as different works on 2026-12-21.
+- action: split
+  records: [aixiv:2610.02316, hexagon:2611.00063]
+  reason: Title proposal, score 93; checked by Claude against both abstracts as different works on 2026-12-21.
+- action: split
+  records: [aixiv:2611.00524, hexagon:2611.00478]
+  reason: Title proposal, score 93; checked by Claude against both abstracts as different works on 2026-12-21.
+- action: split
+  records: [aixiv:2612.00089, hexagon:2611.01184]
+  reason: Title proposal, score 92.9; checked by Claude against both abstracts as different works on 2026-12-21.
+- action: split
+  records: [aixiv:2612.05900, hexagon:2612.03460]
+  reason: Title proposal, score 92.7; checked by Claude against both abstracts as different works on 2026-12-21.
+- action: split
+  records: [aixiv:2612.06955, hexagon:2612.02486]
+  reason: Title proposal, score 92.7; checked by Claude against both abstracts as different works on 2026-12-21.
+- action: split
+  records: [aixiv:2610.02185, hexagon:2611.00480]
+  reason: Title proposal, score 92.4; checked by Claude against both abstracts as different works on 2026-12-21.
+- action: split
+  records: [aixiv:2610.02317, hexagon:2611.00481]
+  reason: Title proposal, score 92.4; checked by Claude against both abstracts as different works on 2026-12-21.
+- action: split
+  records: [aixiv:2610.02575, palomar:PALOMAR-2026-10-11-000020]
+  reason: Title proposal, score 92.2; checked by Claude against both abstracts as different works on 2026-12-21.
+- action: split
+  records: [aixiv:2612.04775, hexagon:2612.01823]
+  reason: Title proposal, score 92.2; checked by Claude against both abstracts as different works on 2026-12-21.
+- action: split
+  records: [aixiv:2612.05192, hexagon:2612.02081]
+  reason: Title proposal, score 92.2; checked by Claude against both abstracts as different works on 2026-12-21.
+- action: split
+  records: [aixiv:2612.07380, hexagon:2612.03737]
+  reason: Title proposal, score 92.2; checked by Claude against both abstracts as different works on 2026-12-21.
+- action: split
+  records: [aixiv:2612.07380, hexagon:2612.03900]
+  reason: Title proposal, score 92.2; checked by Claude against both abstracts as different works on 2026-12-21.
+- action: split
+  records: [hexagon:2610.00321, palomar:PALOMAR-2026-10-11-000020]
+  reason: Title proposal, score 92.2; checked by Claude against both abstracts as different works on 2026-12-21.
+- action: split
+  records: [aixiv:2610.01035, hexagon:2612.01516]
+  reason: Title proposal, score 91.7; checked by Claude against both abstracts as different works on 2026-12-21.
+- action: split
+  records: [aixiv:2612.05857, hexagon:2612.02486]
+  reason: Title proposal, score 91.7; checked by Claude against both abstracts as different works on 2026-12-21.
+- action: split
+  records: [aixiv:2612.05900, hexagon:2612.02482]
+  reason: Title proposal, score 91.7; checked by Claude against both abstracts as different works on 2026-12-21.
+- action: split
+  records: [aixiv:2612.05900, hexagon:2612.02690]
+  reason: Title proposal, score 91.7; checked by Claude against both abstracts as different works on 2026-12-21.
+- action: split
+  records: [aixiv:2612.05906, hexagon:2612.02486]
+  reason: Title proposal, score 91.7; checked by Claude against both abstracts as different works on 2026-12-21.
+- action: split
+  records: [aixiv:2611.00629, hexagon:2611.00557]
+  reason: Title proposal, score 91.6; checked by Claude against both abstracts as different works on 2026-12-21.
+- action: split
+  records: [aixiv:2611.01840, hexagon:2611.00127]
+  reason: Title proposal, score 91.6; checked by Claude against both abstracts as different works on 2026-12-21.
+- action: split
+  records: [aixiv:2610.00621, hexagon:2611.00135]
+  reason: Title proposal, score 91.5; checked by Claude against both abstracts as different works on 2026-12-21.
+- action: split
+  records: [aixiv:2610.02389, hexagon:2610.00508]
+  reason: Title proposal, score 91.5; checked by Claude against both abstracts as different works on 2026-12-21.
+- action: split
+  records: [aixiv:2610.02684, hexagon:2610.00490]
+  reason: Title proposal, score 91.5; checked by Claude against both abstracts as different works on 2026-12-21.
+- action: split
+  records: [aixiv:2610.02709, hexagon:2610.00490]
+  reason: Title proposal, score 91.5; checked by Claude against both abstracts as different works on 2026-12-21.
+- action: split
+  records: [aixiv:2612.05903, hexagon:2612.03741]
+  reason: Title proposal, score 91.4; checked by Claude against both abstracts as different works on 2026-12-21.
+- action: split
+  records: [aixiv:2612.07568, hexagon:2612.04838]
+  reason: Title proposal, score 91.4; checked by Claude against both abstracts as different works on 2026-12-21.
+- action: split
+  records: [aixiv:2610.02383, hexagon:2612.01488]
+  reason: Title proposal, score 91.2; checked by Claude against both abstracts as different works on 2026-12-21.
+- action: split
+  records: [aixiv:2612.04140, hexagon:2610.00436]
+  reason: Title proposal, score 91.2; checked by Claude against both abstracts as different works on 2026-12-21.
+- action: split
+  records: [aixiv:2612.00697, hexagon:2611.01184]
+  reason: Title proposal, score 91.1; checked by Claude against both abstracts as different works on 2026-12-21.
+- action: split
+  records: [aixiv:2612.04326, palomar:PALOMAR-2026-11-28-000071]
+  reason: Title proposal, score 91.1; checked by Claude against both abstracts as different works on 2026-12-21.
+- action: split
+  records: [aixiv:2609.00088, hexagon:2612.04303]
+  reason: Title proposal, score 90.9; checked by Claude against both abstracts as different works on 2026-12-21.
+- action: split
+  records: [aixiv:2610.00410, hexagon:2610.00259]
+  reason: Title proposal, score 90.9; checked by Claude against both abstracts as different works on 2026-12-21.
+- action: split
+  records: [aixiv:2612.04865, hexagon:2612.04039]
+  reason: Title proposal, score 90.6; checked by Claude against both abstracts as different works on 2026-12-21.
+- action: split
+  records: [aixiv:2612.07183, hexagon:2612.02022]
+  reason: Title proposal, score 90.6; checked by Claude against both abstracts as different works on 2026-12-21.
+- action: split
+  records: [aixiv:2611.03381, hexagon:2612.01135]
+  reason: Title proposal, score 90.5; checked by Claude against both abstracts as different works on 2026-12-21.
+- action: split
+  records: [aixiv:2612.05172, palomar:PALOMAR-2026-12-05-000063]
+  reason: Title proposal, score 90.5; checked by Claude against both abstracts as different works on 2026-12-21.
+- action: split
+  records: [aixiv:2610.02185, hexagon:2611.00482]
+  reason: Title proposal, score 90.2; checked by Claude against both abstracts as different works on 2026-12-21.
+- action: split
+  records: [aixiv:2610.02336, hexagon:2611.00481]
+  reason: Title proposal, score 90.2; checked by Claude against both abstracts as different works on 2026-12-21.
+- action: split
+  records: [aixiv:2612.03194, hexagon:2611.00719]
+  reason: Title proposal, score 90.2; checked by Claude against both abstracts as different works on 2026-12-21.
+- action: split
+  records: [aixiv:2611.03748, hexagon:2611.01371]
+  reason: Title proposal, score 90.1; checked by Claude against both abstracts as different works on 2026-12-21.
+- action: split
+  records: [aixiv:2612.00454, hexagon:2611.01389]
+  reason: Title proposal, score 90.1; checked by Claude against both abstracts as different works on 2026-12-21.
+- action: split
+  records: [aixiv:2612.05857, hexagon:2612.03460]
+  reason: Title proposal, score 90.1; checked by Claude against both abstracts as different works on 2026-12-21.
+- action: split
+  records: [aixiv:2612.05906, hexagon:2612.03460]
+  reason: Title proposal, score 90.1; checked by Claude against both abstracts as different works on 2026-12-21.
+- action: split
+  records: [aixiv:2612.06955, hexagon:2612.02482]
+  reason: Title proposal, score 90.1; checked by Claude against both abstracts as different works on 2026-12-21.
+- action: split
+  records: [aixiv:2612.06955, hexagon:2612.02690]
+  reason: Title proposal, score 90.1; checked by Claude against both abstracts as different works on 2026-12-21.
+- action: match
+  records: [aixiv:2612.01911, hexagon:2612.00464]
+  reason: Title proposal, score 92.2; checked by Claude against both abstracts as same work (an expanded version by the same author) on 2026-12-21.
+- action: match
+  records: [aixiv:2611.02214, hexagon:2611.00701]
+  reason: Title proposal, score 90.9; checked by Claude against both abstracts as same work (an expanded version by the same author) on 2026-12-21.
+- action: match
+  records: [aixiv:2611.03363, hexagon:2611.00915]
+  reason: Title proposal, score 91.9; checked by Claude against both abstracts as same work (an expanded version by the same author) on 2026-12-21.
+- action: match
+  records: [aixiv:2612.07294, hexagon:2612.04125]
+  reason: Title proposal, score 91.3; checked by Claude against both abstracts as same work (an expanded version by the same author) on 2026-12-21.
+- action: match
+  records: [hexagon:2612.04125, palomar:PALOMAR-2026-12-19-000302]
+  reason: Title proposal, score 91.3; checked by Claude against both abstracts as same work (an expanded version by the same author) on 2026-12-21.
+- action: match
+  records: [aixiv:2611.02713, palomar:PALOMAR-2026-11-23-000003]
+  reason: Title proposal, score 95.6; checked by Claude against both abstracts as same work (the same author's formalization of the paper's result) on 2026-12-21.
+- action: match
+  records: [aixiv:2610.02326, palomar:PALOMAR-2026-12-03-000071]
+  reason: Title proposal, score 94.7; checked by Claude against both abstracts as same work (the same author's formalization of the paper's result) on 2026-12-21.
+- action: match
+  records: [hexagon:2611.00479, palomar:PALOMAR-2026-12-03-000071]
+  reason: Title proposal, score 94.7; checked by Claude against both abstracts as same work (the same author's formalization of the paper's result) on 2026-12-21.
+- action: match
+  records: [aixiv:2612.07555, palomar:PALOMAR-2026-12-19-000317]
+  reason: Title proposal, score 94.7; checked by Claude against both abstracts as same work (the same author's formalization of the paper's result) on 2026-12-21.
+- action: match
+  records: [aixiv:2610.02488, palomar:PALOMAR-2026-09-30-000009]
+  reason: Title proposal, score 93; checked by Claude against both abstracts as same work (the same author's formalization of the paper's result) on 2026-12-21.
+- action: match
+  records: [hexagon:2610.00313, palomar:PALOMAR-2026-09-30-000009]
+  reason: Title proposal, score 93; checked by Claude against both abstracts as same work (the same author's formalization of the paper's result) on 2026-12-21.
+- action: match
+  records: [aixiv:2611.02569, palomar:PALOMAR-2026-12-06-000040]
+  reason: Title proposal, score 90.4; checked by Claude against both abstracts as same work (the same author's formalization of the paper's result) on 2026-12-21.
+- action: match
+  records: [hexagon:2611.00886, palomar:PALOMAR-2026-12-06-000040]
+  reason: Title proposal, score 90.4; checked by Claude against both abstracts as same work (the same author's formalization of the paper's result) on 2026-12-21.
+- action: match
+  records: [aixiv:2608.00012, palomar:PALOMAR-2026-09-15-000008]
+  reason: Title proposal, score 90; checked by Claude against both abstracts as same work (blueprint and formalization by the same authors) on 2026-12-21.
+- action: split
+  records: [aixiv:2611.01231, hexagon:2612.03205]
+  reason: Title proposal, score 95.2; checked by Claude against both abstracts as different works (another result by the same author) on 2026-12-21.
+- action: split
+  records: [aixiv:2612.06477, hexagon:2612.03920]
+  reason: Title proposal, score 95.2; checked by Claude against both abstracts as different works (another result by the same author) on 2026-12-21.
+- action: split
+  records: [aixiv:2609.01144, hexagon:2612.01639]
+  reason: Title proposal, score 91.1; checked by Claude against both abstracts as different works (another result by the same author) on 2026-12-21.
+- action: split
+  records: [aixiv:2610.03166, palomar:PALOMAR-2026-11-01-000011]
+  reason: Title proposal, score 91.1; checked by Claude against both abstracts as different works (a formalization by someone who is not an author of the paper) on 2026-12-21.
