@@ -162,3 +162,21 @@ export function sourceColors(data: Overview): Map<string, string> {
   });
   return colors;
 }
+
+/** The same day `n` months before `day` (UTC), or the last day of that month if it is shorter. */
+export function monthsBefore(day: string, n: number): number {
+  const [year, month, date] = day.split("-").map(Number);
+  const length = new Date(Date.UTC(year, month - n, 0)).getUTCDate();
+  return Date.UTC(year, month - 1 - n, Math.min(date, length));
+}
+
+/** The powers of ten from the one at or below `low` up to the one at or below `high`. */
+export function powersOfTen(low: number, high: number): number[] {
+  const first = Math.floor(Math.log10(low));
+  const last = Math.floor(Math.log10(high));
+  return Array.from({ length: last - first + 1 }, (_, i) => 10 ** (first + i));
+}
+
+/** The date ranges offered on Figure 1, in months: only those shorter than the data. */
+export const rangesFor = (data: Pick<Overview, "dates">, months = [6, 3, 1]): number[] =>
+  months.filter((n) => monthsBefore(data.dates.at(-1)!, n) > Date.parse(data.dates[0]));

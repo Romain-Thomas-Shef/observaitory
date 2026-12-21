@@ -13,6 +13,7 @@ import {
   growth,
   sourceColors,
   largestSources,
+  rangesFor,
 } from "../lib/overview";
 import { overviewDescription } from "../lib/previews";
 
@@ -23,6 +24,7 @@ const colors = sourceColors(data);
 const range = `${formatDate(data.dates[0])} to ${formatDate(data.dates.at(-1)!)}`;
 const summary = (items: { name: string; count: number }[]) =>
   items.map((i) => `${i.name} ${formatCount(i.count)}`).join(", ");
+const ranges = rangesFor(data);
 const latest = largest.map((s) => ({ name: s.name, count: s.cumulative.at(-1)! }));
 ---
 
@@ -64,6 +66,14 @@ const latest = largest.map((s) => ({ name: s.name, count: s.cumulative.at(-1)! }
           <div class="controls">
             {data.events.length > 0 && (
               <button type="button" id="events-switch" aria-pressed="true">Events</button>
+            )}
+            {ranges.length > 0 && (
+              <div role="group" aria-label="Date range">
+                <button type="button" data-range="all" aria-pressed="true">All</button>
+                {ranges.map((n) => (
+                  <button type="button" data-range={n} aria-pressed="false">{n} {n === 1 ? "month" : "months"}</button>
+                ))}
+              </div>
             )}
             <div role="group" aria-label="Vertical scale">
               <button type="button" data-scale="log" aria-pressed="true">Log</button>
@@ -165,17 +175,20 @@ const latest = largest.map((s) => ({ name: s.name, count: s.cumulative.at(-1)! }
   .ledger-note a { white-space: nowrap; }
   .detail { font-family: var(--f-ui); font-size: 0.92rem; line-height: 1.35; color: var(--muted); }
 
-  .controls { display: flex; justify-content: flex-end; gap: 18px; }
+  .controls { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 6px 18px; }
   .controls div { display: flex; gap: 2px; }
   .controls button { padding: 3px 10px; border: 1px solid transparent; border-radius: var(--radius); background: transparent; color: var(--muted); font-family: var(--f-ui); font-size: 0.92rem; cursor: pointer; }
   .controls button:hover { color: var(--ink); }
   .controls button[aria-pressed="true"] { border-color: var(--rule); background: var(--wash); color: var(--ink); }
   #growth { min-height: 410px; }
   #growth :global(.key) { display: flex; flex-wrap: wrap; gap: 6px 16px; margin: 10px 0 0; padding: 0; list-style: none; font-family: var(--f-mono); font-size: 0.75rem; color: var(--muted); }
-  #growth :global(.key li) { display: flex; align-items: center; gap: 6px; }
+  #growth :global(.key button) { display: flex; align-items: center; gap: 6px; padding: 0; border: 0; background: none; color: inherit; font: inherit; cursor: pointer; }
+  #growth :global(.switch) { cursor: pointer; }
+  #growth :global(.switch:focus-visible) { outline: 1px solid var(--ink); }
+  #growth :global([aria-pressed="false"]) { opacity: 0.4; text-decoration: line-through; }
   #growth :global(.key i) { width: 14px; height: 3px; border-radius: 2px; }
   #events { display: grid; grid-template-columns: 1fr 1fr; gap: 6px 28px; margin: 14px 0 0; padding: 0; list-style: none; font-family: var(--f-ui); font-size: 0.95rem; line-height: 1.4; }
-  #events[hidden] { display: none; }
+  #events[hidden], #events li[hidden] { display: none; }
   #events li { display: grid; grid-template-columns: 18px 8.5rem 1fr; gap: 0 10px; align-items: baseline; }
   #events time { color: var(--muted); }
   .number { display: inline-grid; place-items: center; width: 18px; height: 18px; border: 1px solid var(--muted); border-radius: 50%; font-family: var(--f-mono); font-size: 0.66rem; line-height: 1; }

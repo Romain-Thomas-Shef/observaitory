@@ -7,6 +7,9 @@ export interface NewsEvent {
   url: string;
 }
 
+/** An event with, when only some are drawn, the number it has in the full list. */
+type Numbered = NewsEvent & { number?: string };
+
 export const EVENT_ROW = 20;
 /** Below this width, titles do not fit on the chart: numbers refer to the list instead. */
 export const TITLES_MIN_WIDTH = 700;
@@ -19,11 +22,11 @@ const VERTICAL_GAP = 15;
  * Places each event's title vertically along its line, across the plot. Titles of close events
  * are nudged apart so they never overlap; their lines stay at the true date.
  */
-function placeVertical(news: NewsEvent[], start: number, end: number, plotWidth: number) {
+function placeVertical(news: Numbered[], start: number, end: number, plotWidth: number) {
   const span = end - start;
   const events = news.map((event, i) => ({
     ...event,
-    number: String(i + 1),
+    number: event.number ?? String(i + 1),
     x: ((Date.parse(event.date) - start) / span) * plotWidth,
   }));
   const sorted = events.toSorted((a, b) => a.x - b.x);
@@ -48,7 +51,7 @@ function placeVertical(news: NewsEvent[], start: number, end: number, plotWidth:
 
 /** Places each event's title, or on narrow screens its number in a row above its line. */
 export function placeEvents(
-  news: NewsEvent[],
+  news: Numbered[],
   start: number,
   end: number,
   plotWidth: number,
@@ -58,7 +61,7 @@ export function placeEvents(
   const span = end - start;
   const placed: { from: number; to: number; row: number }[] = [];
   return news
-    .map((event, i) => ({ ...event, number: String(i + 1) }))
+    .map((event, i) => ({ ...event, number: event.number ?? String(i + 1) }))
     .reverse()
     .map(({ date, title, url, number }) => {
       const x = ((Date.parse(date) - start) / span) * plotWidth;

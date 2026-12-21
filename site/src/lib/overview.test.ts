@@ -1,7 +1,16 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { test } from "node:test";
-import { behindText, contributionsText, SERIES_COLOURS, sourceColors, type Overview } from "./overview.ts";
+import {
+  behindText,
+  contributionsText,
+  monthsBefore,
+  powersOfTen,
+  rangesFor,
+  SERIES_COLOURS,
+  sourceColors,
+  type Overview,
+} from "./overview.ts";
 
 const snapshot = "2026-12-17";
 const behind = (...sources: string[]) => ({ snapshot, behind: { sources, lastRead: "2026-12-18" } });
@@ -38,4 +47,24 @@ test("gives each platform a colour of its own, and every colour exists", () => {
     return ref ? hex(ref[1]) : value;
   };
   assert.equal(new Set(colours.map((c) => hex(c.slice(6, -1)))).size, SERIES_COLOURS);
+});
+
+test("a date range starts the same day some months before, or at the end of a shorter month", () => {
+  const day = (t: number) => new Date(t).toISOString().slice(0, 10);
+  assert.equal(day(monthsBefore("2026-12-20", 1)), "2026-11-20");
+  assert.equal(day(monthsBefore("2026-12-20", 6)), "2026-06-20");
+  assert.equal(day(monthsBefore("2026-03-31", 1)), "2026-02-28");
+  assert.equal(day(monthsBefore("2026-02-15", 3)), "2025-11-15");
+});
+
+test("only date ranges shorter than the data are offered", () => {
+  assert.deepEqual(rangesFor({ dates: ["2026-01-31", "2026-12-20"] }), [6, 3, 1]);
+  assert.deepEqual(rangesFor({ dates: ["2026-10-01", "2026-12-20"] }), [1]);
+  assert.deepEqual(rangesFor({ dates: ["2026-12-01", "2026-12-20"] }), []);
+});
+
+test("log ticks are the powers of ten between the smallest and largest values shown", () => {
+  assert.deepEqual(powersOfTen(1, 39_775), [1, 10, 100, 1_000, 10_000]);
+  assert.deepEqual(powersOfTen(1_000, 1_000), [1_000]);
+  assert.deepEqual(powersOfTen(250, 12_000), [100, 1_000, 10_000]);
 });
