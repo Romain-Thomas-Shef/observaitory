@@ -6,7 +6,7 @@ from pathlib import Path
 from pipeline import ai_models
 from pipeline.ai_open import files
 from pipeline.tests.factory import utc
-from pipeline.tests.test_search import at, sources
+from pipeline.tests.test_search import at
 
 CATALOGUE = """
 models:
@@ -51,13 +51,10 @@ def test_open_weights(tmp_path: Path) -> None:
         # After the last full day: left out.
         *many("other", "late", 30, ["Open One"], 25),
     ]
-    out = files(sources(tmp_path), records, date(2026, 1, 20), catalogue)["open.json"]
+    out = files(records, date(2026, 1, 20), catalogue)["open.json"]
     assert out["weeks"] == ["2026-01-05", "2026-01-12", "2026-01-19"]
     assert out["all"] == [[25, 7, 3], [2, 2, 0], [0, 0, 0]]
-    assert [(s["key"], s["counts"]) for s in out["sources"]] == [
-        ("example", [23, 8, 0]),
-        ("other", [4, 1, 3]),
-    ]
+    assert "sources" not in out
     # Every open model of the list, the most named first, with its page and licence.
     assert [(m["name"], m["contributions"]) for m in out["models"]] == [
         ("Open One", 11),
@@ -70,5 +67,5 @@ def test_open_weights(tmp_path: Path) -> None:
 
 
 def test_no_week_with_enough(tmp_path: Path) -> None:
-    out = files(sources(tmp_path), [], date(2026, 1, 20), ai_models.default())["open.json"]
+    out = files([], date(2026, 1, 20), ai_models.default())["open.json"]
     assert out == {"until": "2026-01-20", "weeks": [], "all": []}

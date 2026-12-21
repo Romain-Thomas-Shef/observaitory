@@ -22,7 +22,6 @@ export interface OpenWeights {
   weeks: string[];
   /** Every source together, by week. */
   all: Counts[];
-  sources: { key: string; name: string; counts: Counts }[];
   models: OpenModel[];
   /** AI events within the weeks, open-weight releases included; read from `data/events.yaml`. */
   events: NewsEvent[];
@@ -35,7 +34,7 @@ export function loadOpenWeights(): OpenWeights {
   if (dataKind === "example") return exampleOpen();
   if (!existsSync(FILE)) throw new Error("No open-weights file. In site/, run: npm run search");
   const data = JSON.parse(readFileSync(FILE, "utf-8"));
-  if (!data.weeks.length) return { ...data, min: 20, sources: [], models: [], events: [] };
+  if (!data.weeks.length) return { ...data, min: 20, models: [], events: [] };
   return { ...data, events: eventsBetween(loadAllEvents(), data.weeks[0], data.until) };
 }
 
@@ -52,7 +51,6 @@ function exampleOpen(): OpenWeights {
     min: 20,
     weeks,
     all,
-    sources: overview.sources.slice(0, 1).map(({ key, name }) => ({ key, name, counts: [sum(0), sum(1), sum(2)] })),
     models: [{ name: "Model A", company: "Company A", contributions: sum(1) + sum(2), weights: "https://example.org/", licence: "Licence A" }],
     events: [],
   };
