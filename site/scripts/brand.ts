@@ -37,7 +37,8 @@ const [size, gap, font, margin] = [30 * k, 10 * k, 21.6 * k, 10 * k];
 // The planet alone goes in a 512px square, its drawn outline centred and 384px across at most.
 const S = 512;
 // The banner: 3:1 like Bluesky's, drawn on 1500×500 and saved as 3000×1000. Its text is centred,
-// so a narrow view keeps it, and stays above the bottom left, which the profile picture covers.
+// across and down (Bluesky shows a strip from the middle), so a narrow view keeps it, and stays
+// above the bottom left, which the profile picture covers.
 const [BW, BH] = [1500, 500];
 
 const out = new URL("../public/brand/", import.meta.url);
@@ -72,9 +73,9 @@ for (const [theme, raw] of Object.entries(themes)) {
   const banner = svg(
     BW,
     BH,
-    `<text x="${BW / 2}" y="196" font-family="Quattrocento" font-size="84" letter-spacing="-2.5" fill="${token("text")}" text-anchor="middle">Observing <tspan fill="${token("accent")}">AI-assisted</tspan> research</text>
-    <text x="${BW / 2}" y="262" font-family="Quattrocento" font-size="34" fill="${token("ink")}" text-anchor="middle">A daily record of what is posted, and where.</text>
-    <text x="${BW / 2}" y="322" font-family="JetBrains Mono" font-size="20" letter-spacing="2" fill="${token("muted")}" text-anchor="middle">OBSERVAITORY.ORG</text>`,
+    `<text x="${BW / 2}" y="216" font-family="Quattrocento" font-size="84" letter-spacing="-2.5" fill="${token("text")}" text-anchor="middle">Observing <tspan fill="${token("accent")}">AI-assisted</tspan> research</text>
+    <text x="${BW / 2}" y="282" font-family="Quattrocento" font-size="34" fill="${token("ink")}" text-anchor="middle">A daily record of what is posted, and where.</text>
+    <text x="${BW / 2}" y="342" font-family="JetBrains Mono" font-size="20" letter-spacing="2" fill="${token("muted")}" text-anchor="middle">OBSERVAITORY.ORG</text>`,
   );
 
   const images = {
