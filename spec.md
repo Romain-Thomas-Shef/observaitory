@@ -361,7 +361,7 @@ Figure 1 can be shown in other websites (decided 2026-12-21). Its caption ends w
 
 ### 8.4 Observations
 
-Figures that look across the sources, one page each. In the menu, "Observations" opens a submenu of these pages; there is no page listing them (decided 2026-12-20).
+Figures that look across the sources, one page each. In the menu, they are under "Control Room", below the notes, with a heading "Observations"; there is no page listing them (decided 2026-12-20; moved under the Control Room on 2026-12-22, keeping their addresses).
 
 Decided 2026-12-19. Each observation is one figure on its own page, numbered and captioned like the others, built from the same records as the rest of the site.
 
@@ -455,7 +455,7 @@ Decided 2026-12-19. Each observation is one figure on its own page, numbered and
 - Hovering or tapping shows a day's numbers, with the new contributors of the 7 days before, or, for the growth, the two numbers it compares.
 
 ### 8.5 The Control Room
-Decided 2026-12-22. A logbook of short notes and observations, written by the maintainer, not by the pipeline or by an AI. It sits in the menu between Observations and Method, as "Control Room".
+Decided 2026-12-22. A logbook of short notes and observations, written by the maintainer, not by the pipeline or by an AI. It sits in the menu between Platforms and Method, as "Control Room", which opens a submenu: "Notes", the list of notes, then the observations (§8.4) under a heading of their own (decided 2026-12-22). "Control Room" is marked as the current page on the notes and on the observations.
 
 - **Notes** are Markdown files in `site/src/control-room/`, one per note, named `<YYYY-MM-DD>-<slug>.md`, with a front matter of `title` and `date` (an ISO time in UTC), and optionally `author`, the name of the person who wrote it (decided 2026-12-22). This is the only name the site shows: it is the note's own byline, given in its file, never taken from the platforms' data (§5.1, §11). The file name gives the note's address, `/control-room/<YYYY-MM-DD>-<slug>/`. A note can have links and pictures in Markdown, and figures drawn from the data (decided 2026-12-22). A figure is asked for by a line of its own, `::: figure <name>`, where it should appear; for now there is one, `unique-contributions`: the number of unique contributions across all platforms (§7), day by day. A figure in a note stops at the note's day (or at the last full day of data, if that is earlier), so it shows what the note was written about and does not change afterwards. It is captioned like the site's other figures, but without "Figure N:" (decided 2026-12-22), with the day its data stops and a link to the page its numbers come from, and labelled when it shows example or local data. The list page shows notes without their figures; the feed says, in its place, that the figure is on the note's page. Figures are added by the maintainer in the note's file, or in the note's pull request: the issue form takes text only.
 - **The list page** (`/control-room/`) shows every note, newest first, separated by hairlines: on the left the date and time (UTC, in the mono font), under them the author, when the note gives one; on the right the title, linking to the note's page, the start of the text (its first paragraph, cut to four lines with "…") and a "Read more" link to the note's page, where the full text is (decided 2026-12-22). Under the title, a line says what the page is and gives the number of notes. With no notes yet, it says so.
