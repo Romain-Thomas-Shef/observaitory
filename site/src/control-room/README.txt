@@ -17,3 +17,7 @@ shown under the date and in the feed. Without it, no name is shown.
 Then the text, in Markdown. Keep it short. Numbers link to the page
 they come from. A note is not rewritten after its day, except to fix
 a mistake, which the note then says.
+
+A note proposed with the issue form "Propose a note for the Control Room"
+(label "note") becomes a file like this once it is checked: its title, the
+day and time it is published, the name it asks for, if any, then its text.
