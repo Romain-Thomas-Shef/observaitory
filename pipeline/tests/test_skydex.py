@@ -56,6 +56,7 @@ class FakeGitHub:
         }
         self.authors = ["someone", "Someone", "someone-else"]
         self.clones = 0
+        self.texts: dict[str, str] = {}
         self.client = httpx.Client(transport=httpx.MockTransport(self.answer))
 
     def answer(self, request: httpx.Request) -> httpx.Response:
@@ -101,12 +102,14 @@ def no_clone(monkeypatch: pytest.MonkeyPatch) -> None:
         raise AssertionError("a test tried to clone")
 
     monkeypatch.setattr(Repository, "added_by", refuse)
+    monkeypatch.setattr(Repository, "texts", refuse)
 
 
 @pytest.fixture
 def github(monkeypatch: pytest.MonkeyPatch) -> FakeGitHub:
     fake = FakeGitHub()
     monkeypatch.setattr(Repository, "added_by", lambda repo, folder: fake.added_by(repo, folder))
+    monkeypatch.setattr(Repository, "texts", lambda repo, *folders: fake.texts)
     return fake
 
 
@@ -237,6 +240,30 @@ def test_changed_topic_pages_are_an_error(github: FakeGitHub) -> None:
 
 def test_contributors_are_counted_once(github: FakeGitHub) -> None:
     assert github.fetch().contributors == 2
+
+
+def test_every_file_is_read_for_its_accounts_even_if_unchanged(github: FakeGitHub) -> None:
+    github.texts = {
+        "findings/gaia-blackout-420.md": '---\nauthor: "One (@One), Two (@two)"\n---\n',
+        "findings/elg-2-j141627.md": "---\ndiscoverer: No Account\n---\n",
+        "findings/not-listed.md": '---\nauthor: "@three"\n---\n',
+    }
+    known = dict(github.fetch().listed)
+    listing = github.fetch(known)
+    assert listing.changed == []
+    assert listing.credits == {"skydex:gaia-blackout-420": ("one", "two")}
+
+
+def test_unreadable_files_do_not_stop_the_run(
+    github: FakeGitHub, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    def fail(repository: Repository, *folders: str) -> dict[str, str]:
+        raise subprocess.CalledProcessError(128, "git")
+
+    monkeypatch.setattr(Repository, "texts", fail)
+    listing = github.fetch()
+    assert listing.credits == {} and listing.listed
+    assert any("returning submitters stay as before" in w for w in listing.warnings)
 
 
 def test_changed_authors_page_gives_no_number(github: FakeGitHub) -> None:

@@ -7,6 +7,7 @@ import subprocess
 import tempfile
 from collections.abc import Iterator
 from datetime import UTC, datetime
+from pathlib import Path
 from typing import Any, Literal
 from urllib.parse import quote
 
@@ -93,6 +94,31 @@ class Repository:
                 text=True,
             ).stdout
         return added_by(log)
+
+    def texts(self, folder: str, *more: str) -> dict[str, str]:
+        """Return the Markdown files in the folders, by path in the repository, as they are now.
+
+        Read from a clone without history: one download, instead of a request for each file.
+        """
+        with tempfile.TemporaryDirectory() as clone:
+            git = ["git", "-c", f"http.userAgent={USER_AGENT}"]
+            subprocess.run(
+                [*git, "clone", "--quiet", "--filter=blob:none", "--depth=1", "--sparse"]
+                + [f"{SITE}/{self.name}.git", clone],
+                check=True,
+                timeout=600,
+            )
+            subprocess.run(
+                [*git, "-C", clone, "sparse-checkout", "set", folder, *more],
+                check=True,
+                timeout=600,
+            )
+            root = Path(clone)
+            return {
+                path.relative_to(root).as_posix(): path.read_text("utf-8", errors="replace")
+                for path in (root / folder).rglob("*.md")
+                if path.is_file() and not path.is_symlink()
+            }
 
     def history(self, path: str) -> list[tuple[str, datetime]]:
         """Return the last 100 commits that changed a file, newest first, with their dates."""
