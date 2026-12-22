@@ -19,6 +19,9 @@ export interface Overview {
     /** Most of its papers are imports, and its contributors are only those of its own papers. */
     imports?: boolean;
   }[];
+  /** Every source's contributions with each matched work counted once (spec.md §8.1), aligned
+   * with `dates`: the total at the end of each day, and how many were published each day. */
+  unique?: { cumulative: number[]; new: number[] };
   /** In date order; not in the file, read from `data/events.yaml` (spec.md §5.5). */
   events: NewsEvent[];
 }
@@ -129,6 +132,13 @@ export function behindText({ behind, snapshot }: Pick<Overview, "behind" | "snap
 /** How much a source grew over the last `days` daily snapshots. */
 export const growth = (cumulative: number[], days: number): number =>
   (cumulative.at(-1) ?? 0) - (cumulative.at(-1 - days) ?? 0);
+
+/** The front page's numbers across platforms (spec.md §8.1): the unique total, and the new ones
+ * on the last day. */
+export const uniqueStats = (unique: NonNullable<Overview["unique"]>) => ({
+  total: unique.cumulative.at(-1) ?? 0,
+  today: unique.new.at(-1) ?? 0,
+});
 
 /** The `n` sources with the most results, largest first. */
 export const largestSources = (data: Overview, n: number): Overview["sources"] =>

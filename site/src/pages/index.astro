@@ -2,6 +2,7 @@
 import GrowthFigure from "../components/GrowthFigure.astro";
 import Notice from "../components/Notice.astro";
 import Share from "../components/Share.astro";
+import UniqueStats from "../components/UniqueStats.astro";
 import Page from "../layouts/Page.astro";
 import { dataKind, loadOverview } from "../lib/data";
 import {
@@ -46,6 +47,7 @@ const colors = sourceColors(data);
       <input name="q" type="search" aria-label="Search the contributions" placeholder="Erdős 728, sum-free sets…" />
       <button type="submit">Search</button>
     </form>
+    {data.unique && <UniqueStats data={data} />}
   </div>
 
   <section aria-labelledby="t-growth">

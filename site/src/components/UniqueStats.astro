@@ -1,0 +1,38 @@
+---
+/** The front page's two numbers across every platform (spec.md §8.1): unique contributions, with the
+ * copies of a work counted once, and the new ones on the last full day. */
+import { formatCount, uniqueStats, type Overview } from "../lib/overview";
+
+interface Props {
+  data: Overview;
+}
+const { data } = Astro.props;
+const { total, today } = uniqueStats(data.unique!);
+// "Yesterday" while the data is up to date at build time; the date when a late platform holds it back.
+const yesterday = new Date(Date.now() - 86_400_000).toISOString().slice(0, 10);
+const day =
+  data.snapshot === yesterday
+    ? "yesterday"
+    : `on ${new Date(`${data.snapshot}T00:00:00Z`).toLocaleDateString("en-GB", { day: "numeric", month: "long", timeZone: "UTC" })}`;
+---
+
+<dl class="unique">
+  <div>
+    <dt class="eyebrow">Unique contributions</dt>
+    <dd class="value">{formatCount(total)}</dd>
+  </div>
+  <div>
+    <dt class="eyebrow">Contributions {day}</dt>
+    <dd class="value">{formatCount(today)}</dd>
+  </div>
+</dl>
+<p class="how"><a href="/method/#unique">How we count →</a></p>
+
+<style>
+  .unique { display: grid; grid-template-columns: 1fr 1fr; margin: 2.2rem 0 0; border-top: 1px solid var(--ink); border-bottom: 1px solid var(--rule); }
+  .unique div { display: flex; flex-direction: column; gap: 4px; padding: 14px 16px 16px 0; }
+  .unique div + div { padding-left: 16px; border-left: 1px solid var(--rule); }
+  .unique dd { margin: 0; }
+  .how { margin-top: 10px; font-family: var(--f-ui); font-size: 0.92rem; color: var(--muted); }
+  .value { font-family: var(--f-head); margin-block: 4px; font-size: 2.3rem; line-height: 1; color: var(--ink); font-variant-numeric: tabular-nums lining-nums; }
+</style>

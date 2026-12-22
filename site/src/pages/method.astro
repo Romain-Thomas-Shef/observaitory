@@ -59,6 +59,11 @@ const sources = [...loadSourcePages()].sort((a, b) => a.name.localeCompare(b.nam
         <li>
           A <strong>withdrawn</strong> contribution leaves the total. Each platform's page shows how many were withdrawn.
         </li>
+        <li id="unique">
+          The front page's <strong>unique contributions</strong> add up every platform, counting a work posted on several
+          platforms once, under its first posting. Copies are matched by identifier, by title and by hand, and some are
+          missed. Its <strong>contributions yesterday</strong> are the unique contributions published on the last full day.
+        </li>
         <li>
           <strong>Submitters</strong> are counted where a platform shows who submitted what. Only the number is kept, never the
           names.
@@ -151,7 +156,8 @@ const sources = [...loadSourcePages()].sort((a, b) => a.name.localeCompare(b.nam
         <li>
           <strong>The same work can count on several platforms.</strong> For example, aiXiv also lists papers first posted on
           other platforms, such as Hexagon and Palomar, so they count on both. We match copies of the same work, and contributions on the same
-          problem, by identifier, by title and by hand, but we miss some.
+          problem, by identifier, by title and by hand, but we miss some. The unique contributions on the front page count
+          each matched work once, under its first posting, so they can still count a missed copy twice.
         </li>
         <li>
           <strong>Only what platforms post is seen.</strong> AI-assisted work that appears elsewhere, such as in journals or on
