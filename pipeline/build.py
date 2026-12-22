@@ -1,7 +1,7 @@
 """Turn the stored records into the small JSON files the site is built from (spec.md §7)."""
 
 import random
-from collections import Counter
+from collections import Counter, defaultdict
 from collections.abc import Iterable, Mapping
 from datetime import UTC, date, datetime, timedelta
 from pathlib import Path
@@ -59,6 +59,33 @@ def daily_totals(records: Iterable[Record], days: list[date]) -> list[int]:
     return totals
 
 
+def unique_totals(
+    records: Iterable[Record], entities: Iterable[crossmatch.Entity], days: list[date]
+) -> list[int]:
+    """Return the number of unique contributions across all sources at the end of each day (§7).
+
+    A work listed on several sources counts once, from the day it first appeared on any of them,
+    until every listing of it is withdrawn or removed."""
+    work_of = {
+        rid: entity.key for entity in entities if entity.kind == "work" for rid in entity.record_ids
+    }
+    groups: dict[str, list[Record]] = defaultdict(list)
+    for record in records:
+        if record.kind in COUNTED:
+            groups[work_of.get(record.record_id, record.record_id)].append(record)
+    change: Counter[date] = Counter()
+    for members in groups.values():
+        change[min(map(_published, members))] += 1
+        if all(r.withdrawn_at for r in members):
+            change[max(_day(r.withdrawn_at) for r in members if r.withdrawn_at)] -= 1
+    total = sum(n for day, n in change.items() if day < days[0])
+    totals = []
+    for day in days:
+        total += change[day]
+        totals.append(total)
+    return totals
+
+
 def last_full_day(runs: Iterable[datetime]) -> date:
     """Return the last day every run covers. The day of a run is still in progress."""
     return min(map(_day, runs)) - timedelta(days=1)
@@ -96,10 +123,12 @@ def overview(
     end: date,
     contributors: Mapping[str, Mapping[date, int]] | None = None,
     fetched_at: datetime | None = None,
+    entities: Iterable[crossmatch.Entity] = (),
 ) -> dict[str, Any] | None:
     """Return the data of the front page, or None if nothing was published by `end`.
 
-    `fetched_at` is the latest run of any source, shown as the data's freshness."""
+    `fetched_at` is the latest run of any source, shown as the data's freshness. `entities` are
+    the works and problems found on two or more sources, so that `unique` counts a work once."""
     published = [_published(r) for rs in states.values() for r in rs if r.kind in COUNTED]
     if not published or min(published) > end:
         return None
@@ -124,6 +153,7 @@ def overview(
             | ({"imports": True} if sources[key].imports else {})
             for key, records in states.items()
         ],
+        "unique": unique_totals((r for rs in states.values() for r in rs), entities, days),
     }
 
 
@@ -321,7 +351,7 @@ def page_files(
         states[record.source].append(record)
     contributors = {key: load_contributors(root, key) for key in states}
     files: dict[str, Any] = {}
-    if data := overview(sources, states, end, contributors, max(runs.values())):
+    if data := overview(sources, states, end, contributors, max(runs.values()), entities):
         files["overview.json"] = {"data": kind} | data
         if late := behind(runs):
             files["overview.json"]["behind"] = {

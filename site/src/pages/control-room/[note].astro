@@ -1,8 +1,9 @@
 ---
+import NoteFigure from "../../components/NoteFigure.astro";
 import NoteText from "../../components/NoteText.astro";
 import Share from "../../components/Share.astro";
 import Page from "../../layouts/Page.astro";
-import { firstSentence, stamp, type Note } from "../../lib/controlroom";
+import { firstSentence, noteParts, stamp, type Note } from "../../lib/controlroom";
 import { loadNotes } from "../../lib/notes";
 
 // spec.md §8.5. Notes run newest first, so the later note is the one before.
@@ -18,6 +19,9 @@ interface Props {
 }
 const { note, later, earlier } = Astro.props;
 const { day, time } = stamp(note.date);
+// Figures are numbered in the order they come.
+let figures = 0;
+const parts = noteParts(note.html).map((p) => ("figure" in p ? { ...p, number: ++figures } : p));
 ---
 
 <Page title={`${note.title}: The Control Room`} description={firstSentence(note.html)} image={`/og/control-room-${note.id}.png`}>
@@ -28,7 +32,9 @@ const { day, time } = stamp(note.date);
       <h1>{note.title}</h1>
       <Share text={`${note.title}, in the Control Room of the observAItory`} />
     </div>
-    <div class="text"><NoteText html={note.html} /></div>
+    <div class="text">
+      {parts.map((p) => ("figure" in p ? <NoteFigure name={p.figure} number={p.number} date={note.date} /> : <NoteText html={p.html} />))}
+    </div>
 
     <nav aria-label="Other notes">
       {earlier ? <a href={`/control-room/${earlier.id}/`}><span>Earlier</span>{earlier.title}</a> : <span />}
@@ -44,6 +50,7 @@ const { day, time } = stamp(note.date);
   .stamp { margin-top: 28px; font-family: var(--f-mono); font-size: 0.72rem; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); }
   .titled { margin-top: 10px; }
   .text { margin-top: 24px; }
+  .text :global(figure) { margin: 24px 0; }
   nav { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px 24px; margin-top: 56px; padding-top: 20px; border-top: 1px solid var(--rule); font-family: var(--f-ui); }
   nav a { text-decoration: none; max-width: 20rem; }
   nav a:hover { text-decoration: underline; text-decoration-color: var(--gold); }

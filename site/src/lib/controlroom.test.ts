@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { atomFeed, cardTitle, excerpt, firstSentence, readNote, sortNotes, stamp } from "./controlroom.ts";
+import { atomFeed, cardTitle, excerpt, figuresOf, firstSentence, noteParts, readNote, sortNotes, stamp, upToNote } from "./controlroom.ts";
 
 const file = "/x/site/src/control-room/2026-12-22-looking-at-oddsky.md";
 
@@ -87,4 +87,24 @@ test("the list shows a note's first paragraph", () => {
   assert.equal(excerpt("<p>One <a href='/x'>link</a>.</p>\n<p>Two.</p>"), "<p>One <a href='/x'>link</a>.</p>");
   assert.equal(excerpt("<ul>\n<li>a</li>\n</ul>\n<p>b</p>"), "<ul>\n<li>a</li>\n</ul>");
   assert.equal(excerpt("<p>Only one.</p>"), "<p>Only one.</p>");
+});
+
+test("a note asks for figures by a line of its own", () => {
+  const html = "<p>One.</p>\n<p>::: figure unique-contributions</p>\n<p>Two.</p>";
+  assert.deepEqual(figuresOf(html), ["unique-contributions"]);
+  assert.deepEqual(noteParts(html), [{ html: "<p>One.</p>\n" }, { figure: "unique-contributions" }, { html: "\n<p>Two.</p>" }]);
+  assert.throws(() => readNote("/x/2026-12-22-a.md", { title: "A", date: "2026-12-22T10:00:00Z" }, "<p>::: figure nope</p>"), /no figure called "nope"/);
+  // The list, the description and the feed leave it out.
+  assert.equal(excerpt("<p>::: figure unique-contributions</p>\n<p>Two.</p>"), "<p>Two.</p>");
+  assert.equal(firstSentence(html), "One.");
+  const note = readNote("/x/2026-12-22-a.md", { title: "A", date: "2026-12-22T10:00:00Z" }, html);
+  const feed = atomFeed([note], new URL("https://observaitory.org"));
+  assert.ok(!feed.includes(":::"));
+  assert.match(feed, /The figure is on the note/);
+});
+
+test("a note's figure stops at the note's day", () => {
+  const dates = ["2026-12-20", "2026-12-21", "2026-12-22", "2026-12-23"];
+  assert.deepEqual(upToNote(dates, [1, 2, 3, 4], "2026-12-22T12:01:00.000Z"), { dates: dates.slice(0, 3), values: [1, 2, 3] });
+  assert.deepEqual(upToNote(dates.slice(0, 2), [1, 2], "2026-12-22T12:01:00.000Z").values, [1, 2]);
 });
