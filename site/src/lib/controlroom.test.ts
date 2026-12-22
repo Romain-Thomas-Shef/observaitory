@@ -1,0 +1,57 @@
+import assert from "node:assert/strict";
+import { test } from "node:test";
+import { atomFeed, firstSentence, readNote, sortNotes, stamp } from "./controlroom.ts";
+
+const file = "/x/site/src/control-room/2026-12-22-looking-at-oddsky.md";
+
+test("a note takes its address from its file name and its time in UTC", () => {
+  const note = readNote(file, { title: " Looking at Oddsky ", date: new Date("2026-12-22T21:40:00Z") }, "<p>Hi.</p>");
+  assert.deepEqual(note, {
+    id: "2026-12-22-looking-at-oddsky",
+    title: "Looking at Oddsky",
+    date: "2026-12-22T21:40:00.000Z",
+    html: "<p>Hi.</p>",
+  });
+  assert.equal(readNote(file, { title: "T", date: "2026-12-22T23:00:00+01:00" }, "").date, "2026-12-22T22:00:00.000Z");
+});
+
+test("a note with a wrong name, no title or a date of another day stops the build", () => {
+  assert.throws(() => readNote("/x/Looking.md", { title: "T", date: "2026-12-22" }, ""), /file name/);
+  assert.throws(() => readNote(file, { date: "2026-12-22" }, ""), /title/);
+  assert.throws(() => readNote(file, { title: "T" }, ""), /date/);
+  assert.throws(() => readNote(file, { title: "T", date: "2026-12-21T10:00:00Z" }, ""), /not the day/);
+});
+
+test("notes run newest first", () => {
+  const n = (id: string, date: string) => ({ id, title: id, date, html: "" });
+  const sorted = sortNotes([n("a", "2026-12-19T09:00:00.000Z"), n("c", "2026-12-22T09:00:00.000Z"), n("b", "2026-12-22T09:00:00.000Z")]);
+  assert.deepEqual(sorted.map((x) => x.id), ["b", "c", "a"]);
+});
+
+test("the date stamp is in UTC", () => {
+  assert.deepEqual(stamp("2026-12-22T21:40:00.000Z"), { day: "22 Dec 2026", time: "21:40 UTC" });
+  assert.deepEqual(stamp("2026-09-03T07:05:00.000Z"), { day: "3 Sep 2026", time: "07:05 UTC" });
+});
+
+test("the description is the note's first sentence, without markup", () => {
+  assert.equal(firstSentence("<p>Checked <a href='/x'>Oddsky</a> today. It is open.</p>"), "Checked Oddsky today.");
+  assert.equal(firstSentence("<p>No full stop</p>"), "No full stop");
+  assert.ok(firstSentence(`<p>${"word ".repeat(80)}</p>`).length <= 200);
+});
+
+test("the feed gives every note, newest first, with its text escaped", () => {
+  const notes = [
+    { id: "2026-12-19-first", title: "First", date: "2026-12-19T09:30:00.000Z", html: "<p>One</p>" },
+    { id: "2026-12-22-a-b", title: "A & B", date: "2026-12-22T21:40:00.000Z", html: "<p>Two</p>" },
+  ];
+  const feed = atomFeed(notes, new URL("https://example.org"));
+  assert.ok(feed.startsWith('<?xml version="1.0" encoding="utf-8"?>\n<feed xmlns="http://www.w3.org/2005/Atom">'));
+  assert.match(feed, /<updated>2026-12-22T21:40:00.000Z<\/updated>/);
+  assert.deepEqual([...feed.matchAll(/<id>(.*?)<\/id>/g)].map((m) => m[1]), [
+    "https://example.org/control-room/",
+    "https://example.org/control-room/2026-12-22-a-b/",
+    "https://example.org/control-room/2026-12-19-first/",
+  ]);
+  assert.match(feed, /<title>A &amp; B<\/title>/);
+  assert.match(feed, /<content type="html">&lt;p&gt;Two&lt;\/p&gt;<\/content>/);
+});
