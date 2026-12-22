@@ -107,7 +107,7 @@ def fetch(
             warnings.append(f"commits could not be read, so only credit lines name the AI: {error}")
 
     def download(source_id: str) -> RawRecord:
-        path = f"{FOLLOW_UPS if '/' in source_id else FINDINGS}/{source_id}.md"
+        path = _path(source_id)
         text = repository.read(path)
         header = _header(text)
         withdrawn = _is_withdrawn(header)
@@ -135,6 +135,17 @@ def fetch(
         for raw in changed
         if not _read_header(raw.text)[1]
     ]
+    credits: dict[str, tuple[str, ...]] = {}
+    try:
+        texts = repository.texts(FINDINGS, FOLLOW_UPS)
+    except (OSError, subprocess.SubprocessError) as error:
+        warnings.append(f"files could not be read, so returning submitters stay as before: {error}")
+    else:
+        credits = {
+            f"{source.key}:{source_id}": accounts
+            for source_id in files
+            if (accounts := _accounts(_header(texts.get(_path(source_id), ""))))
+        }
     contributors = _count_contributors(source, client)
     if contributors is None:
         warnings.append("the authors page has changed, so contributors were not counted")
@@ -144,6 +155,7 @@ def fetch(
         contributors=contributors,
         # Only a first run reads every file, which is what the past needs.
         contributor_history={} if known else _contributor_history(changed, now),
+        credits=credits,
         warnings=warnings,
     )
 
@@ -200,14 +212,22 @@ def _count_contributors(source: Source, client: httpx.Client) -> int | None:
     return len({link.lower() for link in re.findall(r'href="/u/([^"/]+)"', page)}) or None
 
 
+def _path(source_id: str) -> str:
+    return f"{FOLLOW_UPS if '/' in source_id else FINDINGS}/{source_id}.md"
+
+
+def _accounts(header: Mapping[str, Any]) -> tuple[str, ...]:
+    """The accounts a file credits, each once. Only used to count them; they are never stored."""
+    credit = " ".join(str(header.get(key) or "") for key in ("discoverer", "github", "author"))
+    return tuple(dict.fromkeys(re.findall(r"@([\w-]+)", credit.lower())))
+
+
 def _contributor_history(files: Iterable[RawRecord], now: datetime) -> dict[date, int]:
     """Count the accounts credited up to the end of each day. Only the numbers are returned."""
     first_day: dict[str, date] = {}
     for raw in files:
-        header = _header(raw.text)
-        credit = " ".join(str(header.get(key) or "") for key in ("discoverer", "github", "author"))
         day = raw.published_at.astimezone(UTC).date()
-        for account in re.findall(r"@([\w-]+)", credit.lower()):
+        for account in _accounts(_header(raw.text)):
             first_day[account] = min(day, first_day.get(account, day))
     if not first_day:
         return {}

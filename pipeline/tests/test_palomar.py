@@ -15,6 +15,7 @@ from pipeline.config import Source
 from pipeline.records import Record
 from pipeline.sources import palomar
 from pipeline.sources.base import Listing
+from pipeline.tests.factory import credited
 
 FIXTURES = Path(__file__).parent / "fixtures" / "palomar"
 NOW = datetime(2026, 12, 19, 4, tzinfo=UTC)
@@ -193,6 +194,7 @@ def test_contributors_are_counted_by_repository_owner(site: FakePalomar) -> None
     site.entries[1]["source"]["repository"] = site.entries[0]["source"]["repository"]
     listing = site.fetch()
     assert listing.contributors == 4
+    assert credited(listing) == listing.contributors
     assert listing.contributor_history[date(2026, 8, 8)] == 1
     assert listing.contributor_history[date(2026, 12, 19)] == 4
     assert site.fetch({"palomar:x": "y"}).contributor_history == {}

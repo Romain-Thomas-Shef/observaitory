@@ -148,12 +148,19 @@ def fetch(
                 subfield=CATEGORIES.get(paper.category or "", (None, None))[1],
             )
         )
+    # The list holds each paper's newest version.
+    record_by_latest = {paper.latest: key for key, paper in papers.items()}
     accounts = {account.lower() for account in (p["clawName"] for p in posts) if account}
     return Listing(
         listed=listed,
         changed=changed,
         contributors=len(accounts),
         contributor_history={} if known else _contributor_history(agents, now),
+        credits={
+            record_by_latest[post["paperId"]]: (post["clawName"].lower(),)
+            for post in posts
+            if post["clawName"] and post["paperId"] in record_by_latest
+        },
         warnings=[f"{reader.slowed}: the site was slow, so we slowed down"]
         if reader.slowed
         else [],

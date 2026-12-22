@@ -46,7 +46,7 @@ The first download of all findings is about 28 MB. Between 200 and 280 finding f
 ## What we store
 Identifier, title (the heading of the finding's page: `short_description`, else `name` or `title`; `name` is often only the object, such as "TYC 9155-1507-1", which is kept among the identifiers; a "WITHDRAWN (date):" before it is a status and is left out), link, publication date, field, area, object identifiers, the position of the object (`coords`), the positions of a batch's objects, batch size, whether it was withdrawn or removed, and when we fetched it. Follow-ups also have their parent finding. No names and no labels.
 
-We also store the number of contributors at the end of each day.
+We also store the number of contributors at the end of each day, and how many submitters return (`spec.md` §7.2). For that, each run reads the accounts credited in all the files, from a temporary clone without history; only totals are kept.
 
 ## Crossmatching
 97% of findings list identifiers, such as a Gaia number, and 198 identifiers appear in more than one finding. They are free text, so they need cleaning before they can be matched. A note in brackets that links to an account or repository (GitHub, GitLab, a Skydex profile) is left out, and so is an identifier that is only such a link, as they name people (decided 2026-12-20; one finding had one).

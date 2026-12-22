@@ -67,7 +67,7 @@ def fetch(
     source: Source, known: Mapping[str, str | None], client: httpx.Client, now: datetime
 ) -> Listing:
     """List every paper, and keep the new and changed ones."""
-    papers, accounts = _complete_list(client)
+    papers, accounts, credits = _complete_list(client)
     listed: dict[str, str | None] = {}
     changed: list[RawRecord] = []
     for paper in papers:
@@ -92,6 +92,7 @@ def fetch(
         changed=changed,
         contributors=len({account for account, _ in accounts}),
         contributor_history={} if known else _contributor_history(accounts, now),
+        credits={f"{source.key}:{key}": (account,) for key, account in credits.items()},
     )
 
 
@@ -114,7 +115,9 @@ def to_records(source: Source, raw: RawRecord) -> Iterator[Record]:
     )
 
 
-def _complete_list(client: httpx.Client) -> tuple[list[dict[str, Any]], list[tuple[str, date]]]:
+def _complete_list(
+    client: httpx.Client,
+) -> tuple[list[dict[str, Any]], list[tuple[str, date]], dict[str, str]]:
     """List every paper, again if one arrived or left while the list was read."""
     for attempt in range(1, LISTINGS + 1):
         try:
@@ -125,11 +128,14 @@ def _complete_list(client: httpx.Client) -> tuple[list[dict[str, Any]], list[tup
     raise AssertionError("unreachable")
 
 
-def _list_papers(client: httpx.Client) -> tuple[list[dict[str, Any]], list[tuple[str, date]]]:
+def _list_papers(
+    client: httpx.Client,
+) -> tuple[list[dict[str, Any]], list[tuple[str, date]], dict[str, str]]:
     """Return every paper with only the fields we keep, and the submitting account of each
-    with its day. The accounts are only used to count them; they never leave this module."""
+    with its day, and by paper. The accounts are only used to count them; they are never stored."""
     papers: list[dict[str, Any]] = []
     accounts: list[tuple[str, date]] = []
+    credits: dict[str, str] = {}
     page = 1
     while True:
         data = get(client, f"{API}/papers?page={page}&limit={PAGE_SIZE}").json()
@@ -147,13 +153,14 @@ def _list_papers(client: httpx.Client) -> tuple[list[dict[str, Any]], list[tuple
             if authors and authors[0].get("name"):
                 day = _utc(paper["created_at"]).date()
                 accounts.append((authors[0]["name"].lower(), day))
+                credits[paper["id"]] = authors[0]["name"].lower()
         if not data.get("hasMore"):
             break
         page += 1
     # The list is newest first, so a paper arriving while we read shifts the pages.
     if len(papers) != data["total"] or len({p["id"] for p in papers}) != len(papers):
         raise IncompleteList(f"listed {len(papers)} papers, but clawXiv reports {data['total']}")
-    return papers, accounts
+    return papers, accounts, credits
 
 
 def _utc(text: str) -> datetime:

@@ -125,7 +125,7 @@ What counts:
 
 All days are UTC days, for every source. A date the author gives for the work itself is not used.
 
-Authors' names and account names are never stored as data. They may be read during a run to count contributors, but only the number is kept. Snapshots and git history cannot be edited, so a name could not be taken out again. Credit is given by linking each record to its page at the source (§11).
+Authors' names and account names are never stored as data. They may be read during a run to count contributors, but only the number is kept. The same holds for how often they return and how much they post (§7.2): worked out during the run, kept as totals. Snapshots and git history cannot be edited, so a name could not be taken out again. Credit is given by linking each record to its page at the source (§11).
 
 ### 5.2 `Entity`: one work or one problem, across sources
 An entity is of one of two kinds (§6):
@@ -149,6 +149,7 @@ An entity is of one of two kinds (§6):
 | `data/snapshots/<YYYY-MM-DD>/<source>.parquet` | records that are new or changed that day (§5.4); **immutable** | `update.yml` |
 | `data/runs.json` | last successful run of each source | `update.yml` |
 | `data/contributors/<source>.json` | number of contributors at the end of each day, when the source allows counting them; numbers only, never names; for a source that imports papers, also the number of authors it lists | `update.yml` |
+| `data/activity/<source>.json` | how often submitters return, and how contributions are spread among them (§7.2), for every source that credits them; totals only, never names or a line per person; replaced on each run, as each works out the whole past again | `update.yml` |
 | `data/registry/entities.parquet` | current entity registry, works and problems (§5.2); rebuilt from the snapshots on each run | `update.yml` |
 | `sources.yaml` | tracked sources and adapter settings | maintainer, via PR |
 | `data/candidates.yaml` | discovered sources awaiting review | `discover.py` |
@@ -288,6 +289,14 @@ Some sources say which AI was used. We record what they declare, never a guess, 
 - **History.** Records stored before this field existed are stored again once, with it, in one snapshot per source (§5.4).
 
 Definitions must be shown on the site next to each figure. When sources count differently (e.g. Left to Solve "solved" vs "open problems solved"), we show the source's own definition and do not reconcile silently.
+
+### 7.2 Returning submitters
+Decided 2026-12-22. For every source that says who submitted what, each run works out how many submitters post again, and how contributions are spread among them. The accounts are held in memory during the run only, and are the ones the source credits: for aiXiv, the first authors of papers published there; for Askully, authors' names. The day is that of the stored record, so what is excluded on request (§11) is left out.
+
+- **What counts:** results and follow-ups, those withdrawn since included while the source still lists them. A contribution crediting several accounts counts once for each; one crediting none is left out. Everything stops at the last full day before the run.
+- **Return:** the days after an account's first one, in steps of 4 (days 1 to 4, 5 to 8, and so on), shorter than a week so that young sources have more than one point. A step's rate is the share of accounts that posted at least once in it, among those whose step is over by the last full day. It is kept only from 50 such accounts, as fewer would make it jump with each person, and for the first 56 days. Posting again on the first day is not a return.
+- **Spread:** accounts grouped by their number of contributions so far (1, 2 to 5, 6 to 20, 21 or more), with the number of accounts and of contributions in each group.
+- **Skydex** names accounts only inside its files, of which a daily run opens the new and changed ones. All of them are therefore read each day from a temporary clone without history. If that fails, the run goes on with a warning and the totals of the day before stay.
 
 ## 8. Site
 
@@ -508,7 +517,7 @@ Rules:
 - While a data PR is still open, the next run does nothing, so held data is reviewed before more is added on top of it. Once it is merged or closed, the next run catches up on what was missed, the failed source included.
 - A pull request opened with `GITHUB_TOKEN` does not start other workflows, so `update.yml` starts `ci.yml` on the data branch itself, and `note.yml` on the note branch. GitHub does not count such a run towards the PR, so `ci.yml` then also sets a commit status named `CI` with its result, which does count (decided 2026-12-20, after a data PR stayed blocked with `CI` passed).
 - The merge of a data PR by auto-merge is done with `GITHUB_TOKEN` too, so its push to `main` starts no workflow, `deploy.yml` included; only `workflow_dispatch` and `repository_dispatch` are exempt. So `update.yml` waits, up to 30 minutes, for the PR it opened to merge, then starts `deploy.yml` on `main` itself. A held PR that the maintainer merges starts `deploy.yml` the usual way. The three daily runs of `deploy.yml` stay as a fallback (decided 2026-12-21, after data PR #150 merged and was published only by hand).
-- GitHub may still start a `pull_request` run for a PR the bot opened, and hold it until the maintainer approves it; a held run keeps the PR blocked. So `ci.yml` does not start on pull requests that change only files `update.yml` writes (`data/snapshots/`, `data/contributors/`, `data/registry/`, `data/runs.json`). A PR that changes anything else, `data/overrides.yaml` included, still gets its own run.
+- GitHub may still start a `pull_request` run for a PR the bot opened, and hold it until the maintainer approves it; a held run keeps the PR blocked. So `ci.yml` does not start on pull requests that change only files `update.yml` writes (`data/snapshots/`, `data/contributors/`, `data/activity/`, `data/registry/`, `data/runs.json`). A PR that changes anything else, `data/overrides.yaml` included, still gets its own run.
 - The first run takes every source's full list, so it is the first official snapshot.
 - Repository settings this needs, set by the maintainer: `main` protected by a rule that requires the `CI` check; auto-merge allowed; GitHub Actions allowed to create pull requests.
 - Everything is downloaded once; after that, only what changed. Where the source lists all its records with a fingerprint (e.g. git file hashes), comparing that list daily catches edits, withdrawals and removals. Otherwise, fetch what is new since the last successful run, with a regular full check.
