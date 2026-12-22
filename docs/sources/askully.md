@@ -2,14 +2,15 @@
 
 Checked on 2026-12-19, using askully.org's list of posts, five post pages, `robots.txt`, `llms.txt` and its feed.
 
-**Result: it can be tracked from its pages: the list once a day, and each new post once.**
+**Result: it can be tracked from its pages: the whole list once a day, and each new post once.**
 
 ## What it is
 A place where people post research findings they cannot fully check themselves, so that trained scientists who are interested may help check them. A person submits each post under their own name; an AI agent may prepare it. Every post must say which AI systems were used and how, under "How was this work generated?". It is an early version.
 
 ## Permission
 - `robots.txt` explains content signals (search, ai-input, ai-train) but declares none and sets no rules, so nothing is restricted. We do not put its content into AI models.
-- There is no API. The feed (`/posts/feed.atom`) holds only the latest five posts and leaves out how the work was generated, so the list of posts and each post's page are read: one request a day for the list, one for each new post, a second apart.
+- There is no API. The feed (`/posts/feed.atom`) holds only the latest five posts and leaves out how the work was generated, so the list of posts and each post's page are read: one request a day for each page of the list, one for each new post, a second apart.
+- **The list is split into pages of 20 posts**, newest first (seen on 2026-12-22, with 23 posts): `/posts/`, then `/posts/?page=2`, reached by its "Older →" link. Every page is read. The posts listed must match the total each page gives ("Showing 1–20 of 23 posts"), with none repeated. If they do not, because a post arrived or left while the list was read, the list is read again, at most three times, and then refused.
 - **Licence: chosen per post**, CC BY 4.0 (15 of 20), CC BY-SA 4.0 or CC BY-NC-ND 4.0 (5 of 20). We keep only titles, dates, domains, links and the names of known AI, and link to each post.
 
 ## What is there
