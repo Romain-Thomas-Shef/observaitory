@@ -26,4 +26,5 @@ another name, or ticks "Publish this note without a name": then no author.
 Write a handle in quotes, as YAML needs: author: "@handle".
 
 Or, once a note issue is checked, add the label "publish note" to it: the
-workflow note.yml then writes the file and opens a pull request with it.
+workflow note.yml then writes the file and opens a pull request with it,
+showing the note's preview image at the top.

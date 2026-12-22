@@ -35,6 +35,8 @@ jobs:
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version-file: site/.nvmrc
+          cache: npm
+          cache-dependency-path: site/package-lock.json
       # The issue's text is read from the event's file, never written into a command.
       - name: Write the note
         id: note
@@ -43,7 +45,8 @@ jobs:
       - name: Say why there is no note
         if: steps.note.outputs.ok == 'false'
         run: gh issue comment "$ISSUE" --repo "$GITHUB_REPOSITORY" --body-file "$RUNNER_TEMP/comment.md"
-      - name: Open the note's PR
+      - name: Push the note's branch
+        id: push
         if: steps.note.outputs.ok == 'true'
         env:
           FILE: ${{ steps.note.outputs.file }}
@@ -58,7 +61,59 @@ jobs:
           git add "site/src/control-room/$FILE"
           git commit -q -m "Add the note proposed in #$ISSUE" -m "Written by note.yml (run $GITHUB_RUN_ID)."
           git push -q origin "$branch"
-          url=$(gh pr create --base main --head "$branch" --title "Add the note proposed in #$ISSUE" --body-file "$RUNNER_TEMP/pr.md")
+          echo "branch=$branch" >> "$GITHUB_OUTPUT"
+      # The preview image goes on its own branch, never merged, so the PR can show it before the
+      # note is published (spec.md §8.5). If it cannot be drawn, the PR opens without it.
+      - name: Draw the note's preview image
+        id: image
+        if: steps.note.outputs.ok == 'true'
+        continue-on-error: true
+        env:
+          FILE: ${{ steps.note.outputs.file }}
+        run: |
+          (cd site && npm ci --no-audit --no-fund && node scripts/note-card.ts "src/control-room/$FILE" "$RUNNER_TEMP/card.png")
+          name="$ISSUE-$GITHUB_RUN_ID.png"
+          previews="$RUNNER_TEMP/previews"
+          if git fetch -q origin note-previews 2> /dev/null; then
+            git worktree add -q "$previews" FETCH_HEAD
+            git -C "$previews" switch -q -C note-previews
+          else
+            git worktree add -q --detach "$previews"
+            git -C "$previews" switch -q --orphan note-previews
+            printf 'Preview images of proposed notes, shown in their PRs by note.yml. Never merged.\n' > "$previews/README.md"
+          fi
+          cp "$RUNNER_TEMP/card.png" "$previews/$name"
+          git -C "$previews" add -A
+          git -C "$previews" commit -q -m "Preview image of the note proposed in #$ISSUE" -m "Written by note.yml (run $GITHUB_RUN_ID)."
+          # Two notes approved at once may race for the branch; take the other one's image and retry.
+          pushed=false
+          for _ in 1 2 3; do
+            if git -C "$previews" push -q origin note-previews; then pushed=true; break; fi
+            git -C "$previews" pull -q --rebase origin note-previews
+          done
+          [ "$pushed" = true ]
+          sha=$(git -C "$previews" rev-parse HEAD)
+          echo "url=https://raw.githubusercontent.com/$GITHUB_REPOSITORY/$sha/$name" >> "$GITHUB_OUTPUT"
+      - name: Open the note's PR
+        if: steps.note.outputs.ok == 'true'
+        env:
+          IMAGE: ${{ steps.image.outputs.url }}
+          BRANCH: ${{ steps.push.outputs.branch }}
+        run: |
+          {
+            echo "### Preview image"
+            echo
+            if [ -n "$IMAGE" ]; then
+              echo "What people will see when the note is shared:"
+              echo
+              echo "![The note's preview image]($IMAGE)"
+            else
+              echo "_It could not be drawn; see the workflow's run. The site's build will still make it._"
+            fi
+            echo
+            cat "$RUNNER_TEMP/pr.md"
+          } > "$RUNNER_TEMP/body.md"
+          url=$(gh pr create --base main --head "$BRANCH" --title "Add the note proposed in #$ISSUE" --body-file "$RUNNER_TEMP/body.md")
           # A PR opened with GITHUB_TOKEN starts no workflow, so start CI on the branch here.
-          gh workflow run ci.yml --ref "$branch"
+          gh workflow run ci.yml --ref "$BRANCH"
           gh issue comment "$ISSUE" --body "The note is ready for review in $url."
