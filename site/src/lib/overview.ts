@@ -21,9 +21,11 @@ export interface Overview {
   }[];
   /**
    * Unique contributions across all sources at the end of each day, a work listed on several
-   * counting once (spec.md §7). Missing in the example data, which has no matches.
+   * counting once (spec.md §7).
    */
   unique?: number[];
+  /** Unique contributions that first appeared on each day, those withdrawn since included. */
+  uniqueNew?: number[];
   /** In date order; not in the file, read from `data/events.yaml` (spec.md §5.5). */
   events: NewsEvent[];
 }
@@ -134,6 +136,13 @@ export function behindText({ behind, snapshot }: Pick<Overview, "behind" | "snap
 /** How much a source grew over the last `days` daily snapshots. */
 export const growth = (cumulative: number[], days: number): number =>
   (cumulative.at(-1) ?? 0) - (cumulative.at(-1 - days) ?? 0);
+
+/** The front page's numbers across platforms (spec.md §8.1): the unique total, and the new ones
+ * on the last day. */
+export const uniqueStats = ({ unique, uniqueNew }: Pick<Overview, "unique" | "uniqueNew">) => ({
+  total: unique?.at(-1) ?? 0,
+  today: uniqueNew?.at(-1) ?? 0,
+});
 
 /** The `n` sources with the most results, largest first. */
 export const largestSources = (data: Overview, n: number): Overview["sources"] =>

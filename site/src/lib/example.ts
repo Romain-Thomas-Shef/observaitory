@@ -3,9 +3,14 @@ import raw from "../example-data/overview.json";
 import { eventsForSource } from "./events";
 import type { Overview, SourcePage } from "./overview";
 
+// The made-up platforms share no work, so the unique total is their sum.
+const summed = raw.dates.map((_, i) => raw.sources.reduce((total, s) => total + s.cumulative[i], 0));
+
 export const exampleOverview = {
   ...raw,
   sources: raw.sources.map((s) => ({ ...s, key: s.name.toLowerCase().replace(" ", "-") })),
+  unique: summed,
+  uniqueNew: summed.map((n, i) => Math.max(0, n - (summed[i - 1] ?? 0))),
 } as Overview;
 
 /** Source pages worked out from the example totals. Every other source has no extra data. */

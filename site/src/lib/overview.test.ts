@@ -10,6 +10,7 @@ import {
   SERIES_COLOURS,
   sourceColors,
   type Overview,
+  uniqueStats,
 } from "./overview.ts";
 
 const snapshot = "2026-12-17";
@@ -67,4 +68,8 @@ test("log ticks are the powers of ten between the smallest and largest values sh
   assert.deepEqual(powersOfTen(1, 39_775), [1, 10, 100, 1_000, 10_000]);
   assert.deepEqual(powersOfTen(1_000, 1_000), [1_000]);
   assert.deepEqual(powersOfTen(250, 12_000), [100, 1_000, 10_000]);
+});
+
+test("works out the numbers across platforms from the unique series", () => {
+  assert.deepEqual(uniqueStats({ unique: [3, 5, 9], uniqueNew: [3, 2, 4] }), { total: 9, today: 4 });
 });
