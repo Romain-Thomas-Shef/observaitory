@@ -13,6 +13,7 @@ from pipeline.build import (
     declared_ai,
     overview,
     source_page,
+    unique,
 )
 from pipeline.config import Source, load_sources
 from pipeline.crossmatch import match
@@ -171,6 +172,33 @@ def test_the_front_page_says_when_the_data_was_fetched(tmp_path: Path) -> None:
     data = overview(sources, states, date(2026, 1, 3), fetched_at=utc(4))
     assert data is not None and data["fetchedAt"] == utc(4).isoformat()
     assert "fetchedAt" not in (overview(sources, states, date(2026, 1, 3)) or {})
+
+
+def test_unique_counts_each_work_once_under_its_first_posting() -> None:
+    def at(source: str, source_id: str, **changes: object) -> Record:
+        return record(source_id, record_id=f"{source}:{source_id}", source=source, **changes)
+
+    records = [
+        at("hexagon", "2609.00001", published_at=utc(1)),
+        # A copy of the Hexagon work, posted later: not new, and not counted again.
+        at(
+            "aixiv",
+            "1",
+            published_at=utc(3),
+            identifiers=["original: https://hexagonmath.org/2609.00001"],
+        ),
+        # Same problem, different work: both count.
+        at("lefttosolve", "p", title="A000001", published_at=utc(2)),
+        at("aixiv", "2", title="On A000001", published_at=utc(3)),
+        at("aixiv", "3", published_at=utc(3), kind="follow_up", parent_id="aixiv:2"),
+        # Withdrawn: counted on the day it was published, out of the total once withdrawn.
+        at("aixiv", "4", published_at=utc(2), status="withdrawn", withdrawn_at=utc(4)),
+    ]
+    days = [date(2026, 1, n) for n in range(1, 5)]
+    assert unique(records, match(records), days) == {
+        "cumulative": [1, 3, 5, 4],
+        "new": [1, 2, 2, 0],
+    }
 
 
 def test_across_sources_counts_copies_and_shared_problems() -> None:

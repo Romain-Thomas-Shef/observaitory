@@ -90,12 +90,31 @@ def contributors_on(counts: Mapping[date, int], end: date) -> int | None:
     return counts[max(known)] if known else None
 
 
+def unique(
+    records: Iterable[Record], entities: Iterable[crossmatch.Entity], days: list[date]
+) -> dict[str, list[int]]:
+    """Return the contributions across every source with each matched work counted once,
+    under its first posting (spec §6.3, §8.1): the total at the end of each day, and how
+    many were published each day, those withdrawn since included (spec §7)."""
+    copies = {
+        rid
+        for entity in entities
+        if entity.kind == "work"
+        for rid in entity.record_ids
+        if rid != entity.first_record_id
+    }
+    kept = [r for r in records if r.kind in COUNTED and r.record_id not in copies]
+    new = Counter(_published(r) for r in kept)
+    return {"cumulative": daily_totals(kept, days), "new": [new[day] for day in days]}
+
+
 def overview(
     sources: Mapping[str, Source],
     states: Mapping[str, list[Record]],
     end: date,
     contributors: Mapping[str, Mapping[date, int]] | None = None,
     fetched_at: datetime | None = None,
+    entities: Iterable[crossmatch.Entity] = (),
 ) -> dict[str, Any] | None:
     """Return the data of the front page, or None if nothing was published by `end`.
 
@@ -124,6 +143,7 @@ def overview(
             | ({"imports": True} if sources[key].imports else {})
             for key, records in states.items()
         ],
+        "unique": unique((r for rs in states.values() for r in rs), entities, days),
     }
 
 
@@ -321,7 +341,7 @@ def page_files(
         states[record.source].append(record)
     contributors = {key: load_contributors(root, key) for key in states}
     files: dict[str, Any] = {}
-    if data := overview(sources, states, end, contributors, max(runs.values())):
+    if data := overview(sources, states, end, contributors, max(runs.values()), entities):
         files["overview.json"] = {"data": kind} | data
         if late := behind(runs):
             files["overview.json"]["behind"] = {
