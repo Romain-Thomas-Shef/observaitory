@@ -2,6 +2,7 @@
  * Link preview images (spec.md §8.2.1): drawn as SVG, turned into 1200×630 PNG at build time.
  * Only runs at build time; nothing here reaches the browser.
  */
+import type { ActivePlatform } from "../lib/activity";
 import { Resvg } from "@resvg/resvg-js";
 import { dataKind } from "../lib/data";
 import { companies, layout, type AiPairs } from "../lib/aipairs";
@@ -362,6 +363,24 @@ export function submittersCard(platforms: Platform[], until: string): string {
 }
 
 /** The Control Room's list page (spec.md §8.5): its name and line, and no data. */
+export function returningCard(platforms: ActivePlatform[], snapshot: string): string {
+  const shares = platforms.map((p) => p.returns.map((r) => r.back / r.of));
+  const top = Math.max(0.1, ...shares.flat()) * 1.05;
+  const steps = Math.max(2, ...shares.map((s) => s.length));
+  const x = (k: number) => (FIGURE.x + (FIGURE.w * (k + 0.5)) / steps).toFixed(1);
+  const y = (share: number) => (FIGURE.y + FIGURE.h * (1 - share / top)).toFixed(1);
+  const grid = [0, 0.2, 0.4, 0.6, 0.8, 1]
+    .filter((v) => v <= top)
+    .map((v) => `<line x1="${FIGURE.x}" x2="${FIGURE.x + FIGURE.w}" y1="${y(v)}" y2="${y(v)}" stroke="${tokens.ink}" stroke-opacity="0.16"/>`);
+  const lines = platforms.map(
+    (p, i) =>
+      `<polyline points="${shares[i].map((s, k) => `${x(k)},${y(s)}`).join(" ")}" fill="none" ${paint(p.colour, "stroke")} stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>` +
+      shares[i].map((s, k) => `<circle cx="${x(k)}" cy="${y(s)}" r="6" ${paint(p.colour)}/>`).join(""),
+  );
+  const until = platforms.map((p) => p.until).sort()[0] ?? snapshot;
+  return observationCard(["Do submitters", "come back?"], platforms.length, ["platforms", "compared"], until, [...grid, ...lines.reverse()].join(""));
+}
+
 export function controlRoomCard(): string {
   const body = `
   <text x="${PAD - 4}" y="318" font-family="${HEAD}" font-size="112" letter-spacing="-4" fill="${tokens.text}">The Control Room</text>

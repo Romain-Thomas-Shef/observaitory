@@ -1,5 +1,6 @@
 /** Link preview images, one per page (spec.md §8.2.1). Built at build time only. */
 import type { APIRoute, GetStaticPaths } from "astro";
+import { loadActivity } from "../../lib/activity-data";
 import { loadAiPairs } from "../../lib/aipairs-data";
 import { loadAiWeeks } from "../../lib/aiweeks";
 import { loadOpenWeights } from "../../lib/openweights";
@@ -11,7 +12,7 @@ import { HIGHLIGHTED, largestSources, sourceColors } from "../../lib/overview";
 import { loadSky } from "../../lib/sky";
 import { platforms } from "../../lib/submitters";
 import { loadNotes } from "../../lib/notes";
-import { aiCard, aiPairsCard, controlRoomCard, noteCard, openWeightsCard, erdosCard, areasCard, oeisCard, overviewCard, skyCard, sourceCard, sourcesCard, submittersCard, toPng } from "../../og/card";
+import { aiCard, aiPairsCard, controlRoomCard, noteCard, openWeightsCard, erdosCard, areasCard, oeisCard, overviewCard, returningCard, skyCard, sourceCard, sourcesCard, submittersCard, toPng } from "../../og/card";
 
 export const getStaticPaths: GetStaticPaths = async () => {
   const overview = loadOverview();
@@ -27,6 +28,7 @@ export const getStaticPaths: GetStaticPaths = async () => {
       params: { page: "observations-submitters" },
       props: { svg: submittersCard(platforms(pages, colours, overview.snapshot), overview.snapshot) },
     },
+    { params: { page: "observations-returning" }, props: { svg: returningCard(loadActivity(), overview.snapshot) } },
     {
       params: { page: "observations-math-areas" },
       props: { svg: areasCard(loadAreas("mathematics"), ["Mathematics,", "by area"], ["contributions in", "mathematics"]) },

@@ -1,0 +1,263 @@
+---
+import Figure from "../../components/Figure.astro";
+import Notice from "../../components/Notice.astro";
+import Share from "../../components/Share.astro";
+import Page from "../../layouts/Page.astro";
+import { formatShare, groupText, summaryText, times, totals } from "../../lib/activity";
+import { loadActivity } from "../../lib/activity-data";
+import { dataKind } from "../../lib/data";
+import { embed } from "../../lib/embed";
+import { formatDate } from "../../lib/overview";
+
+// spec.md §7.2, §8.4.
+const platforms = loadActivity();
+const until = platforms.map((p) => p.until).sort()[0];
+const bars = [
+  ["submitters", "Submitters"],
+  ["contributions", "Their contributions"],
+] as const;
+---
+
+<Page
+  title="Do submitters come back? The observAItory"
+  description="How many of the people and agents who post on AI-assisted research platforms post again in the days and weeks after, and who posts the most."
+  image="/og/observations-returning.png"
+>
+  <Notice slot="notice" />
+
+  <div class="read head">
+    <p class="eyebrow">Observations</p>
+    <div class="titled">
+      <h1>Do submitters come back?</h1>
+      <Share text="Do submitters come back? On the observAItory" />
+    </div>
+    <p class="lede">
+      Many people try a platform once. This page shows how many post again in the days and weeks after their first
+      contribution, and how much of each platform comes from its most active submitters.
+    </p>
+  </div>
+
+  {platforms.length === 0 ? (
+    <p class="read">No numbers yet.</p>
+  ) : (
+    <Fragment>
+      <div class="plate">
+        <Figure number={1} example={dataKind === "example"} embed={{ title: "Do submitters come back?", height: 640 }}>
+          <Fragment slot="content">
+            <svg id="chart" viewBox="0 0 640 300" role="img" aria-label="Share of submitters who posted again, by days since their first contribution"></svg>
+            <div class="legend" id="legend"></div>
+          </Fragment>
+          Share of submitters who posted again in the days after their first contribution, 4 days at a time: the first point is
+          days 1 to 4 after their first day, the next days 5 to 8. Each is a share of all the submitters measured, whether or not
+          they had posted in the days before. Later points cover fewer, earlier submitters, as the others have not been there
+          long enough, so the last ones can still change; a line ends where fewer than 50 can be measured. Data up to {formatDate(until)}.
+        </Figure>
+      </div>
+
+      <div class="plate">
+        <Figure number={2} example={dataKind === "example"} embed={{ title: "Who posts the most", height: 770 }}>
+          <Fragment slot="content">
+            <div class="legend key">
+              <span>Submitters who posted</span>
+              {platforms[0].groups.map((g, i) => <span><i class={`swatch g${i}`} />{times(g)}</span>)}
+            </div>
+            {platforms.map((p) => (
+              <div class="platform" data-summary={summaryText(p)}>
+                <h2>{p.name}</h2>
+                {bars.map(([bar, label]) => (
+                  <div class="row">
+                    <span>{label}</span>
+                    <div class="bar">
+                      {p.groups.map((g, i) => {
+                        const share = (100 * g[bar]) / totals(p.groups)[bar];
+                        return g[bar] > 0 && (
+                          <button type="button" class={`g${i}`} data-group={i} style={`flex-grow:${share}`} aria-label={groupText(p, i)}>
+                            {share >= 9 && formatShare(g[bar], totals(p.groups)[bar])}
+                          </button>
+                        );
+                      })}
+                    </div>
+                  </div>
+                ))}
+                <p class="says">{summaryText(p)}</p>
+              </div>
+            ))}
+          </Fragment>
+          Submitters by how many contributions they have made so far, and the share of all contributions each group made. The same
+          shade is the same group in both bars. New submitters are included, and many have had little time to post again. Data up
+          to {formatDate(until)}.
+        </Figure>
+      </div>
+    </Fragment>
+  )}
+
+  <div class="read notes">
+    <h2>What these numbers are</h2>
+    <p>
+      They count posting, not visiting: someone who reads a platform every day but posts once does not count as coming back. A
+      submitter is an account, which is not always one person: some people have several, and some accounts are AI agents.
+      Follow-ups count as contributions, and a contribution that credits several submitters counts for each.
+    </p>
+    <p>
+      The shares in Figure 1 do not add up, because someone who posts on days 2 and 6 counts in both points. A low point does not mean that
+      people left for good either: they may return later.
+    </p>
+    <p>
+      Only the largest platforms that credit an account with every contribution are shown. aiXiv is left out because most of its
+      papers are imports, and its list names authors rather than accounts. We only keep totals, never who posted.
+    </p>
+  </div>
+
+  <div id="tip" role="tooltip"></div>
+  <script type="application/json" id="activity-data" set:html={embed(platforms)} />
+</Page>
+
+<script>
+  import { formatShare, type ActivePlatform } from "../../lib/activity";
+  import { formatCount } from "../../lib/overview";
+
+  const platforms: ActivePlatform[] = JSON.parse(document.getElementById("activity-data")!.textContent!);
+  const $ = (id: string) => document.getElementById(id)!;
+  const esc = (t: string) => t.replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]!);
+
+  function returns(): void {
+    const svg = $("chart") as unknown as SVGSVGElement;
+    const tip = $("tip");
+    const L = 40, R = 16, T = 26, CH = 260; // prettier-ignore
+    const steps = platforms.map((p) => p.returns).reduce((a, b) => (b.length > a.length ? b : a), []);
+    const count = Math.max(1, steps.length);
+    const top = Math.max(0.1, Math.ceil(Math.max(0, ...platforms.flatMap((p) => p.returns.map((r) => r.back / r.of))) * 10) / 10);
+    let W = 640;
+    let only: string | null = null;
+    /** The middle of step `k`, from 0. */
+    const x = (k: number) => L + ((W - L - R) * (k + 0.5)) / count;
+    const y = (share: number) => T + CH * (1 - share / top);
+
+    function draw(): void {
+      W = Math.min(640, Math.round(svg.getBoundingClientRect().width) || 640);
+      svg.setAttribute("viewBox", `0 0 ${W} ${T + CH + 42}`);
+      let g = `<text class="axis" x="0" y="9">↑ Posted again in those days</text><text class="axis" x="${W - R}" y="${T + CH + 38}" text-anchor="end">Days after the first contribution →</text>`;
+      for (let v = 0; v <= Math.round(top * 10); v += top > 0.4 ? 2 : 1)
+        g += `<line class="grid" x1="${L}" x2="${W - R}" y1="${y(v / 10)}" y2="${y(v / 10)}"/><text class="axis" x="${L - 6}" y="${y(v / 10) + 3}" text-anchor="end">${v * 10}%</text>`;
+      // Labels such as "53–56" need room: fewer of them on narrow screens.
+      const every = Math.ceil(42 / ((W - L - R) / count));
+      steps.forEach((s, k) => {
+        if (k % every === 0) g += `<text class="axis" x="${x(k)}" y="${T + CH + 18}" text-anchor="middle">${s.from}–${s.to}</text>`;
+      });
+      g += `<line class="hover" id="hover" y1="${T}" y2="${T + CH}" style="display:none"/><g class="lines">`;
+      for (const p of [...platforms].reverse()) {
+        const points = p.returns.map((r, k) => [x(k), y(r.back / r.of)]);
+        g += `<g class="${only && only !== p.key ? "dim" : ""}"><polyline class="line" points="${points.map((q) => q.map((n) => n.toFixed(1)).join(",")).join(" ")}" stroke="${p.colour}"/>${points.map(([a, b]) => `<circle cx="${a}" cy="${b}" r="4" fill="${p.colour}"/>`).join("")}</g>`;
+      }
+      svg.innerHTML = `${g}</g>`;
+      svg.setAttribute(
+        "aria-label",
+        `Share of submitters who posted again, 4 days at a time after their first contribution. ${platforms.map((p) => `${p.name}: ${p.returns.map((r) => formatShare(r.back, r.of)).join(", ") || "too early"}`).join(". ")}.`,
+      );
+      $("legend").innerHTML = platforms
+        .map((p) => `<button type="button" data-only="${esc(p.key)}" aria-pressed="${only === p.key}"><i style="--c:${p.colour}"></i>${esc(p.name)} <b>${p.returns.length ? `${formatShare(p.returns[0].back, p.returns[0].of)} in days ${p.returns[0].from}–${p.returns[0].to}` : "too early"}</b></button>`)
+        .join("");
+    }
+
+    function show(e: PointerEvent): void {
+      const r = svg.getBoundingClientRect();
+      const k = Math.max(0, Math.min(count - 1, Math.floor((((e.clientX - r.left) * W) / r.width - L) / ((W - L - R) / count))));
+      const hover = $("hover");
+      hover.setAttribute("x1", String(x(k)));
+      hover.setAttribute("x2", String(x(k)));
+      hover.style.display = "";
+      const rows = platforms
+        .flatMap((p) => p.returns.slice(k, k + 1).map((w) => ({ p, w })))
+        .sort((a, b) => b.w.back / b.w.of - a.w.back / a.w.of)
+        .map(({ p, w }) => `<tr><td><i style="--c:${p.colour}"></i>${esc(p.name)}</td><td>${formatShare(w.back, w.of)}</td><td><small>${formatCount(w.back)} of ${formatCount(w.of)}</small></td></tr>`);
+      tip.innerHTML = `<b>Posted again on days ${steps[k].from} to ${steps[k].to}</b><small>after their first day</small><table>${rows.join("")}</table>`;
+      tip.style.display = "block";
+      const [w, h] = [tip.offsetWidth, tip.offsetHeight];
+      tip.style.left = `${Math.max(8, Math.min(innerWidth - w - 8, e.clientX + 12))}px`;
+      tip.style.top = `${e.clientY + h + 20 > innerHeight ? Math.max(8, e.clientY - h - 12) : e.clientY + 14}px`;
+    }
+    svg.addEventListener("pointermove", show);
+    svg.addEventListener("pointerdown", show);
+    svg.addEventListener("pointerleave", () => {
+      tip.style.display = "none";
+      $("hover").style.display = "none";
+    });
+    $("legend").addEventListener("click", (e) => {
+      const key = (e.target as Element).closest<HTMLElement>("[data-only]")?.dataset.only;
+      if (!key) return;
+      only = only === key ? null : key;
+      draw();
+      $("legend").querySelector<HTMLElement>(`[data-only="${CSS.escape(key)}"]`)?.focus();
+    });
+    draw();
+    let before = Math.round(svg.getBoundingClientRect().width);
+    new ResizeObserver(() => {
+      const now = Math.round(svg.getBoundingClientRect().width);
+      if (now !== before) draw();
+      before = now;
+    }).observe(svg);
+  }
+
+  /** Pointing at a group in either bar picks it out in both, and says what the two show of it. */
+  function spread(platform: HTMLElement): void {
+    const says = platform.querySelector<HTMLElement>(".says")!;
+    const blocks = [...platform.querySelectorAll<HTMLButtonElement>("button")];
+    const pick = (block: HTMLButtonElement | null) => {
+      says.textContent = block?.getAttribute("aria-label") ?? platform.dataset.summary!;
+      for (const b of blocks) b.classList.toggle("dim", block !== null && b.dataset.group !== block.dataset.group);
+    };
+    for (const block of blocks) {
+      for (const on of ["pointerenter", "focus", "click"]) block.addEventListener(on, () => pick(block));
+      block.addEventListener("blur", () => pick(null));
+      block.addEventListener("pointerleave", (e) => e.pointerType === "mouse" && pick(null));
+    }
+  }
+
+  if (platforms.length) returns();
+  document.querySelectorAll<HTMLElement>(".platform").forEach(spread);
+</script>
+
+<style>
+  .head { padding-top: 2.5rem; }
+  .head .eyebrow { margin-bottom: 10px; }
+  svg { display: block; width: 100%; height: auto; overflow: visible; touch-action: pan-y; }
+  svg :global(.axis) { font: 10px var(--f-mono); fill: var(--muted); }
+  svg :global(.grid) { stroke: var(--rule); stroke-width: 1; }
+  svg :global(.lines) { filter: var(--vivid); }
+  svg :global(.line) { fill: none; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
+  svg :global(.dim) { opacity: 0.18; }
+  svg :global(.hover) { stroke: var(--text); stroke-width: 1; opacity: 0.5; }
+  .legend { display: flex; flex-wrap: wrap; gap: 4px 16px; margin-top: 12px; font-family: var(--f-ui); font-size: 0.85rem; color: var(--muted); }
+  .legend :global(button) { font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; }
+  .legend :global(button b) { font-weight: 400; color: var(--text); }
+  .legend :global(button i) { display: inline-block; width: 16px; margin-right: 6px; vertical-align: 4px; border-top: 3px solid var(--c); filter: var(--vivid); }
+  .key { margin: 0 0 6px; font-size: 0.95rem; }
+  .swatch { display: inline-block; width: 11px; height: 11px; margin-right: 6px; border-radius: 2px; }
+  .g0 { background: color-mix(in srgb, var(--sky) 22%, var(--card)); }
+  .g1 { background: color-mix(in srgb, var(--sky) 41%, var(--card)); }
+  .g2 { background: color-mix(in srgb, var(--sky) 62%, var(--card)); }
+  .g3 { background: var(--sky); }
+  .platform { padding: 14px 0 4px; }
+  .platform + .platform { border-top: 1px solid var(--rule); }
+  .platform h2 { margin: 0 0 8px; font-size: 1.15rem; }
+  .row { display: grid; grid-template-columns: 9rem 1fr; align-items: center; margin-top: 4px; font-family: var(--f-ui); font-size: 0.95rem; color: var(--muted); }
+  .bar { display: flex; gap: 2px; min-width: 0; }
+  .bar button { flex: 1 1 0; min-width: 0; height: 28px; padding: 0; overflow: hidden; border: 0; border-radius: 0; font: 0.92rem var(--f-ui); color: var(--text); cursor: pointer; }
+  .bar button.g3 { color: var(--paper); }
+  .bar button.dim { opacity: 0.3; }
+  .bar button:focus-visible { outline: 2px solid var(--text); outline-offset: 1px; }
+  .says { min-height: 3em; margin: 6px 0 0 9rem; font-family: var(--f-ui); font-size: 0.95rem; line-height: 1.5; color: var(--ink); }
+  .notes { margin-top: 2.6rem; }
+  .notes p { margin: 0.7rem 0 0; }
+  #tip { position: fixed; z-index: 2; display: none; max-width: 19rem; padding: 8px 10px; pointer-events: none; background: var(--wash); border: 1px solid var(--rule); border-radius: var(--radius); font-family: var(--f-ui); font-size: 0.88rem; line-height: 1.4; }
+  #tip :global(small) { display: block; color: var(--muted); }
+  #tip :global(table) { border-collapse: collapse; margin-top: 4px; }
+  #tip :global(td) { padding: 0 10px 0 0; white-space: nowrap; }
+  #tip :global(td + td) { text-align: right; }
+  #tip :global(td:last-child) { padding-right: 0; }
+  #tip :global(i) { display: inline-block; width: 10px; margin-right: 6px; vertical-align: 3px; border-top: 3px solid var(--c); filter: var(--vivid); }
+  @media (max-width: 640px) {
+    .row { grid-template-columns: 1fr; gap: 2px; margin-top: 8px; }
+    .says { margin-left: 0; }
+  }
+</style>
