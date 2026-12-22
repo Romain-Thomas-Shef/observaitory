@@ -1,0 +1,52 @@
+---
+import NoteText from "../../components/NoteText.astro";
+import Share from "../../components/Share.astro";
+import Page from "../../layouts/Page.astro";
+import { firstSentence, stamp, type Note } from "../../lib/controlroom";
+import { loadNotes } from "../../lib/notes";
+
+// spec.md §8.5. Notes run newest first, so the later note is the one before.
+export async function getStaticPaths() {
+  const notes = await loadNotes();
+  return notes.map((note, i) => ({ params: { note: note.id }, props: { note, later: notes[i - 1], earlier: notes[i + 1] } }));
+}
+
+interface Props {
+  note: Note;
+  later?: Note;
+  earlier?: Note;
+}
+const { note, later, earlier } = Astro.props;
+const { day, time } = stamp(note.date);
+---
+
+<Page title={`${note.title}: The Control Room`} description={firstSentence(note.html)}>
+  <article class="read">
+    <a class="back" href="/control-room/">← The Control Room</a>
+    <p class="stamp"><time datetime={note.date}>{day} · {time}</time></p>
+    <div class="titled">
+      <h1>{note.title}</h1>
+      <Share text={`${note.title}, in the Control Room of the observAItory`} />
+    </div>
+    <div class="text"><NoteText html={note.html} /></div>
+
+    <nav aria-label="Other notes">
+      {earlier ? <a href={`/control-room/${earlier.id}/`}><span>Earlier</span>{earlier.title}</a> : <span />}
+      {later ? <a class="later" href={`/control-room/${later.id}/`}><span>Later</span>{later.title}</a>
+        : <a class="later" href="/control-room/"><span>All notes</span>The Control Room</a>}
+    </nav>
+  </article>
+</Page>
+
+<style>
+  article { padding-block: clamp(2rem, 6vh, 3.5rem) 64px; }
+  .back { font-family: var(--f-ui); font-size: 0.95rem; }
+  .stamp { margin-top: 28px; font-family: var(--f-mono); font-size: 0.72rem; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); }
+  .titled { margin-top: 10px; }
+  .text { margin-top: 24px; }
+  nav { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px 24px; margin-top: 56px; padding-top: 20px; border-top: 1px solid var(--rule); font-family: var(--f-ui); }
+  nav a { text-decoration: none; max-width: 20rem; }
+  nav a:hover { text-decoration: underline; text-decoration-color: var(--gold); }
+  nav span { display: block; font-family: var(--f-mono); font-size: 0.68rem; letter-spacing: 0.1em; text-transform: uppercase; color: var(--muted); }
+  .later { margin-left: auto; text-align: right; }
+</style>

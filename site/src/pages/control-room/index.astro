@@ -1,0 +1,66 @@
+---
+import NoteText from "../../components/NoteText.astro";
+import Share from "../../components/Share.astro";
+import Page from "../../layouts/Page.astro";
+import { stamp } from "../../lib/controlroom";
+import { loadNotes } from "../../lib/notes";
+import { formatDate } from "../../lib/overview";
+
+// spec.md §8.5.
+const notes = await loadNotes();
+const first = notes.at(-1);
+const count = notes.length === 1 ? "1 note" : `${notes.length} notes`;
+---
+
+<Page
+  title="The Control Room: The observAItory"
+  description="Short notes and observations on AI-assisted research, written by a person, next to the observAItory's data."
+>
+  <div class="read head">
+    <p class="eyebrow">Notes from the maintainer</p>
+    <div class="titled">
+      <h1>The Control Room</h1>
+      <Share text="The Control Room, on the observAItory" />
+    </div>
+    <p class="lede">Short notes on what we see in the data, written by a person. The numbers in them link to the pages they come from.</p>
+    <p class="meta">
+      <a href="/control-room/feed.xml">Follow with a feed</a>
+      {first && <span>{count} since {formatDate(first.date.slice(0, 10))}</span>}
+    </p>
+  </div>
+
+  <div class="read notes">
+    {notes.length === 0 && <p class="empty">No notes yet.</p>}
+    {notes.map((note) => {
+      const { day, time } = stamp(note.date);
+      return (
+        <article>
+          <p class="stamp"><time datetime={note.date}>{day}<span class="sep"> · </span><br />{time}</time></p>
+          <div class="body">
+            <h2><a href={`/control-room/${note.id}/`}>{note.title}</a></h2>
+            <NoteText html={note.html} />
+          </div>
+        </article>
+      );
+    })}
+  </div>
+</Page>
+
+<style>
+  .head { padding-top: clamp(2rem, 6vh, 3.5rem); }
+  .titled { margin-top: 10px; }
+  .meta { display: flex; flex-wrap: wrap; gap: 6px 18px; margin-top: 14px; font-family: var(--f-ui); font-size: 0.95rem; color: var(--muted); }
+  .notes { padding-block: 24px 64px; }
+  .empty { margin-top: 24px; padding-top: 24px; border-top: 1px solid var(--rule); color: var(--muted); }
+  article { display: flex; flex-wrap: wrap; gap: 6px 32px; margin-top: 40px; padding-top: 28px; border-top: 1px solid var(--rule); }
+  article:first-child { margin-top: 24px; }
+  .stamp { flex: 0 0 9rem; padding-top: 6px; font-family: var(--f-mono); font-size: 0.72rem; line-height: 1.5; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); }
+  .body { flex: 1 1 22rem; min-width: 0; }
+  h2 { font-size: 1.6rem; line-height: 1.15; margin-bottom: 12px; }
+  h2 a { text-decoration: none; }
+  h2 a:hover { text-decoration: underline; text-decoration-color: var(--gold); }
+  /* On a phone the date stands above the note. */
+  /* Read between the day and the time, and seen only on a phone, where they share a line. */
+  .sep { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: pre; }
+  @media (max-width: 42rem) { .stamp { flex-basis: 100%; padding-top: 0; } .stamp br { display: none; } .sep { position: static; width: auto; height: auto; clip-path: none; } }
+</style>
