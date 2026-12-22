@@ -24,3 +24,6 @@ day and time it is published, its author, then its text. The author is the
 GitHub handle of who opened the issue (@handle), unless the issue gives
 another name, or ticks "Publish this note without a name": then no author.
 Write a handle in quotes, as YAML needs: author: "@handle".
+
+Or, once a note issue is checked, add the label "publish note" to it: the
+workflow note.yml then writes the file and opens a pull request with it.

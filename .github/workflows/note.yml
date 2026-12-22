@@ -1,0 +1,64 @@
+name: Note from an issue
+
+# When the maintainer adds the label "publish note" to an issue made with the form "Propose a
+# note for the Control Room", write the note's file and open a PR with it (spec.md §8.5, §10).
+# It never merges: the maintainer reviews the PR and merges it.
+
+on:
+  issues:
+    types: [labeled]
+
+permissions:
+  contents: write # push the note's branch
+  pull-requests: write # open the PR
+  issues: write # comment on the issue
+  actions: write # start ci.yml on the note's branch
+
+concurrency:
+  group: note-${{ github.event.issue.number }}
+  cancel-in-progress: false
+
+jobs:
+  note:
+    # Only people who can label issues can start it, and only on note issues.
+    if: github.event.label.name == 'publish note' && contains(github.event.issue.labels.*.name, 'note')
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      GH_TOKEN: ${{ github.token }}
+      ISSUE: ${{ github.event.issue.number }}
+    steps:
+      # Actions are pinned to a commit, so a moved tag cannot change what runs.
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: main
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: site/.nvmrc
+      # The issue's text is read from the event's file, never written into a command.
+      - name: Write the note
+        id: note
+        run: node scripts/note-from-issue.ts "$GITHUB_EVENT_PATH" "$RUNNER_TEMP"
+        working-directory: site
+      - name: Say why there is no note
+        if: steps.note.outputs.ok == 'false'
+        run: gh issue comment "$ISSUE" --repo "$GITHUB_REPOSITORY" --body-file "$RUNNER_TEMP/comment.md"
+      - name: Open the note's PR
+        if: steps.note.outputs.ok == 'true'
+        env:
+          FILE: ${{ steps.note.outputs.file }}
+        run: |
+          branch="note/$ISSUE"
+          if git ls-remote --exit-code --heads origin "$branch" > /dev/null; then
+            branch="$branch-$GITHUB_RUN_ID"
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git switch -c "$branch"
+          git add "site/src/control-room/$FILE"
+          git commit -q -m "Add the note proposed in #$ISSUE" -m "Written by note.yml (run $GITHUB_RUN_ID)."
+          git push -q origin "$branch"
+          url=$(gh pr create --base main --head "$branch" --title "Add the note proposed in #$ISSUE" --body-file "$RUNNER_TEMP/pr.md")
+          # A PR opened with GITHUB_TOKEN starts no workflow, so start CI on the branch here.
+          gh workflow run ci.yml --ref "$branch"
+          gh issue comment "$ISSUE" --body "The note is ready for review in $url."
