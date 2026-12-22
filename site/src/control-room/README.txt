@@ -11,6 +11,9 @@ title: Looking at Oddsky
 date: 2026-12-22T21:40:00Z
 ---
 
+An author can be added on a third line, such as "author: A. Writer"; it is
+shown under the date and in the feed. Without it, no name is shown.
+
 Then the text, in Markdown. Keep it short. Numbers link to the page
 they come from. A note is not rewritten after its day, except to fix
 a mistake, which the note then says.

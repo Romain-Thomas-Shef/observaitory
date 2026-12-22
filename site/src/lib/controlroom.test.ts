@@ -15,6 +15,12 @@ test("a note takes its address from its file name and its time in UTC", () => {
   assert.equal(readNote(file, { title: "T", date: "2026-12-22T23:00:00+01:00" }, "").date, "2026-12-22T22:00:00.000Z");
 });
 
+test("a note can name its author", () => {
+  assert.equal(readNote(file, { title: "T", date: "2026-12-22", author: " A. Writer " }, "").author, "A. Writer");
+  assert.throws(() => readNote(file, { title: "T", date: "2026-12-22", author: "" }, ""), /author/);
+  assert.throws(() => readNote(file, { title: "T", date: "2026-12-22", author: 3 }, ""), /author/);
+});
+
 test("a note with a wrong name, no title or a date of another day stops the build", () => {
   assert.throws(() => readNote("/x/Looking.md", { title: "T", date: "2026-12-22" }, ""), /file name/);
   assert.throws(() => readNote(file, { date: "2026-12-22" }, ""), /title/);
@@ -42,7 +48,7 @@ test("the description is the note's first sentence, without markup", () => {
 test("the feed gives every note, newest first, with its text escaped", () => {
   const notes = [
     { id: "2026-12-19-first", title: "First", date: "2026-12-19T09:30:00.000Z", html: "<p>One</p>" },
-    { id: "2026-12-22-a-b", title: "A & B", date: "2026-12-22T21:40:00.000Z", html: "<p>Two</p>" },
+    { id: "2026-12-22-a-b", title: "A & B", date: "2026-12-22T21:40:00.000Z", html: "<p>Two</p>", author: "A. Writer" },
   ];
   const feed = atomFeed(notes, new URL("https://example.org"));
   assert.ok(feed.startsWith('<?xml version="1.0" encoding="utf-8"?>\n<feed xmlns="http://www.w3.org/2005/Atom" xml:base="https://example.org/">'));
@@ -54,6 +60,7 @@ test("the feed gives every note, newest first, with its text escaped", () => {
   ]);
   assert.match(feed, /<title>A &amp; B<\/title>/);
   assert.match(feed, /<content type="html">&lt;p&gt;Two&lt;\/p&gt;<\/content>/);
+  assert.equal([...feed.matchAll(/<author><name>A\. Writer<\/name><\/author>/g)].length, 1);
 });
 
 test("a short title on a card is large, on one line", () => {

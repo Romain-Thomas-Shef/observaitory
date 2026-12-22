@@ -36,7 +36,10 @@ const count = notes.length === 1 ? "1 note" : `${notes.length} notes`;
       const { day, time } = stamp(note.date);
       return (
         <article>
-          <p class="stamp"><time datetime={note.date}>{day}<span class="sep"> · </span><br />{time}</time></p>
+          <p class="stamp">
+            <time datetime={note.date}>{day}<span class="sep"> · </span><br />{time}</time>
+            {note.author && <><span class="sep"> · </span><br /><span class="by">{note.author}</span></>}
+          </p>
           <div class="body">
             <h2><a href={`/control-room/${note.id}/`}>{note.title}</a></h2>
             <NoteText html={note.html} />

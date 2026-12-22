@@ -23,7 +23,7 @@ const { day, time } = stamp(note.date);
 <Page title={`${note.title}: The Control Room`} description={firstSentence(note.html)} image={`/og/control-room-${note.id}.png`}>
   <article class="read">
     <a class="back" href="/control-room/">← The Control Room</a>
-    <p class="stamp"><time datetime={note.date}>{day} · {time}</time></p>
+    <p class="stamp"><time datetime={note.date}>{day} · {time}</time>{note.author && <> · {note.author}</>}</p>
     <div class="titled">
       <h1>{note.title}</h1>
       <Share text={`${note.title}, in the Control Room of the observAItory`} />

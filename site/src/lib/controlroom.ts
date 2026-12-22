@@ -8,6 +8,8 @@ export interface Note {
   date: string;
   /** The note's text, as HTML. */
   html: string;
+  /** Who wrote it, when the note says so. */
+  author?: string;
 }
 
 const NAME = /^(\d{4}-\d{2}-\d{2})-[a-z0-9]+(?:-[a-z0-9]+)*$/;
@@ -26,7 +28,10 @@ export function readNote(path: string, frontmatter: Record<string, unknown>, htm
   if (!raw || Number.isNaN(time.getTime())) fail("it needs a date, such as 2026-12-22T21:40:00Z");
   const date = time.toISOString();
   if (date.slice(0, 10) !== day) fail(`its date (${date.slice(0, 10)}, UTC) is not the day in its file name (${day})`);
-  return { id, title, date, html };
+  if (frontmatter.author === undefined) return { id, title, date, html };
+  const author = typeof frontmatter.author === "string" ? frontmatter.author.trim() : "";
+  if (!author) fail("its author, when given, must be a name");
+  return { id, title, date, html, author };
 }
 
 /** Newest first; notes of the same time by address, so the order never changes between builds. */
@@ -76,7 +81,8 @@ export function atomFeed(notes: Note[], site: URL): string {
     <id>${url}</id>
     <published>${n.date}</published>
     <updated>${n.date}</updated>
-    <content type="html">${escape(n.html)}</content>
+${n.author ? `    <author><name>${escape(n.author)}</name></author>
+` : ""}    <content type="html">${escape(n.html)}</content>
   </entry>
 `;
   });
