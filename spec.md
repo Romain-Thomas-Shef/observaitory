@@ -319,6 +319,8 @@ The menu lists only the pages that are built; the others join it when they exist
 | `/observations/submitters/` | Submitters over time (§8.4). |
 | `/method` | How the site works, in plain words, in this order: what is recorded; what one contribution is (the rules of §5.1, then each source's own counting text, with a link to its page); dates (UTC, when it appeared at the source, up to the last full day); withdrawals; submitters (counted, never named); how the data is collected and stored (daily, only changes, snapshots never edited); declared AI models (§7.1); AI events; known limitations (categories are the sources', history starts when tracking starts, a work posted on several sources counts on each and matching can miss some); how to suggest a source, report an error or ask for a removal, by a GitHub issue or by email, and what a removal does (§11); licences. The Method page is only about the data (decided 2026-12-20): visitors' privacy is in the footer (§8.2.3). Every rule it states must be in this spec. |
 | `/data` | Download links for the latest snapshot and aggregates, with licence. |
+| `/control-room/` | The Control Room (§8.5): short notes written by a person, newest first, each shown in full. |
+| `/control-room/<note>/` | One note on its own page, to link to and share (§8.5). |
 
 ### 8.2 Design
 Follows the approved prototype (https://claude.ai/artifact/LBfFwic2hf5aYq6kzwnHir) and the design system in `CLAUDE.md`: research-journal typography (Quattrocento, Newsreader, Alegreya, JetBrains Mono), dark navy background, numbered figures with captions, hairline rules, works at phone width. The site is dark when first opened, whatever the device's setting, as that is its identity. A switch in the header, a sun or a moon, changes to a light theme in blues (decided 2026-12-20; the prototype's light theme had been dropped on 2026-12-19). The choice is kept in the visitor's browser only, with no cookie. The light theme changes colours and nothing else; its chart colours keep their hue, so a platform is, for example, violet in both. Preview images (§8.2.1) are always dark.
@@ -450,6 +452,16 @@ Decided 2026-12-19. Each observation is one figure on its own page, numbered and
 - **Legend:** each source with its latest number in the view shown; choosing one picks out its line.
 - **Events** (§5.5) as in "Which model, over time": off when the page opens.
 - Hovering or tapping shows a day's numbers, with the new contributors of the 7 days before, or, for the growth, the two numbers it compares.
+
+### 8.5 The Control Room
+Decided 2026-12-22. A logbook of short notes and observations, written by the maintainer, not by the pipeline or by an AI. It sits in the menu between Observations and Method, as "Control Room".
+
+- **Notes** are Markdown files in `site/src/control-room/`, one per note, named `<YYYY-MM-DD>-<slug>.md`, with a front matter of `title` and `date` (an ISO time in UTC). The file name gives the note's address, `/control-room/<YYYY-MM-DD>-<slug>/`. A note can have links and pictures in Markdown; no figures drawn from the data for now.
+- **The list page** (`/control-room/`) shows every note in full, newest first, separated by hairlines: on the left the date and time (UTC, in the mono font), on the right the title, linking to the note's page, and the text. Under the title, a line says what the page is and gives the number of notes. With no notes yet, it says so.
+- **A note's page** has a link back to the list, the date and time, the title, the text, a share button, and links to the earlier and later notes.
+- **A feed** at `/control-room/feed.xml` (Atom) gives every note with its full text, so the notes can be followed. It is made at build time, like the sitemap, with no new dependency.
+- Notes are dated and are not rewritten after their day, except to fix a mistake, which the note then says. Numbers in a note link to the page they come from, so they can be checked (CLAUDE.md, "Never fabricate data"). Notes are not data: they are not in the search, the snapshots or the Method page.
+- Every page is in the sitemap, and has the front page's preview image and a description from its text: the list page's says what it is; a note's gives its first sentence.
 
 ## 9. Search
 
