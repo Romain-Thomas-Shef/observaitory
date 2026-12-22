@@ -8,17 +8,19 @@ import EmbedCode from "./EmbedCode.astro";
 interface Props {
   number?: number;
   example?: boolean;
+  /** The caption without "Figure N:", as in a Control Room note (spec.md §8.5). */
+  unnumbered?: boolean;
   /** What the figure shows, and the frame's height in pixels at full width. */
   embed?: { title: string; height: number };
 }
-const { number, example = false, embed } = Astro.props;
+const { number, example = false, unnumbered = false, embed } = Astro.props;
 ---
 
 <figure data-number={number}>
   <div class="fig"><slot name="content" /></div>
   {number !== undefined && (
     <figcaption>
-      <b>Figure {number}:</b> <slot />{example && <em> Example data.</em>}
+      {!unnumbered && <><b>Figure {number}:</b> </>}<slot />{example && <em> Example data.</em>}
       {embed && <EmbedCode path={`${Astro.url.pathname}?embed=${number}`} title={embed.title} height={embed.height} />}
     </figcaption>
   )}

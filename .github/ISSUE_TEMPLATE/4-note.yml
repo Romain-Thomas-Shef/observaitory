@@ -1,0 +1,51 @@
+name: Propose a note for the Control Room
+description: A short note on something you noticed in the data, for the Control Room's logbook.
+title: "Note: "
+labels: ["note"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        The [Control Room](https://observaitory.org/control-room/) is a logbook of short notes on what we see in the data, written by people. A note is a few short paragraphs. It is checked by hand, and dated when it is published.
+
+        **This issue will be public**, and so will the note once published. It is signed with your GitHub handle (@you) unless you give another name below, or ask for none.
+  - type: input
+    id: title
+    attributes:
+      label: Title
+      placeholder: An example note
+    validations:
+      required: true
+  - type: textarea
+    id: text
+    attributes:
+      label: The note
+      description: |
+        In Markdown: paragraphs, **bold**, links, short lists, > quotations and `code` for an identifier. Every number links to the page it comes from, on observaitory.org or elsewhere.
+      placeholder: |
+        A note is a few short paragraphs about something you noticed in the data.
+
+        It can link to a page of the site, such as the [platforms](https://observaitory.org/platforms/) or the [sky of AI-assisted astronomy](https://observaitory.org/observations/sky/), or to a page elsewhere.
+
+        > A quotation, if you need one.
+
+        - It can have a short list,
+        - and `code` for an identifier.
+    validations:
+      required: true
+  - type: textarea
+    id: sources
+    attributes:
+      label: Where its numbers come from
+      description: The pages that show each number, if they are not linked in the note.
+  - type: input
+    id: author
+    attributes:
+      label: Name to show under the date (optional)
+      description: Leave it empty to sign the note with your GitHub handle. A name you give here will be public.
+  - type: checkboxes
+    id: anonymous
+    attributes:
+      label: Signature
+      options:
+        - label: Publish this note without a name

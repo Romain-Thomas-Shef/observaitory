@@ -6,18 +6,27 @@ import { OBSERVATIONS } from "../lib/observations";
 
 // Pages from spec.md §8.1. Those without an href are not built yet, so they stay out of the menu.
 // A page with `pages` opens a submenu of them (spec.md §8.4).
-type MenuPage = { label: string; href: string; pages?: { label: string; href: string }[] };
-const allPages: { label: string; href?: string; pages?: MenuPage["pages"] }[] = [
+// The Control Room holds the notes and, under a heading of their own, the observations (decided 2026-12-22).
+type SubPage = { label: string; href: string } | { heading: string };
+type MenuPage = { label: string; href: string; also?: string[]; pages?: SubPage[] };
+const allPages: (Omit<MenuPage, "href"> & { href?: string })[] = [
   { label: "Overview", href: "/" },
   { label: "Search", href: "/search/" },
   { label: "Platforms", href: "/platforms/" },
-  { label: "Observations", href: "/observations/", pages: OBSERVATIONS },
+  {
+    label: "Control Room",
+    href: "/control-room/",
+    also: ["/observations/"],
+    pages: [{ label: "Notes", href: "/control-room/" }, { heading: "Observations" }, ...OBSERVATIONS],
+  },
   { label: "Method", href: "/method/" },
   { label: "Data" },
 ];
 const pages = allPages.filter((page): page is MenuPage => page.href !== undefined);
 const path = Astro.url.pathname;
 const isCurrent = (href: string) => (href === "/" ? path === "/" : path.startsWith(href.replace(/\/$/, "")));
+// The notes' list is current only on itself and the notes, not on the observations under it.
+const isCurrentOf = (page: MenuPage) => [page.href, ...(page.also ?? [])].some(isCurrent);
 ---
 
 <header class="gutter">
@@ -27,18 +36,22 @@ const isCurrent = (href: string) => (href === "/" ? path === "/" : path.startsWi
       <Brand />
     </a>
     <nav aria-label="Pages">
-      {pages.map(({ label, href, pages: sub }) =>
-        sub ? (
+      {pages.map((menu) =>
+        menu.pages ? (
           <details class="sub">
-            <summary aria-current={isCurrent(href) ? "page" : undefined}>{label}</summary>
+            <summary aria-current={isCurrentOf(menu) ? "page" : undefined}>{menu.label}</summary>
             <ul>
-              {sub.map((page) => (
-                <li><a href={page.href} aria-current={isCurrent(page.href) ? "page" : undefined}>{page.label}</a></li>
-              ))}
+              {menu.pages.map((page) =>
+                "heading" in page ? (
+                  <li class="heading" role="presentation">{page.heading}</li>
+                ) : (
+                  <li><a href={page.href} aria-current={isCurrent(page.href) ? "page" : undefined}>{page.label}</a></li>
+                ),
+              )}
             </ul>
           </details>
         ) : (
-          <a href={href} aria-current={isCurrent(href) ? "page" : undefined}>{label}</a>
+          <a href={menu.href} aria-current={isCurrent(menu.href) ? "page" : undefined}>{menu.label}</a>
         ),
       )}
     </nav>
@@ -75,4 +88,5 @@ const isCurrent = (href: string) => (href === "/" ? path === "/" : path.startsWi
   summary:hover, summary[aria-current] { text-decoration: underline; text-decoration-color: var(--gold); }
   .sub ul { position: absolute; z-index: 3; right: 0; top: 100%; min-width: 13rem; margin: 0; padding: 6px 0; list-style: none; background: var(--wash); border: 1px solid var(--rule); border-radius: var(--radius); }
   .sub li a { display: block; padding: 5px 14px; white-space: nowrap; }
+  .sub .heading { margin-top: 6px; padding: 8px 14px 3px; border-top: 1px solid var(--rule); font-family: var(--f-mono); font-size: 0.68rem; letter-spacing: 0.1em; text-transform: uppercase; color: var(--muted); }
 </style>

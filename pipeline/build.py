@@ -1,7 +1,7 @@
 """Turn the stored records into the small JSON files the site is built from (spec.md §7)."""
 
 import random
-from collections import Counter
+from collections import Counter, defaultdict
 from collections.abc import Iterable, Mapping
 from datetime import UTC, date, datetime, timedelta
 from pathlib import Path
@@ -59,6 +59,49 @@ def daily_totals(records: Iterable[Record], days: list[date]) -> list[int]:
     return totals
 
 
+def _unique_works(
+    records: Iterable[Record], entities: Iterable[crossmatch.Entity]
+) -> list[list[Record]]:
+    """Return the contributions of all sources, with the listings of one work together (§7)."""
+    work_of = {
+        rid: entity.key for entity in entities if entity.kind == "work" for rid in entity.record_ids
+    }
+    groups: dict[str, list[Record]] = defaultdict(list)
+    for record in records:
+        if record.kind in COUNTED:
+            groups[work_of.get(record.record_id, record.record_id)].append(record)
+    return list(groups.values())
+
+
+def unique_new(
+    records: Iterable[Record], entities: Iterable[crossmatch.Entity], days: list[date]
+) -> list[int]:
+    """Return how many unique contributions first appeared on each day, those withdrawn since
+    included (§7)."""
+    new = Counter(min(map(_published, members)) for members in _unique_works(records, entities))
+    return [new[day] for day in days]
+
+
+def unique_totals(
+    records: Iterable[Record], entities: Iterable[crossmatch.Entity], days: list[date]
+) -> list[int]:
+    """Return the number of unique contributions across all sources at the end of each day (§7).
+
+    A work listed on several sources counts once, from the day it first appeared on any of them,
+    until every listing of it is withdrawn or removed."""
+    change: Counter[date] = Counter()
+    for members in _unique_works(records, entities):
+        change[min(map(_published, members))] += 1
+        if all(r.withdrawn_at for r in members):
+            change[max(_day(r.withdrawn_at) for r in members if r.withdrawn_at)] -= 1
+    total = sum(n for day, n in change.items() if day < days[0])
+    totals = []
+    for day in days:
+        total += change[day]
+        totals.append(total)
+    return totals
+
+
 def last_full_day(runs: Iterable[datetime]) -> date:
     """Return the last day every run covers. The day of a run is still in progress."""
     return min(map(_day, runs)) - timedelta(days=1)
@@ -90,24 +133,6 @@ def contributors_on(counts: Mapping[date, int], end: date) -> int | None:
     return counts[max(known)] if known else None
 
 
-def unique(
-    records: Iterable[Record], entities: Iterable[crossmatch.Entity], days: list[date]
-) -> dict[str, list[int]]:
-    """Return the contributions across every source with each matched work counted once,
-    under its first posting (spec §6.3, §8.1): the total at the end of each day, and how
-    many were published each day, those withdrawn since included (spec §7)."""
-    copies = {
-        rid
-        for entity in entities
-        if entity.kind == "work"
-        for rid in entity.record_ids
-        if rid != entity.first_record_id
-    }
-    kept = [r for r in records if r.kind in COUNTED and r.record_id not in copies]
-    new = Counter(_published(r) for r in kept)
-    return {"cumulative": daily_totals(kept, days), "new": [new[day] for day in days]}
-
-
 def overview(
     sources: Mapping[str, Source],
     states: Mapping[str, list[Record]],
@@ -118,7 +143,10 @@ def overview(
 ) -> dict[str, Any] | None:
     """Return the data of the front page, or None if nothing was published by `end`.
 
-    `fetched_at` is the latest run of any source, shown as the data's freshness."""
+    `fetched_at` is the latest run of any source, shown as the data's freshness. `entities` are
+    the works and problems found on two or more sources, so that `unique` counts a work once."""
+    entities = list(entities)
+    everything = [r for records in states.values() for r in records]
     published = [_published(r) for rs in states.values() for r in rs if r.kind in COUNTED]
     if not published or min(published) > end:
         return None
@@ -143,7 +171,8 @@ def overview(
             | ({"imports": True} if sources[key].imports else {})
             for key, records in states.items()
         ],
-        "unique": unique((r for rs in states.values() for r in rs), entities, days),
+        "unique": unique_totals(everything, entities, days),
+        "uniqueNew": unique_new(everything, entities, days),
     }
 
 

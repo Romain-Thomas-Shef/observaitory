@@ -13,7 +13,8 @@ from pipeline.build import (
     declared_ai,
     overview,
     source_page,
-    unique,
+    unique_new,
+    unique_totals,
 )
 from pipeline.config import Source, load_sources
 from pipeline.crossmatch import match
@@ -195,10 +196,9 @@ def test_unique_counts_each_work_once_under_its_first_posting() -> None:
         at("aixiv", "4", published_at=utc(2), status="withdrawn", withdrawn_at=utc(4)),
     ]
     days = [date(2026, 1, n) for n in range(1, 5)]
-    assert unique(records, match(records), days) == {
-        "cumulative": [1, 3, 5, 4],
-        "new": [1, 2, 2, 0],
-    }
+    entities = match(records)
+    assert unique_totals(records, entities, days) == [1, 3, 5, 4]
+    assert unique_new(records, entities, days) == [1, 2, 2, 0]
 
 
 def test_across_sources_counts_copies_and_shared_problems() -> None:
@@ -292,3 +292,59 @@ def test_own_and_imported_papers(tmp_path: Path) -> None:
     # Not counted yet: the page leaves the number out.
     page = source_page(source, records, {}, end, utc(4))
     assert page is not None and "authors" not in page["imports"]
+
+
+def test_unique_totals_count_a_work_once_from_its_first_listing() -> None:
+    def at(source: str, source_id: str, **changes: object) -> Record:
+        return record(
+            source_id,
+            record_id=f"{source}:{source_id}",
+            source=source,
+            source_id=source_id,
+            **changes,
+        )
+
+    records = [
+        # One work on two sources: counts once, from the earlier listing.
+        at("hexagon", "2609.00001", published_at=utc(3)),
+        at(
+            "aixiv",
+            "1",
+            published_at=utc(2),
+            identifiers=["original: https://hexagonmath.org/2609.00001"],
+        ),
+        # Alone, withdrawn on day 4.
+        at(
+            "aixiv",
+            "2",
+            title="Other",
+            published_at=utc(1),
+            status="withdrawn",
+            withdrawn_at=utc(4),
+        ),
+        # A copy withdrawn while the other listing stays: still counts.
+        at(
+            "hexagon",
+            "2609.00002",
+            title="Third",
+            published_at=utc(2),
+            status="withdrawn",
+            withdrawn_at=utc(3),
+        ),
+        at(
+            "aixiv",
+            "3",
+            title="Third copy",
+            published_at=utc(3),
+            identifiers=["original: https://hexagonmath.org/2609.00002"],
+        ),
+        # Not a contribution.
+        at("aixiv", "4", title="Paper", kind="other"),
+    ]
+    entities = match(records)
+    days = [date(2026, 1, d) for d in range(1, 6)]
+    assert unique_totals(records, entities, days) == [1, 3, 3, 2, 2]
+    # Only active listings are matched (§6.2), so the third work's copy is new again on day 3.
+    assert unique_new(records, entities, days) == [1, 2, 1, 0, 0]
+    # Without matching, each listing counts.
+    assert unique_totals(records, [], days)[2] == 4

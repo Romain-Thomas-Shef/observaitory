@@ -7,7 +7,7 @@ interface Props {
   data: Overview;
 }
 const { data } = Astro.props;
-const { total, today } = uniqueStats(data.unique!);
+const { total, today } = uniqueStats(data);
 // "Yesterday" while the data is up to date at build time; the date when a late platform holds it back.
 const yesterday = new Date(Date.now() - 86_400_000).toISOString().slice(0, 10);
 const day =

@@ -9,7 +9,8 @@ const summed = raw.dates.map((_, i) => raw.sources.reduce((total, s) => total + 
 export const exampleOverview = {
   ...raw,
   sources: raw.sources.map((s) => ({ ...s, key: s.name.toLowerCase().replace(" ", "-") })),
-  unique: { cumulative: summed, new: summed.map((n, i) => Math.max(0, n - (summed[i - 1] ?? 0))) },
+  unique: summed,
+  uniqueNew: summed.map((n, i) => Math.max(0, n - (summed[i - 1] ?? 0))),
 } as Overview;
 
 /** Source pages worked out from the example totals. Every other source has no extra data. */

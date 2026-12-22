@@ -71,5 +71,5 @@ test("log ticks are the powers of ten between the smallest and largest values sh
 });
 
 test("works out the numbers across platforms from the unique series", () => {
-  assert.deepEqual(uniqueStats({ cumulative: [3, 5, 9], new: [3, 2, 4] }), { total: 9, today: 4 });
+  assert.deepEqual(uniqueStats({ unique: [3, 5, 9], uniqueNew: [3, 2, 4] }), { total: 9, today: 4 });
 });

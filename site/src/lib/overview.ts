@@ -19,9 +19,13 @@ export interface Overview {
     /** Most of its papers are imports, and its contributors are only those of its own papers. */
     imports?: boolean;
   }[];
-  /** Every source's contributions with each matched work counted once (spec.md §8.1), aligned
-   * with `dates`: the total at the end of each day, and how many were published each day. */
-  unique?: { cumulative: number[]; new: number[] };
+  /**
+   * Unique contributions across all sources at the end of each day, a work listed on several
+   * counting once (spec.md §7).
+   */
+  unique?: number[];
+  /** Unique contributions that first appeared on each day, those withdrawn since included. */
+  uniqueNew?: number[];
   /** In date order; not in the file, read from `data/events.yaml` (spec.md §5.5). */
   events: NewsEvent[];
 }
@@ -135,9 +139,9 @@ export const growth = (cumulative: number[], days: number): number =>
 
 /** The front page's numbers across platforms (spec.md §8.1): the unique total, and the new ones
  * on the last day. */
-export const uniqueStats = (unique: NonNullable<Overview["unique"]>) => ({
-  total: unique.cumulative.at(-1) ?? 0,
-  today: unique.new.at(-1) ?? 0,
+export const uniqueStats = ({ unique, uniqueNew }: Pick<Overview, "unique" | "uniqueNew">) => ({
+  total: unique?.at(-1) ?? 0,
+  today: uniqueNew?.at(-1) ?? 0,
 });
 
 /** The `n` sources with the most results, largest first. */
