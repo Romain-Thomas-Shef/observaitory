@@ -48,12 +48,14 @@ pipeline/
   check.py            checks the snapshots before a merge, in CI
   run.py              command line entry point
   crossmatch.py       assigns canonical problem keys
+  activity.py         works out how many submitters return
   build.py            data of the front page and source pages; the entity registry
   search.py           writes the search, page and observation files before each site build
   tests/              pytest; fixtures in tests/fixtures/<source>/
 data/
   snapshots/<date>/   immutable Parquet per source: what changed that day
   contributors/       number of contributors per day and source, never names
+  activity/           how many submitters return, and how much they post: totals per source, never names
   registry/           canonical entities (problem keys)
   candidates.yaml     discovered sources awaiting review
   overrides.yaml      manual crossmatch fixes (force-match / force-split)

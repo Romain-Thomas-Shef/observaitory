@@ -11,6 +11,7 @@ from pipeline.crossmatch import keys
 from pipeline.records import Record
 from pipeline.sources import askully
 from pipeline.sources.base import Listing
+from pipeline.tests.factory import credited
 
 FIXTURES = Path(__file__).parent / "fixtures" / "askully"
 NOW = datetime(2026, 12, 19, 4, tzinfo=UTC)
@@ -118,6 +119,7 @@ def test_nothing_about_people_status_or_checks_is_kept(site: FakeAskully) -> Non
 def test_submitters_are_counted_once(site: FakeAskully) -> None:
     listing = site.fetch()
     assert listing.contributors == 4
+    assert credited(listing) == listing.contributors
     assert listing.contributor_history[date(2026, 12, 19)] == 4
     assert min(listing.contributor_history) == date(2026, 12, 10)
 

@@ -52,7 +52,7 @@ def fetch(
 ) -> Listing:
     """List every work, and keep the new and changed ones."""
     reader = Reader()
-    works, accounts = _complete_list(client, reader)
+    works, accounts, credits = _complete_list(client, reader)
 
     listed: dict[str, str | None] = {}
     changed: list[RawRecord] = []
@@ -87,6 +87,7 @@ def fetch(
         contributors=len({account for account, _ in accounts}),
         # Only a first run needs the past; every listing has what it takes.
         contributor_history={} if known else _contributor_history(accounts, now),
+        credits={f"{source.key}:{key}": (account,) for key, account in credits.items()},
         unknown_ai=dict(reader.unknown),
         warnings=warnings,
     )
@@ -128,7 +129,7 @@ def _group(subject: str) -> str:
 
 def _complete_list(
     client: httpx.Client, reader: Reader
-) -> tuple[list[dict[str, Any]], list[tuple[str, date]]]:
+) -> tuple[list[dict[str, Any]], list[tuple[str, date]], dict[str, str]]:
     """List every work, again if the list changed while it was read."""
     for attempt in range(1, LISTINGS + 1):
         try:
@@ -145,13 +146,14 @@ class IncompleteList(RuntimeError):
 
 def _list_works(
     client: httpx.Client, reader: Reader
-) -> tuple[list[dict[str, Any]], list[tuple[str, date]]]:
-    """Return every work, and for each the account that submitted it and the day.
+) -> tuple[list[dict[str, Any]], list[tuple[str, date]], dict[str, str]]:
+    """Return every work, the account that submitted each with the day, and the account by work.
 
-    The accounts are only used to count them; they never leave this module.
+    The accounts are only used to count them; they are never stored.
     """
     works: list[dict[str, Any]] = []
     accounts: list[tuple[str, date]] = []
+    credits: dict[str, str] = {}
     reader.unknown.clear()  # counted again if the list is read again
     cursor = None
     while True:
@@ -165,6 +167,7 @@ def _list_works(
             works.append({key: work.get(key) for key in KEPT} | {"tools": reader.fields(tools)})
             if work.get("sponsorUserId"):
                 accounts.append((work["sponsorUserId"], _time(work["publishedAt"]).date()))
+                credits[work["identifier"]] = work["sponsorUserId"]
         page = data["page"]
         if not page["has_more"]:
             break
@@ -172,7 +175,7 @@ def _list_works(
     # A list cut short would look like works being removed, so it stops the run instead.
     if len(works) != page["total"] or len({w["identifier"] for w in works}) != len(works):
         raise IncompleteList(f"listed {len(works)} works, but Hexagon reports {page['total']}")
-    return works, accounts
+    return works, accounts, credits
 
 
 def _withdrawal_date(client: httpx.Client, identifier: str) -> datetime:

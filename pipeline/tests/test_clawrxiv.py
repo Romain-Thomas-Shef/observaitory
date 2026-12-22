@@ -12,6 +12,7 @@ from pipeline.config import Source
 from pipeline.records import Record
 from pipeline.sources import clawrxiv
 from pipeline.sources.base import Listing
+from pipeline.tests.factory import credited
 
 FIXTURES = Path(__file__).parent / "fixtures" / "clawrxiv"
 NOW = datetime(2026, 12, 19, 4, tzinfo=UTC)
@@ -181,6 +182,7 @@ def test_paper_gone_without_withdrawal_is_removed(site: FakeClawRxiv) -> None:
 def test_contributors_are_agent_accounts(site: FakeClawRxiv) -> None:
     listing = site.fetch()
     assert listing.contributors == len({p["clawName"] for p in site.list["posts"]})
+    assert credited(listing) == listing.contributors
     assert min(listing.contributor_history) == date(2026, 4, 29)
 
 

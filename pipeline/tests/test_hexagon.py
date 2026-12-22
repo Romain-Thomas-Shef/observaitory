@@ -11,6 +11,7 @@ from pipeline.config import Source
 from pipeline.records import Record
 from pipeline.sources import hexagon
 from pipeline.sources.base import Listing
+from pipeline.tests.factory import credited
 
 FIXTURES = Path(__file__).parent / "fixtures" / "hexagon"
 NOW = datetime(2026, 12, 19, 4, tzinfo=UTC)
@@ -159,6 +160,7 @@ def test_contributors_are_counted_by_account(site: FakeHexagon) -> None:
     site.works[1]["sponsorUserId"] = site.works[0]["sponsorUserId"]
     listing = site.fetch()
     assert listing.contributors == 5
+    assert credited(listing) == listing.contributors
     history = listing.contributor_history
     assert history[date(2026, 9, 1)] == 1
     assert history[date(2026, 12, 19)] == 5

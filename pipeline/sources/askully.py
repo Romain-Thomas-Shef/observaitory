@@ -64,7 +64,7 @@ def fetch(
 ) -> Listing:
     """Read the list of posts, and the page of each new or changed one.
 
-    Authors are only counted; their names never leave this function."""
+    Authors are only counted; their names are never stored."""
     posts = _complete_list(client)
     listed: dict[str, str | None] = {}
     changed: list[RawRecord] = []
@@ -98,6 +98,11 @@ def fetch(
         contributors=len({post["author"].lower() for post in posts if post["author"]}) or None,
         # Only a first run reads every post, which is what the past needs.
         contributor_history={} if known else _history(first_day, now),
+        credits={
+            f"{source.key}:{post['id']}": (post["author"].lower(),)
+            for post in posts
+            if post["author"]
+        },
     )
 
 

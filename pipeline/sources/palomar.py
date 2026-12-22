@@ -65,7 +65,7 @@ def fetch(
     source: Source, known: Mapping[str, str | None], client: httpx.Client, now: datetime
 ) -> Listing:
     """List every entry, and keep the new and changed ones with the AI they declare."""
-    entries, owners = _complete_list(client)
+    entries, owners, credits = _complete_list(client)
     reader = Reader()
 
     listed: dict[str, str | None] = {}
@@ -116,6 +116,7 @@ def fetch(
         contributors=len({owner for owner, _ in owners}),
         # Only a first run needs the past; every listing has what it takes.
         contributor_history={} if known else _contributor_history(owners, now),
+        credits={f"{source.key}:{key}": (account,) for key, account in credits.items()},
         warnings=warnings,
         unknown_ai=dict(reader.unknown),
     )
@@ -150,7 +151,9 @@ def _request(client: httpx.Client, path: str, **query: object) -> Any:  # noqa: 
         sleep(PAUSE)
 
 
-def _complete_list(client: httpx.Client) -> tuple[list[dict[str, Any]], list[tuple[str, date]]]:
+def _complete_list(
+    client: httpx.Client,
+) -> tuple[list[dict[str, Any]], list[tuple[str, date]], dict[str, str]]:
     """List every entry, again if the registry changed while it was read."""
     for attempt in range(1, LISTINGS + 1):
         try:
@@ -165,14 +168,17 @@ def _complete_list(client: httpx.Client) -> tuple[list[dict[str, Any]], list[tup
     raise AssertionError("unreachable")
 
 
-def _list_entries(client: httpx.Client) -> tuple[list[dict[str, Any]], list[tuple[str, date]]]:
-    """Return every entry, and the owner of each one's repository with its day.
+def _list_entries(
+    client: httpx.Client,
+) -> tuple[list[dict[str, Any]], list[tuple[str, date]], dict[str, str]]:
+    """Return every entry, and the owner of each one's repository with its day, and by entry.
 
     Only the fields we need are returned. The owners are only used to count them, and the
-    repositories to read what they declare; neither leaves this module.
+    repositories to read what they declare; neither is stored.
     """
     entries: list[dict[str, Any]] = []
     owners: list[tuple[str, date]] = []
+    credits: dict[str, str] = {}
     cursor = None
     while True:
         query: dict[str, object] = {"order": "registered"} | ({"cursor": cursor} if cursor else {})
@@ -194,7 +200,9 @@ def _list_entries(client: httpx.Client) -> tuple[list[dict[str, Any]], list[tupl
             )
             repository = (entry.get("source") or {}).get("repository")
             if repository:
-                owners.append((repository.split("/")[0].lower(), _registered(entry["id"]).date()))
+                owner = repository.split("/")[0].lower()
+                owners.append((owner, _registered(entry["id"]).date()))
+                credits[entry["id"]] = owner
         if not data["next"]:
             break
         cursor = data["next"]
@@ -202,7 +210,7 @@ def _list_entries(client: httpx.Client) -> tuple[list[dict[str, Any]], list[tupl
     # A list cut short would look like entries being removed, so it is read again instead.
     if len(entries) != total or len({e["id"] for e in entries}) != len(entries):
         raise IncompleteList(f"listed {len(entries)} entries, but Palomar reports {total}")
-    return entries, owners
+    return entries, owners, credits
 
 
 def _declarations(

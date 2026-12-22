@@ -56,6 +56,7 @@ class FakeAdapter:
         self.content = content
         self.extra: dict[str, str | None] = {}
         self.unknown_ai: dict[str, int] = {}
+        self.credits: dict[str, tuple[str, ...]] = {}
 
     def fetch(
         self, source: Source, known: Mapping[str, str | None], client: httpx.Client, now: datetime
@@ -73,6 +74,7 @@ class FakeAdapter:
             changed=changed,
             warnings=["look at this"],
             unknown_ai=self.unknown_ai,
+            credits=self.credits,
         )
 
     def to_records(self, source: Source, raw: RawRecord) -> Iterator[Record]:
@@ -98,6 +100,26 @@ def test_runs_store_only_what_changed(tmp_path: Path, capsys: pytest.CaptureFixt
         "example:c": ("v1", "removed"),
     }
     assert not (tmp_path / "data").exists()
+
+
+def test_returning_submitters_are_kept_as_totals_only(tmp_path: Path) -> None:
+    sources = write(tmp_path, SOURCE.format(enabled="true"))
+    adapter = FakeAdapter(a="v1", b="v1", c="v1")
+    adapter.credits = {"example:a": ("secret-one", "secret-two"), "example:b": ("secret-one",)}
+    (tmp_path / "data").mkdir()
+    (tmp_path / "data" / "overrides.yaml").write_text("")
+    file = tmp_path / "data" / "activity" / "example.json"
+
+    assert main(["--all"], sources, tmp_path, {"example": adapter}) == 0
+    stored = json.loads(file.read_text())
+    assert [(g["submitters"], g["contributions"]) for g in stored["groups"]][:2] == [(1, 1), (1, 2)]
+    for path in (tmp_path / "data").rglob("*"):
+        assert path.is_dir() or b"secret" not in path.read_bytes()
+
+    # Without the accounts, as when they could not be read, the totals of the last run stay.
+    adapter.credits = {}
+    assert main(["--all"], sources, tmp_path, {"example": adapter}) == 0
+    assert json.loads(file.read_text()) == stored
 
 
 def test_excluded_records_are_not_counted_or_stored_again(
