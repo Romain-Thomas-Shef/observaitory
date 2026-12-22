@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { atomFeed, cardTitle, firstSentence, readNote, sortNotes, stamp } from "./controlroom.ts";
+import { atomFeed, cardTitle, excerpt, firstSentence, readNote, sortNotes, stamp } from "./controlroom.ts";
 
 const file = "/x/site/src/control-room/2026-12-22-looking-at-oddsky.md";
 
@@ -81,4 +81,10 @@ test("a longer title wraps, and gets smaller before it is cut", () => {
   assert.equal(cut.lines.length, 3);
   assert.ok(cut.lines[2].endsWith("…"));
   for (const line of cut.lines) assert.ok(line.length <= Math.floor(1072 / 27));
+});
+
+test("the list shows a note's first paragraph", () => {
+  assert.equal(excerpt("<p>One <a href='/x'>link</a>.</p>\n<p>Two.</p>"), "<p>One <a href='/x'>link</a>.</p>");
+  assert.equal(excerpt("<ul>\n<li>a</li>\n</ul>\n<p>b</p>"), "<ul>\n<li>a</li>\n</ul>");
+  assert.equal(excerpt("<p>Only one.</p>"), "<p>Only one.</p>");
 });

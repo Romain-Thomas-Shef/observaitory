@@ -128,3 +128,12 @@ export function cardTitle(title: string, room = 1072): { size: number; lines: st
   lines[2] = `${last || lines[2].slice(0, width(size) - 1)}…`;
   return { size, lines };
 }
+
+/**
+ * The start of a note for the list page (spec.md §8.5): its first paragraph, which the page cuts
+ * to a few lines. A note that starts with something else, such as a list, gives its first block.
+ */
+export function excerpt(html: string): string {
+  const first = html.trim().match(/^<(p|ul|ol|blockquote|h[1-6])\b[^>]*>[\s\S]*?<\/\1>/);
+  return first ? first[0] : html.trim();
+}

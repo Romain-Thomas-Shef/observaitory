@@ -2,7 +2,7 @@
 import NoteText from "../../components/NoteText.astro";
 import Share from "../../components/Share.astro";
 import Page from "../../layouts/Page.astro";
-import { stamp } from "../../lib/controlroom";
+import { excerpt, stamp } from "../../lib/controlroom";
 import { loadNotes } from "../../lib/notes";
 import { formatDate } from "../../lib/overview";
 
@@ -42,7 +42,8 @@ const count = notes.length === 1 ? "1 note" : `${notes.length} notes`;
           </p>
           <div class="body">
             <h2><a href={`/control-room/${note.id}/`}>{note.title}</a></h2>
-            <NoteText html={note.html} />
+            <div class="excerpt"><NoteText html={excerpt(note.html)} /></div>
+            <a class="more" href={`/control-room/${note.id}/`} aria-label={`Read more: ${note.title}`}>Read more →</a>
           </div>
         </article>
       );
@@ -63,6 +64,10 @@ const count = notes.length === 1 ? "1 note" : `${notes.length} notes`;
   h2 { font-size: 1.6rem; line-height: 1.15; margin-bottom: 12px; }
   h2 a { text-decoration: none; }
   h2 a:hover { text-decoration: underline; text-decoration-color: var(--gold); }
+  /* A few lines of the note's start; the rest is on its page. */
+  .excerpt { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 4; line-clamp: 4; overflow: hidden; }
+  .more { display: inline-block; margin-top: 10px; font-family: var(--f-ui); font-size: 0.95rem; text-decoration: none; }
+  .more:hover { text-decoration: underline; text-decoration-color: var(--gold); }
   /* On a phone the date stands above the note. */
   /* Read between the day and the time, and seen only on a phone, where they share a line. */
   .sep { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: pre; }
