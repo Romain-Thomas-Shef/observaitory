@@ -27,6 +27,7 @@ import { addDays, daysBetween, type Platform } from "../lib/submitters";
 import logoSource from "../components/Logo.astro?raw";
 import tokensCss from "../styles/tokens.css?raw";
 import { formatChange, formatCount, growth, type Overview, type SourcePage } from "../lib/overview";
+import { cardTitle, stamp } from "../lib/controlroom";
 
 const W = 1200;
 const H = 630;
@@ -80,15 +81,16 @@ const logo = (x: number, y: number, size: number): string => {
   return `<g transform="translate(${x} ${y}) scale(${size / 24})">${coloured}</g>`;
 };
 
-/** The card, its logo and wordmark, top-right note and footer; `body` fills the rest. */
-function frame(topRight: string, footerLeft: string, body: string): string {
+/** The card, its logo and wordmark, top-right note and footer; `body` fills the rest. A card that
+ * shows no data (`data` false) never carries the example or local data label. */
+function frame(topRight: string, footerLeft: string, body: string, data = true): string {
   return `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}">
   <rect width="${W}" height="${H}" fill="${tokens.paper}"/>
   <rect x="24.5" y="24.5" width="${W - 49}" height="${H - 49}" rx="4" fill="${tokens.card}" stroke="${tokens.ink}" stroke-opacity="0.2"/>
   ${logo(PAD - 2, PAD + 1, 52)}
   <text x="${PAD + 64}" y="${PAD + 40}" font-family="${HEAD}" font-weight="700" font-size="38" fill="${tokens.ink}">The observ<tspan fill="${tokens.gold}">AI</tspan>tory</text>
   ${mono(W - PAD, PAD + 36, topRight, tokens.muted, "end")}
-  ${dataLabel()}
+  ${data ? dataLabel() : ""}
   ${body}
   <line x1="${PAD}" x2="${W - PAD}" y1="${H - 104.5}" y2="${H - 104.5}" stroke="${tokens.ink}" stroke-opacity="0.2"/>
   ${mono(PAD, H - 64, footerLeft)}
@@ -357,6 +359,28 @@ export function submittersCard(platforms: Platform[], until: string): string {
     return `<polyline points="${counts.map((n, i) => `${x(i)},${y(n)}`).join(" ")}" fill="none" ${paint(css, "stroke")} stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>`;
   });
   return observationCard(["Submitters", "over time"], platforms.length, ["platforms whose", "submitters we can count"], until, [...grid, ...lines.reverse()].join(""));
+}
+
+/** The Control Room's list page (spec.md §8.5): its name and line, and no data. */
+export function controlRoomCard(): string {
+  const body = `
+  <text x="${PAD - 4}" y="318" font-family="${HEAD}" font-size="112" letter-spacing="-4" fill="${tokens.text}">The Control Room</text>
+  <text font-family="${HEAD}" font-size="34" fill="${tokens.ink}"><tspan x="${PAD}" y="392">Short notes on what we see in the data,</tspan><tspan x="${PAD}" y="436">written by a person.</tspan></text>`;
+  return frame("", "NOTES FROM THE OBSERVER", body, false);
+}
+
+/** One note (spec.md §8.5): its title, as large as it fits, between the name and its date. */
+export function noteCard(title: string, date: string): string {
+  const { size, lines } = cardTitle(title);
+  const step = Math.round(size * 1.12);
+  // The lines sit in the middle of the room between the wordmark and the footer's rule.
+  const [top, bottom] = [150, H - 120];
+  const first = Math.round((top + bottom) / 2 - ((lines.length - 1) * step) / 2 + size * 0.35);
+  const tspans = lines.map((line, i) => `<tspan x="${PAD - 2}" y="${first + i * step}">${escape(line)}</tspan>`).join("");
+  const { day, time } = stamp(date);
+  const body = `
+  <text font-family="${HEAD}" font-size="${size}" letter-spacing="${(-size * 0.03).toFixed(1)}" fill="${tokens.text}">${tspans}</text>`;
+  return frame("THE CONTROL ROOM", `${day.toUpperCase()} · ${time}`, body, false);
 }
 
 export function toPng(svg: string): Buffer {
