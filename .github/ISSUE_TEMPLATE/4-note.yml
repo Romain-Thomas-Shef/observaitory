@@ -8,7 +8,7 @@ body:
       value: |
         The [Control Room](https://observaitory.org/control-room/) is a logbook of short notes on what we see in the data, written by people. A note is a few short paragraphs. It is checked by hand, and dated when it is published.
 
-        **This issue will be public**, and so will the note once published.
+        **This issue will be public**, and so will the note once published. It is signed with your GitHub handle (@you) unless you give another name below, or ask for none.
   - type: input
     id: title
     attributes:
@@ -42,4 +42,10 @@ body:
     id: author
     attributes:
       label: Name to show under the date (optional)
-      description: Leave it empty to publish the note without a name. If you give one, it will be public.
+      description: Leave it empty to sign the note with your GitHub handle. A name you give here will be public.
+  - type: checkboxes
+    id: anonymous
+    attributes:
+      label: Signature
+      options:
+        - label: Publish this note without a name

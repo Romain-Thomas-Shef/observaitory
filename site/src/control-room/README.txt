@@ -20,4 +20,7 @@ a mistake, which the note then says.
 
 A note proposed with the issue form "Propose a note for the Control Room"
 (label "note") becomes a file like this once it is checked: its title, the
-day and time it is published, the name it asks for, if any, then its text.
+day and time it is published, its author, then its text. The author is the
+GitHub handle of who opened the issue (@handle), unless the issue gives
+another name, or ticks "Publish this note without a name": then no author.
+Write a handle in quotes, as YAML needs: author: "@handle".
