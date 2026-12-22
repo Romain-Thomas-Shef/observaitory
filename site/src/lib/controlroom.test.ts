@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { atomFeed, firstSentence, readNote, sortNotes, stamp } from "./controlroom.ts";
+import { atomFeed, cardTitle, firstSentence, readNote, sortNotes, stamp } from "./controlroom.ts";
 
 const file = "/x/site/src/control-room/2026-12-22-looking-at-oddsky.md";
 
@@ -54,4 +54,24 @@ test("the feed gives every note, newest first, with its text escaped", () => {
   ]);
   assert.match(feed, /<title>A &amp; B<\/title>/);
   assert.match(feed, /<content type="html">&lt;p&gt;Two&lt;\/p&gt;<\/content>/);
+});
+
+test("a short title on a card is large, on one line", () => {
+  assert.deepEqual(cardTitle("Looking at Oddsky"), { size: 76, lines: ["Looking at Oddsky"] });
+});
+
+test("a longer title wraps, and gets smaller before it is cut", () => {
+  const long = "A note whose title is long enough that it needs two or three lines on the card";
+  const { size, lines } = cardTitle(long);
+  assert.equal(size, 76);
+  assert.ok(lines.length > 1 && lines.length <= 3);
+  assert.equal(lines.join(" "), long);
+  for (const line of lines) assert.ok(line.length <= Math.floor(1072 / 38));
+
+  const longer = "word ".repeat(40).trim();
+  const cut = cardTitle(longer);
+  assert.equal(cut.size, 54);
+  assert.equal(cut.lines.length, 3);
+  assert.ok(cut.lines[2].endsWith("…"));
+  for (const line of cut.lines) assert.ok(line.length <= Math.floor(1072 / 27));
 });

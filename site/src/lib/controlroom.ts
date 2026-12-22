@@ -92,3 +92,33 @@ export function atomFeed(notes: Note[], site: URL): string {
 ${entries.join("")}</feed>
 `;
 }
+
+/** Words into lines of at most `width` characters; a word longer than a line gets one to itself. */
+export function wrap(text: string, width: number): string[] {
+  const lines: string[] = [];
+  for (const word of text.split(/\s+/).filter(Boolean)) {
+    const last = lines.at(-1);
+    if (last !== undefined && last.length + 1 + word.length <= width) lines[lines.length - 1] = `${last} ${word}`;
+    else lines.push(word);
+  }
+  return lines;
+}
+
+/**
+ * A note's title on its preview card (spec.md §8.5): the largest size at which it fits on three
+ * lines, else the smallest, cut with "…". Widths are estimated at half the font size a character,
+ * a little wider than Quattrocento's average, so a line never runs past the card.
+ */
+export function cardTitle(title: string, room = 1072): { size: number; lines: string[] } {
+  const sizes = [76, 64, 54];
+  const width = (size: number) => Math.floor(room / (size * 0.5));
+  for (const size of sizes) {
+    const lines = wrap(title, width(size));
+    if (lines.length <= 3 && lines.every((l) => l.length <= width(size))) return { size, lines };
+  }
+  const size = sizes.at(-1)!;
+  const lines = wrap(title, width(size)).slice(0, 3);
+  const last = lines[2].slice(0, width(size) - 1).replace(/\s+\S*$/, "");
+  lines[2] = `${last || lines[2].slice(0, width(size) - 1)}…`;
+  return { size, lines };
+}

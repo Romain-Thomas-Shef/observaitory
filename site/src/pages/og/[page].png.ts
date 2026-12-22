@@ -10,9 +10,10 @@ import { loadStrip } from "../../lib/oeis";
 import { HIGHLIGHTED, largestSources, sourceColors } from "../../lib/overview";
 import { loadSky } from "../../lib/sky";
 import { platforms } from "../../lib/submitters";
-import { aiCard, aiPairsCard, openWeightsCard, erdosCard, areasCard, oeisCard, overviewCard, skyCard, sourceCard, sourcesCard, submittersCard, toPng } from "../../og/card";
+import { loadNotes } from "../../lib/notes";
+import { aiCard, aiPairsCard, controlRoomCard, noteCard, openWeightsCard, erdosCard, areasCard, oeisCard, overviewCard, skyCard, sourceCard, sourcesCard, submittersCard, toPng } from "../../og/card";
 
-export const getStaticPaths: GetStaticPaths = () => {
+export const getStaticPaths: GetStaticPaths = async () => {
   const overview = loadOverview();
   const pages = loadSourcePages();
   const colours = sourceColors(overview);
@@ -38,6 +39,8 @@ export const getStaticPaths: GetStaticPaths = () => {
     { params: { page: "observations-oeis" }, props: { svg: oeisCard(loadStrip()) } },
     { params: { page: "observations-sky" }, props: { svg: skyCard(loadSky()) } },
     ...pages.map((p) => ({ params: { page: p.key }, props: { svg: sourceCard(p) } })),
+    { params: { page: "control-room" }, props: { svg: controlRoomCard() } },
+    ...(await loadNotes()).map((n) => ({ params: { page: `control-room-${n.id}` }, props: { svg: noteCard(n.title, n.date) } })),
   ];
 };
 
