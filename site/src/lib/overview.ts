@@ -19,6 +19,11 @@ export interface Overview {
     /** Most of its papers are imports, and its contributors are only those of its own papers. */
     imports?: boolean;
   }[];
+  /**
+   * Unique contributions across all sources at the end of each day, a work listed on several
+   * counting once (spec.md §7). Missing in the example data, which has no matches.
+   */
+  unique?: number[];
   /** In date order; not in the file, read from `data/events.yaml` (spec.md §5.5). */
   events: NewsEvent[];
 }

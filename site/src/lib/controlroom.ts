@@ -28,6 +28,11 @@ export function readNote(path: string, frontmatter: Record<string, unknown>, htm
   if (!raw || Number.isNaN(time.getTime())) fail("it needs a date, such as 2026-12-22T21:40:00Z");
   const date = time.toISOString();
   if (date.slice(0, 10) !== day) fail(`its date (${date.slice(0, 10)}, UTC) is not the day in its file name (${day})`);
+  try {
+    figuresOf(html, id);
+  } catch (e) {
+    fail((e as Error).message.replace(`${id}: `, ""));
+  }
   if (frontmatter.author === undefined) return { id, title, date, html };
   const author = typeof frontmatter.author === "string" ? frontmatter.author.trim() : "";
   if (!author) fail("its author, when given, must be a name");
@@ -48,7 +53,7 @@ export function stamp(iso: string): { day: string; time: string } {
 
 /** The text without its markup, as one line. */
 export const plain = (html: string): string =>
-  html
+  withoutFigures(html)
     .replace(/<[^>]*>/g, " ")
     .replace(/&nbsp;/g, " ")
     .replace(/&amp;/g, "&")
@@ -82,7 +87,7 @@ export function atomFeed(notes: Note[], site: URL): string {
     <published>${n.date}</published>
     <updated>${n.date}</updated>
 ${n.author ? `    <author><name>${escape(n.author)}</name></author>
-` : ""}    <content type="html">${escape(n.html)}</content>
+` : ""}    <content type="html">${escape(withoutFigures(n.html, `<p><a href="${url}">The figure is on the note's page.</a></p>`))}</content>
   </entry>
 `;
   });
@@ -134,6 +139,47 @@ export function cardTitle(title: string, room = 1072): { size: number; lines: st
  * to a few lines. A note that starts with something else, such as a list, gives its first block.
  */
 export function excerpt(html: string): string {
-  const first = html.trim().match(/^<(p|ul|ol|blockquote|h[1-6])\b[^>]*>[\s\S]*?<\/\1>/);
-  return first ? first[0] : html.trim();
+  const first = withoutFigures(html).trim().match(/^<(p|ul|ol|blockquote|h[1-6])\b[^>]*>[\s\S]*?<\/\1>/);
+  return first ? first[0] : withoutFigures(html).trim();
+}
+
+/** The figures a note can ask for (spec.md §8.5), with a line of its own: `::: figure <name>`. */
+export const FIGURES = ["unique-contributions"] as const;
+export type FigureName = (typeof FIGURES)[number];
+/** The marker as Markdown writes it: a paragraph of its own. */
+const MARKER = /<p>:::\s*figure\s+([a-z0-9-]+)\s*<\/p>/g;
+
+/** The figures a note asks for, in order. Unknown names stop the build, with the note's name. */
+export function figuresOf(html: string, id = "note"): FigureName[] {
+  return [...html.matchAll(MARKER)].map(([, name]) => {
+    if (!(FIGURES as readonly string[]).includes(name))
+      throw new Error(`${id}: no figure called "${name}"; known: ${FIGURES.join(", ")}`);
+    return name as FigureName;
+  });
+}
+
+/** A note's text cut at its figures: text, figure, text… */
+export function noteParts(html: string): ({ html: string } | { figure: FigureName })[] {
+  const parts: ({ html: string } | { figure: FigureName })[] = [];
+  let at = 0;
+  for (const m of html.matchAll(MARKER)) {
+    if (m.index > at) parts.push({ html: html.slice(at, m.index) });
+    parts.push({ figure: m[1] as FigureName });
+    at = m.index + m[0].length;
+  }
+  if (at < html.length) parts.push({ html: html.slice(at) });
+  return parts.filter((p) => !("html" in p) || p.html.trim());
+}
+
+/** The text without its figures, or with `instead` in their place (the feed's link). */
+export const withoutFigures = (html: string, instead = ""): string => html.replace(MARKER, instead);
+
+/**
+ * A daily series up to the note's day, so a figure keeps showing what the note was written about
+ * (spec.md §8.5). Days are ISO dates, in order.
+ */
+export function upToNote(dates: string[], values: number[], noteDate: string): { dates: string[]; values: number[] } {
+  const day = noteDate.slice(0, 10);
+  const n = dates.findLastIndex((d) => d <= day) + 1;
+  return { dates: dates.slice(0, n), values: values.slice(0, n) };
 }

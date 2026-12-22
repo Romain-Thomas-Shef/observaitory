@@ -1,0 +1,49 @@
+---
+/**
+ * A figure in a Control Room note (spec.md §8.5), drawn from the site's data up to the note's day,
+ * so it keeps showing what the note was written about.
+ */
+import Figure from "./Figure.astro";
+import { dataKind, loadOverview } from "../lib/data";
+import { embed } from "../lib/embed";
+import { upToNote, type FigureName } from "../lib/controlroom";
+import { formatCount, formatDate } from "../lib/overview";
+
+interface Props {
+  name: FigureName;
+  number: number;
+  /** The note's date, an ISO time. */
+  date: string;
+}
+const { name, number, date } = Astro.props;
+const overview = loadOverview();
+// The example data has no matches, so each listing is unique there.
+const unique = overview.unique ?? overview.dates.map((_, i) => overview.sources.reduce((sum, s) => sum + s.cumulative[i], 0));
+const series = upToNote(overview.dates, unique, date);
+const last = series.dates.at(-1)!;
+const total = series.values.at(-1)!;
+const platforms = overview.sources.filter((s) => (s.cumulative[series.dates.length - 1] ?? 0) > 0).length;
+---
+
+<Figure number={number} unnumbered example={dataKind === "example"}>
+  <Fragment slot="content">
+    <div
+      class="note-figure"
+      data-figure={name}
+      role="img"
+      aria-label={`Unique contributions across ${platforms} platforms at the end of each day, from ${formatDate(series.dates[0])} to ${formatDate(last)}, reaching ${formatCount(total)}.`}
+    >
+      <script is:inline type="application/json" set:html={embed(series)} />
+    </div>
+  </Fragment>
+  Unique contributions across the {platforms} platforms, at the end of each day: a contribution listed on several platforms counts once, from its first listing. {formatCount(total)} on {formatDate(last)}, where the data for this note stops; the totals of each platform are on <a href="/platforms/">Platforms</a>.{dataKind === "local" && <em> Local data.</em>}
+</Figure>
+<noscript><p>The figure needs JavaScript.</p></noscript>
+
+<script>
+  import "../scripts/note-figures";
+</script>
+
+<style>
+  .note-figure { min-height: 300px; }
+</style>
