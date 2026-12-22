@@ -42,6 +42,9 @@ class Listing:
     contributor_history: dict[date, int] = field(default_factory=dict)
     # How many different authors its papers name, where most papers are imports. Never who.
     authors_listed: int | None = None
+    # The accounts each contribution credits, by record id, for every contribution listed and not
+    # only the changed ones. Only used to work out totals during the run, never stored (§7.2).
+    credits: dict[str, tuple[str, ...]] = field(default_factory=dict)
     # Anything a person should look at.
     warnings: list[str] = field(default_factory=list)
     # Declared AI that ai_models.yaml does not know, with how often. Never stored (spec.md §7.1).

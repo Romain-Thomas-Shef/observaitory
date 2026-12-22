@@ -13,6 +13,7 @@ from pipeline.config import Source
 from pipeline.records import Record
 from pipeline.sources import lefttosolve
 from pipeline.sources.base import Listing
+from pipeline.tests.factory import credited
 
 FIXTURES = Path(__file__).parent / "fixtures" / "lefttosolve"
 NOW = datetime(2026, 12, 19, 4, tzinfo=UTC)
@@ -165,6 +166,7 @@ def test_unchanged_proofs_are_not_kept_again(site: FakeLeftToSolve) -> None:
 def test_contributors_are_counted_by_account(site: FakeLeftToSolve) -> None:
     listing = site.fetch()
     assert listing.contributors == 8
+    assert credited(listing) == listing.contributors
     history = listing.contributor_history
     assert min(history) == date(2026, 11, 29)
     assert history[date(2026, 11, 29)] == 1
