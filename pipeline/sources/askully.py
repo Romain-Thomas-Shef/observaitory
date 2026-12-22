@@ -2,7 +2,7 @@
 page of each new post.
 
 Askully has no API, and its feed holds only the latest posts without saying how the work was
-generated, so its pages are read: the list once a day, and each post once (spec.md §4).
+generated, so its pages are read: the whole list once a day, and each post once (spec.md §4).
 What is counted, and why, is in docs/sources/askully.md.
 """
 
@@ -27,6 +27,7 @@ from pipeline.sources.base import Listing, RawRecord
 SITE = "https://askully.org"
 LIST = f"{SITE}/posts/"
 PAUSE = 1.0  # seconds between pages
+LISTINGS = 3  # tries at a complete list, as posts can arrive while we read
 READ = "1"  # what we read from each post's page; a new version reads every page once
 # Askully's domains, which follow arXiv's, as our fields. Astrophysics is astronomy.
 FIELDS = {
@@ -48,9 +49,14 @@ _SAME_WORK = re.compile(
 )
 _ENTRY = re.compile(r'<li class="post-entry">(.*?)</li>\s*(?=<li class="post-entry">|</ul>)', re.S)
 _COUNT = re.compile(r"Showing\s+\d+\D+\d+\s+of\s+(\d+)\s+posts?")
+_OLDER = re.compile(r'<a href="\?page=(\d+)">\s*Older')
 _DAY = re.compile(r"Posted on (\d{1,2} \w+ \d{4})")
 
 sleep: Callable[[float], None] = time.sleep
+
+
+class IncompleteList(RuntimeError):
+    """The posts listed do not match the total the site gives."""
 
 
 def fetch(
@@ -59,7 +65,7 @@ def fetch(
     """Read the list of posts, and the page of each new or changed one.
 
     Authors are only counted; their names are never stored."""
-    posts = _list(get(client, LIST).text)
+    posts = _complete_list(client)
     listed: dict[str, str | None] = {}
     changed: list[RawRecord] = []
     first_day: dict[str, date] = {}
@@ -122,8 +128,45 @@ def to_records(source: Source, raw: RawRecord) -> Iterator[Record]:
     )
 
 
-def _list(page: str) -> list[dict[str, str]]:
-    """Every post on the list, with its title, domain and author's name."""
+def _complete_list(client: httpx.Client) -> list[dict[str, str]]:
+    """List every post, again if one arrived or left while the list was read."""
+    for attempt in range(1, LISTINGS + 1):
+        try:
+            return _list_posts(client)
+        except IncompleteList:
+            if attempt == LISTINGS:
+                raise
+    raise AssertionError("unreachable")
+
+
+def _list_posts(client: httpx.Client) -> list[dict[str, str]]:
+    """Every post, from each page of the list."""
+    posts: list[dict[str, str]] = []
+    totals: set[int] = set()
+    number = 1
+    while True:
+        page = get(client, LIST if number == 1 else f"{LIST}?page={number}").text
+        sleep(PAUSE)
+        posts += _entries(page)
+        count = _COUNT.search(page)
+        if count is None:
+            raise ValueError("Askully's list no longer says how many posts there are")
+        totals.add(int(count[1]))
+        older = _OLDER.search(page)
+        # Only ever the next page, so that a wrong link cannot keep us reading.
+        if older is None or int(older[1]) != number + 1:
+            break
+        number += 1
+    # A list cut short would look like posts being removed, so it is refused instead. The list is
+    # newest first, so a post arriving or leaving while we read shifts the pages.
+    if totals != {len(posts)} or len({p["id"] for p in posts}) != len(posts):
+        reported = " then ".join(str(total) for total in sorted(totals))
+        raise IncompleteList(f"listed {len(posts)} posts, but Askully reports {reported}")
+    return posts
+
+
+def _entries(page: str) -> list[dict[str, str]]:
+    """The posts on one page of the list, each with its title, domain and author's name."""
     posts = []
     for entry in _ENTRY.findall(page):
         author = re.search(r'class="post-authors">.*?<a [^>]*>(.*?)</a>', entry, re.S)
@@ -136,11 +179,6 @@ def _list(page: str) -> list[dict[str, str]]:
                 "author": _text(author[1]) if author else "",
             }
         )
-    count = _COUNT.search(page)
-    # A list cut short would look like posts being removed, so it is refused instead.
-    if count is None or int(count[1]) != len(posts) or len({p["id"] for p in posts}) != len(posts):
-        total = count[1] if count else "an unknown number of"
-        raise ValueError(f"listed {len(posts)} posts, but Askully reports {total}")
     return posts
 
 

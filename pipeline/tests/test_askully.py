@@ -23,6 +23,11 @@ SOURCE = Source(
     homepage="https://askully.org",
     enabled=True,
 )
+PAGE_2 = f"{askully.LIST}?page=2"
+OLDER = """<nav class="pagination" aria-label="Pages">
+  <span>Page 1 of 2</span>
+  <a href="?page=2">Older →</a>
+</nav></main>"""
 
 
 class FakeAskully:
@@ -30,6 +35,7 @@ class FakeAskully:
 
     def __init__(self) -> None:
         self.list = (FIXTURES / "list.html").read_text()
+        self.page_2 = (FIXTURES / "list-page-2.html").read_text()
         self.requests: list[str] = []
         self.client = httpx.Client(transport=httpx.MockTransport(self.answer))
 
@@ -38,8 +44,14 @@ class FakeAskully:
         self.requests.append(url)
         if url == askully.LIST:
             return httpx.Response(200, text=self.list)
+        if url == PAGE_2:
+            return httpx.Response(200, text=self.page_2)
         name = url.removeprefix(askully.LIST).strip("/")
         return httpx.Response(200, text=(FIXTURES / "posts" / f"{name}.html").read_text())
+
+    def split_list(self) -> None:
+        """Split the list into two pages, as the site does past 20 posts."""
+        self.list = self.list.replace("of 5 posts", "of 6 posts").replace("</main>", OLDER)
 
     def fetch(self, known: dict[str, str | None] | None = None) -> Listing:
         return askully.fetch(SOURCE, known or {}, self.client, NOW)
@@ -121,5 +133,47 @@ def test_only_new_posts_are_read(site: FakeAskully) -> None:
 
 def test_a_list_cut_short_is_refused(site: FakeAskully) -> None:
     site.list = site.list.replace("of 5 posts", "of 25 posts")
-    with pytest.raises(ValueError, match="listed 5 posts, but Askully reports 25"):
+    with pytest.raises(askully.IncompleteList, match="listed 5 posts, but Askully reports 25"):
+        site.fetch()
+    assert site.requests == [askully.LIST] * askully.LISTINGS
+
+
+def test_every_page_of_the_list_is_read(site: FakeAskully, monkeypatch: pytest.MonkeyPatch) -> None:
+    pauses: list[float] = []
+    monkeypatch.setattr(askully, "sleep", pauses.append)
+    site.split_list()
+    listing = site.fetch()
+    assert site.requests[:2] == [askully.LIST, PAGE_2]
+    assert len(listing.listed) == 6
+    assert listing.contributors == 5
+    assert records(listing)["ASK-2612.00001"].published_at == datetime(2026, 12, 8, tzinfo=UTC)
+    assert pauses == [askully.PAUSE] * len(site.requests)
+
+
+def test_a_repeated_post_is_refused(site: FakeAskully) -> None:
+    site.split_list()
+    site.page_2 = site.page_2.replace("ASK-2612.00001", "ASK-2612.00004")
+    with pytest.raises(askully.IncompleteList):
+        site.fetch()
+
+
+def test_the_list_is_read_again_if_a_post_arrives_meanwhile(site: FakeAskully) -> None:
+    site.split_list()
+    settled = site.page_2
+    site.page_2 = settled.replace("of 6 posts", "of 7 posts")
+
+    def settle(request: httpx.Request) -> httpx.Response:
+        response = site.answer(request)
+        if str(request.url) == PAGE_2:
+            site.page_2 = settled
+        return response
+
+    site.client = httpx.Client(transport=httpx.MockTransport(settle))
+    assert len(site.fetch().listed) == 6
+    assert site.requests[:4] == [askully.LIST, PAGE_2] * 2
+
+
+def test_a_list_without_a_total_is_refused(site: FakeAskully) -> None:
+    site.list = site.list.replace("Showing", "Here are")
+    with pytest.raises(ValueError, match="no longer says how many"):
         site.fetch()
