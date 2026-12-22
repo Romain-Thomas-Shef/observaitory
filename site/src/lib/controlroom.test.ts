@@ -45,7 +45,7 @@ test("the feed gives every note, newest first, with its text escaped", () => {
     { id: "2026-12-22-a-b", title: "A & B", date: "2026-12-22T21:40:00.000Z", html: "<p>Two</p>" },
   ];
   const feed = atomFeed(notes, new URL("https://example.org"));
-  assert.ok(feed.startsWith('<?xml version="1.0" encoding="utf-8"?>\n<feed xmlns="http://www.w3.org/2005/Atom">'));
+  assert.ok(feed.startsWith('<?xml version="1.0" encoding="utf-8"?>\n<feed xmlns="http://www.w3.org/2005/Atom" xml:base="https://example.org/">'));
   assert.match(feed, /<updated>2026-12-22T21:40:00.000Z<\/updated>/);
   assert.deepEqual([...feed.matchAll(/<id>(.*?)<\/id>/g)].map((m) => m[1]), [
     "https://example.org/control-room/",

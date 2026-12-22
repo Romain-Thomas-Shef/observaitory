@@ -63,7 +63,7 @@ export function firstSentence(html: string): string {
 
 const escape = (s: string) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 
-/** The Atom feed of every note, with its full text. */
+/** The Atom feed of every note, with its full text; `xml:base` lets readers follow the notes' links to our pages. */
 export function atomFeed(notes: Note[], site: URL): string {
   const home = new URL("/control-room/", site).href;
   const sorted = sortNotes(notes);
@@ -81,7 +81,7 @@ export function atomFeed(notes: Note[], site: URL): string {
 `;
   });
   return `<?xml version="1.0" encoding="utf-8"?>
-<feed xmlns="http://www.w3.org/2005/Atom">
+<feed xmlns="http://www.w3.org/2005/Atom" xml:base="${new URL("/", site).href}">
   <title>The Control Room: The observAItory</title>
   <subtitle>Short notes and observations on AI-assisted research, written by a person.</subtitle>
   <link href="${home}"/>
