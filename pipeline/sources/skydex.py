@@ -3,14 +3,13 @@
 What is counted, and why, is in docs/sources/skydex.md.
 """
 
-import csv
 import json
-import math
 import re
 import subprocess
 from collections import Counter
-from collections.abc import Iterable, Iterator, Mapping
+from collections.abc import Iterable, Iterator, Mapping, Sequence
 from concurrent.futures import ThreadPoolExecutor
+from dataclasses import replace
 from datetime import UTC, date, datetime, timedelta
 from typing import Any
 
@@ -23,16 +22,13 @@ from pipeline.github import Repository
 from pipeline.http import get
 from pipeline.records import Record
 from pipeline.sources.base import Listing, RawRecord
+from pipeline.sources.skydex_tables import EXTENSIONS, NAMED, SMALLEST, degrees, read_list
 
 FINDINGS = "findings"
 FOLLOW_UPS = "findings/followups"
 TIMESTAMPS = "findings/_timestamps.json"
 # Folders of code and data tables, one per finding that has one.
 CODE = "findings/code"
-# The tables of a batch that may list its objects, in order of preference.
-TABLES = tuple(
-    f"{name}.{ext}" for name in ("catalog", "positions") for ext in ("csv", "psv", "tsv")
-)
 DOWNLOADS_AT_ONCE = 6
 # The lines that credit the people and the AI behind a finding.
 CREDITS = ("discoverer", "found_by", "measured_by")
@@ -42,6 +38,10 @@ CREDITS = ("discoverer", "found_by", "measured_by")
 # "pos" the position of the object and the table of a batch's objects, "pos2" identifiers without
 # links to accounts.
 READ = "ai3-t-pos2"
+# What we read from the tables of a batch. It ends the fingerprint of batches only, so reading more
+# from tables re-reads the batches and no other finding. "names1" added tables of any name, and
+# the names of the objects.
+READ_TABLES = "names1"
 # The five areas Skydex sorts every listed finding into, by address of their page.
 TOPICS = {
     "stars": "Stars and transients",
@@ -70,12 +70,28 @@ def fetch(
     topics = _topics(source, client, files)
     # A finding's code folder may hold the table of its objects: its hash tells when it changes.
     code = repository.folders(CODE)
-    # The area is not in the file, so it is part of the fingerprint: if it changes, we notice.
-    # The version of what we read from a file ends it, so reading more re-reads every file once.
-    fingerprints = {
-        key: f"{sha}:{topics.get(key, '')}:{READ}" + (f":{code[key]}" if key in code else "")
-        for key, sha in files.items()
-    }
+    warnings: list[str] = []
+    try:
+        texts = repository.texts(f"/{FINDINGS}/*.md", f"/{FOLLOW_UPS}/*/*.md")
+    except (OSError, subprocess.SubprocessError) as error:
+        texts = {}
+        warnings.append(f"files could not be read, so returning submitters stay as before: {error}")
+    headers = {key: _header(texts[path]) for key in files if (path := _path(key)) in texts}
+
+    def fingerprint(key: str) -> str:
+        # The area is not in the file, so it is part of the fingerprint: if it changes, we notice.
+        # The version of what we read from a file follows, so reading more re-reads every file.
+        plain = f"{files[key]}:{topics.get(key, '')}:{READ}"
+        if key not in code:
+            return plain
+        plain += f":{code[key]}"
+        with_tables = f"{plain}:{READ_TABLES}"
+        if key in headers:
+            return with_tables if _lists_objects(headers[key]) else plain
+        # The file could not be read this time: what we hold is still right if nothing changed.
+        return with_tables if known.get(f"{source.key}:{key}") == with_tables else plain
+
+    fingerprints = {key: fingerprint(key) for key in files}
 
     timestamps = json.loads(repository.read(TIMESTAMPS))
     published = {
@@ -86,7 +102,6 @@ def fetch(
 
     listed: dict[str, str | None] = {}
     wanted: list[str] = []
-    warnings: list[str] = []
     trailers: dict[str, str] = {}
     for source_id, fingerprint in sorted(fingerprints.items()):
         record_id = f"{source.key}:{source_id}"
@@ -108,18 +123,11 @@ def fetch(
 
     def download(source_id: str) -> RawRecord:
         path = _path(source_id)
-        text = repository.read(path)
-        header = _header(text)
-        withdrawn = _is_withdrawn(header)
-        table = None
-        if source_id in code and _batch(header):
-            names = repository.files(f"{CODE}/{source_id}")
-            if name := next((t for t in TABLES if t in names), None):
-                table = (name, repository.read(f"{CODE}/{source_id}/{name}"))
+        text = texts[path] if path in texts else repository.read(path)
+        withdrawn = _is_withdrawn(_header(text))
         return RawRecord(
             source_id=source_id,
             text=text,
-            table=table,
             fingerprint=fingerprints[source_id],
             published_at=published[source_id],
             fetched_at=now,
@@ -130,22 +138,37 @@ def fetch(
 
     with ThreadPoolExecutor(DOWNLOADS_AT_ONCE) as pool:
         changed = list(pool.map(download, wanted))
+    batches = {
+        raw.source_id: header
+        for raw in changed
+        if raw.source_id in code and _lists_objects(header := _header(raw.text))
+    }
+    try:
+        tables = _tables(repository, batches)
+    except (OSError, subprocess.SubprocessError) as error:
+        # Stored without their tables, they would lose their lists: the next run reads them.
+        warnings.append(
+            f"tables could not be read, so {len(batches)} batches wait for the next run: {error}"
+        )
+        changed = [raw for raw in changed if raw.source_id not in batches]
+        for source_id in batches:
+            record_id = f"{source.key}:{source_id}"
+            if record_id in known:
+                listed[record_id] = known[record_id]
+            else:
+                del listed[record_id]
+    else:
+        changed = [replace(raw, tables=tables.get(raw.source_id, {})) for raw in changed]
     warnings += [
         f"{raw.source_id}: the header is malformed, read as far as possible"
         for raw in changed
         if not _read_header(raw.text)[1]
     ]
-    credits: dict[str, tuple[str, ...]] = {}
-    try:
-        texts = repository.texts(FINDINGS, FOLLOW_UPS)
-    except (OSError, subprocess.SubprocessError) as error:
-        warnings.append(f"files could not be read, so returning submitters stay as before: {error}")
-    else:
-        credits = {
-            f"{source.key}:{source_id}": accounts
-            for source_id in files
-            if (accounts := _accounts(_header(texts.get(_path(source_id), ""))))
-        }
+    credits = {
+        f"{source.key}:{source_id}": accounts
+        for source_id, header in headers.items()
+        if (accounts := _accounts(header))
+    }
     contributors = _count_contributors(source, client)
     if contributors is None:
         warnings.append("the authors page has changed, so contributors were not counted")
@@ -164,7 +187,9 @@ def to_records(source: Source, raw: RawRecord) -> Iterator[Record]:
     """Turn one file into a record. Names and labels in the file are left behind."""
     header = _header(raw.text)
     finding, _, follow_up = raw.source_id.partition("/")
-    batch = _batch(header)
+    objects, names = [], []
+    if _lists_objects(header):
+        objects, names = read_list(raw.tables, _batch(header), header)
     yield Record(
         record_id=f"{source.key}:{raw.source_id}",
         source=source.key,
@@ -175,10 +200,11 @@ def to_records(source: Source, raw: RawRecord) -> Iterator[Record]:
         subfield=raw.subfield,
         kind="follow_up" if follow_up else "result",
         parent_id=f"{source.key}:{finding}" if follow_up else None,
-        batch_size=batch,
+        batch_size=_batch(header),
         identifiers=_identifiers(header.get("identifiers")),
         position=_position(header.get("coords")),
-        objects=_objects(raw.table, batch),
+        objects=objects,
+        object_names=names,
         ai_models=_declared_ai(header, raw.ai_lines),
         published_at=raw.published_at,
         fetched_at=raw.fetched_at,
@@ -186,6 +212,36 @@ def to_records(source: Source, raw: RawRecord) -> Iterator[Record]:
         status="withdrawn" if raw.withdrawn_at else "active",
         withdrawn_at=raw.withdrawn_at,
     )
+
+
+def _tables(
+    repository: Repository, batches: Mapping[str, Mapping[str, Any]]
+) -> dict[str, dict[str, str]]:
+    """The tables of these findings that may list their objects, by finding and file name.
+
+    First those with the usual names. The others only for a batch whose list is not in them, and
+    that is large enough for a table of another name to be read (spec.md §5.1)."""
+    found: dict[str, dict[str, str]] = {}
+
+    def read(source_ids: Iterable[str], names: Sequence[str]) -> None:
+        folders = [f"/{CODE}/{re.sub(r'([\\*?[])', r'\\\1', key)}" for key in source_ids]
+        if not folders:
+            return
+        for path, text in repository.texts(*(f"{f}/{n}" for f in folders for n in names)).items():
+            key, _, name = path.removeprefix(f"{CODE}/").partition("/")
+            found.setdefault(key, {})[name] = text
+
+    read(batches, NAMED)
+    read(
+        [
+            key
+            for key, header in batches.items()
+            if (_batch(header) or 0) >= SMALLEST
+            and not read_list(found.get(key, {}), _batch(header), header)[0]
+        ],
+        [f"*.{extension}" for extension in EXTENSIONS],
+    )
+    return found
 
 
 def _topics(source: Source, client: httpx.Client, files: Mapping[str, str]) -> dict[str, str]:
@@ -349,20 +405,19 @@ def _written(value: object) -> list[str]:
     return []
 
 
-def _batch(header: dict[str, Any]) -> int | None:
+def _batch(header: Mapping[str, Any]) -> int | None:
     batch = header.get("batch_count")
     return batch if type(batch) is int else None
 
 
-def _degrees(ra: object, dec: object) -> list[float] | None:
-    """ICRS degrees, if both are numbers in range."""
-    try:
-        ra, dec = float(str(ra)), float(str(dec))
-    except ValueError:
-        return None
-    if not (math.isfinite(ra) and math.isfinite(dec)) or not (0 <= ra < 360 and -90 <= dec <= 90):
-        return None
-    return [ra, dec]
+# How a finding that found nothing starts its `claim_type`.
+_NULL = re.compile(r"\s*null[\s_-]*results?\b", re.I)
+
+
+def _lists_objects(header: Mapping[str, Any]) -> bool:
+    """Whether the tables of a finding can list its objects: it is a batch, and not a null result,
+    whose objects were searched and not found (spec.md §5.1)."""
+    return bool(_batch(header)) and not _NULL.match(str(header.get("claim_type") or ""))
 
 
 def _position(coords: object) -> list[float] | None:
@@ -371,41 +426,5 @@ def _position(coords: object) -> list[float] | None:
         return None
     for ra, dec in (("ra_deg", "dec_deg"), ("ra", "dec")):
         if coords.get(ra) is not None and coords.get(dec) is not None:
-            return _degrees(coords[ra], coords[dec])
+            return degrees(coords[ra], coords[dec])
     return None
-
-
-_RA = re.compile(r"^ra(.*)$", re.I)
-
-
-def _objects(table: tuple[str, str] | None, batch: int | None) -> list[list[float]]:
-    """The positions in a batch's table: the first pair of columns `ra…` and `dec…` (or `de…`)
-    with the same ending, read as degrees. A table with more rows than the batch lists the
-    searched sample rather than the result, so it gives nothing (spec.md §5.1)."""
-    if table is None or batch is None:
-        return []
-    name, text = table
-    delimiter = {"psv": "|", "tsv": "\t"}.get(name.rsplit(".", 1)[-1], ",")
-    lines = [line for line in text.splitlines() if line.strip() and not line.startswith("#")]
-    rows = list(csv.reader(lines, delimiter=delimiter))
-    if not rows:
-        return []
-    columns = [column.strip().lower() for column in rows[0]]
-    pair = next(
-        (
-            (i, columns.index(prefix + m[1]))
-            for i, column in enumerate(columns)
-            if (m := _RA.match(column))
-            for prefix in ("dec", "de")
-            if prefix + m[1] in columns
-        ),
-        None,
-    )
-    if pair is None or len(rows) - 1 > batch:
-        return []
-    ra, dec = pair
-    return [
-        position
-        for row in rows[1:]
-        if len(row) > max(ra, dec) and (position := _degrees(row[ra], row[dec]))
-    ]
