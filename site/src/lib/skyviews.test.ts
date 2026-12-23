@@ -9,7 +9,7 @@ const data = {
   rows: [row("2026-12-21"), row("2026-12-21"), row("2026-12-20"), row("2026-12-19")],
   // Old with new work; new; studied three times; one result and its follow-ups.
   objects: [object(2, [0, 3]), object(1, [1]), object(3, [2, 3, 3]), object(1, [2, 3])],
-  batch: [[0, 0, 0, 0, 1], [0, 0, 0, 0, 2]] as BatchObject[],
+  batch: [[0, 0, 0, 0, 1, 0], [0, 0, 0, 0, 2, 0]] as BatchObject[],
 };
 
 test("every object is in the first view", () => {

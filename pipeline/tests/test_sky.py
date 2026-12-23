@@ -177,7 +177,8 @@ def test_the_sky_file(tmp_path: Path) -> None:
     assert [row[4] for row in sky["rows"]] == [3, -1, -1, -1]
     assert sky["categories"][category] == "Stars"
     assert sky["catalogues"][catalogue_] in ("TIC", "Gaia")
-    assert [b[:2] + b[4:] for b in sky["batch"]] == [[1.0, 1.0, 2], [2.0, 2.0, 2]]
+    # Each batch object ends with its batch's row and category.
+    assert [b[:2] + b[4:] for b in sky["batch"]] == [[1.0, 1.0, 2, 1], [2.0, 2.0, 2, 1]]
 
 
 def test_a_follow_up_whose_result_is_missing_is_still_one(tmp_path: Path) -> None:

@@ -294,7 +294,7 @@ def files(
     keys = [key for key in sources if any(r.source == key for r in docs)]
     sky = _Sky()
     rows: list[list[Any]] = []
-    batch: list[tuple[float, float, str]] = []
+    batch: list[tuple[float, float, str, str]] = []
     of_result: dict[str, list[_Object]] = {}
     row_of: dict[str, int] = {}
     total = 0
@@ -327,7 +327,7 @@ def files(
             of_result[root.record_id] = found
             if members:
                 row_of[root.record_id] = -1
-                batch.extend((ra, dec, root.record_id) for ra, dec in members)
+                batch.extend((ra, dec, root.record_id, category or "None") for ra, dec in members)
         found = of_result.get(root.record_id, [])
         own: list[_Object] = []
         if not found and record.kind == "follow_up" and record.position:
@@ -389,8 +389,9 @@ def files(
                     round(dec, 4),
                     *(round(x, 3) for x in galactic(ra, dec)),
                     row_of[rid],
+                    category_list.index(category),
                 ]
-                for ra, dec, rid in batch
+                for ra, dec, rid, category in batch
             ],
         }
     }

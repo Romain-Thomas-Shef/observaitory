@@ -98,7 +98,8 @@ const inline = example ? sky : null;
     </p>
     <p>
       Large points are objects with a contribution of their own; their size does not count follow-ups. Small points come from
-      contributions that list many objects at once, and some of these objects also have a large point. Colours show the platform's
+      contributions that list many objects at once, and some of these objects also have a large point. Their colour is that of the
+      contribution they come from, and in the catalogue view they are grey, as we have no names for them. The other colours show the platform's
       category for the work, or the catalogue of the object's name.
     </p>
     <p>
@@ -108,7 +109,8 @@ const inline = example ? sky : null;
     {first && (
       <p>
         <b>The catalogues.</b> The same star can be in many catalogues, each with its own name for it. We read the catalogue from how a
-        name starts: "TIC 236934937" is in the TESS Input Catalog. Contributions name {first}{next.length > 0 && ` the most, then ${next.join(" and ")}`}. {formatCount(sky.naming)} of {formatCount(sky.results)} contributions
+        name starts: "TIC 236934937" is in the TESS Input Catalog. A point has the colour of the one name it is placed under, so the numbers beside
+        the colours count points. Contributions often give other names too: they name {first}{next.length > 0 && ` the most, then ${next.join(" and ")}`}. {formatCount(sky.naming)} of {formatCount(sky.results)} contributions
         name a catalogue we recognise; follow-ups are left out. Contributions on moving objects are counted here, though they are not on the map.
       </p>
     )}
@@ -194,7 +196,7 @@ const inline = example ? sky : null;
           const b = data!.batch[i];
           const [x, y] = project(...batchAt(b));
           points.push([x, y, -1 - i]);
-          g += `<circle class="batch${chosen === -1 - i ? " chosen" : ""}" data-i="${-1 - i}" cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="1.3" fill="${SKY_BATCH}"/>`;
+          g += `<circle class="batch${chosen === -1 - i ? " chosen" : ""}" data-i="${-1 - i}" cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="1.3" fill="${colour === "category" ? categoryColour(data!.categories, b[5]) : SKY_BATCH}"/>`;
         });
       }
       const order = [...selection.objects].sort((a, b) => data!.objects[a][7] - data!.objects[b][7]);
@@ -219,10 +221,15 @@ const inline = example ? sky : null;
         colour === "category"
           ? categoryColour(named, i)
           : named[i] === "Other" ? OTHER : named[i] === "None" ? SKY_NONE : CATALOGUE[i % CATALOGUE.length];
-      const used = new Set(selection.objects.map((i) => data!.objects[i][colour === "category" ? 5 : 6]));
+      const count = new Map<number, number>();
+      for (const i of selection.objects) {
+        const kind = data!.objects[i][colour === "category" ? 5 : 6];
+        count.set(kind, (count.get(kind) ?? 0) + 1);
+      }
+      const number = (n: number) => `<b class="n">${n.toLocaleString("en-GB")}</b>`;
       legend.innerHTML =
-        named.map((n, i) => (used.has(i) ? `<span><i style="background:${swatch(i)}"></i>${esc(n)}</span>` : "")).join("") +
-        (batchShown && selection.batch.length ? `<span><i class="small" style="background:${SKY_BATCH}"></i>Object from a list</span>` : "") +
+        named.map((n, i) => (count.has(i) ? `<span><i style="background:${swatch(i)}"></i>${esc(n)} ${number(count.get(i)!)}</span>` : "")).join("") +
+        (batchShown && selection.batch.length ? `<span>${colour === "category" ? "Small points: objects from lists" : `<i class="small" style="background:${SKY_BATCH}"></i>Objects from lists`} ${number(selection.batch.length)}</span>` : "") +
         `<span><b class="e"></b>Ecliptic</span>`;
     }
 
@@ -260,7 +267,7 @@ const inline = example ? sky : null;
         tip.innerHTML = `<b>${name}</b><small>l ${o[3].toFixed(1)}°, b ${o[4].toFixed(1)}° · ${place(o[1], o[2])}</small>${plural(o[8].length, "contribution")} · ${esc(data!.categories[o[5]])}<small>${short(data!.rows[o[8][0]][0])}</small>`;
       } else {
         const b = data!.batch[-1 - i];
-        tip.innerHTML = `<b>Object from a list</b><small>l ${b[2].toFixed(1)}°, b ${b[3].toFixed(1)}° · ${place(b[0], b[1])}</small><small>${short(data!.rows[b[4]][0])}</small>`;
+        tip.innerHTML = `<b>Object from a list</b><small>l ${b[2].toFixed(1)}°, b ${b[3].toFixed(1)}° · ${place(b[0], b[1])}</small>${esc(data!.categories[b[5]])}<small>${short(data!.rows[b[4]][0])}</small>`;
       }
       tip.style.display = "block";
       const w = tip.offsetWidth;
@@ -421,6 +428,7 @@ const inline = example ? sky : null;
   svg :global(.ecliptic) { fill: none; stroke: var(--text); stroke-width: 1.6; stroke-dasharray: 5 3; pointer-events: none; opacity: 0.9; }
   svg :global(.lab) { font: var(--lab, 7px) var(--f-mono); fill: var(--text); stroke: var(--paper); stroke-width: 0.35em; stroke-linejoin: round; paint-order: stroke; pointer-events: none; }
   svg :global(circle.star) { stroke: none; }
+  svg :global(circle.batch) { opacity: 0.6; }
   svg :global(circle.faint) { opacity: 0.25; pointer-events: none; }
   svg :global(circle.hot) { stroke: var(--text); stroke-width: 1.2; }
   svg :global(circle.chosen) { stroke: var(--gold); stroke-width: 1.6; }
