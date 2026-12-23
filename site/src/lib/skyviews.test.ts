@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import type { BatchObject, Row, SkyObject } from "./sky.ts";
-import { select } from "./skyviews.ts";
+import { lists, narrow, select } from "./skyviews.ts";
 
 const row = (day: string): Row => ["A title", "#", 0, day, -1];
 const object = (results: number, rows: number[]): SkyObject => [null, 0, 0, 0, 0, 0, 0, results, rows];
@@ -31,4 +31,20 @@ test("the latest additions are new to the map, not old objects with new work", (
 
 test("a map with no object has empty views", () => {
   assert.deepEqual(select({ rows: [], objects: [], batch: [] }, "latest"), { objects: [], batch: [], day: "" });
+});
+
+test("a group of the legend keeps its own objects", () => {
+  const kinds = { ...data, objects: data.objects.map((o, i) => o.with(5, i % 2).with(6, 2) as SkyObject) };
+  const all = select(kinds, "all");
+  assert.equal(narrow(kinds, all, "category", null), all);
+  assert.deepEqual(narrow(kinds, all, "category", 1), { objects: [1, 3], batch: [] });
+  assert.deepEqual(narrow(kinds, all, "category", 0), { objects: [0, 2], batch: [0, 1] });
+  // The objects of lists have no name, so no catalogue.
+  assert.deepEqual(narrow(kinds, all, "catalogue", 2), { objects: [0, 1, 2, 3], batch: [] });
+  assert.deepEqual(narrow(kinds, all, "catalogue", "lists"), { objects: [], batch: [0, 1] });
+});
+
+test("lists come with their number of objects, longest first", () => {
+  const batch = [1, 2, 2].map((row) => [0, 0, 0, 0, row, 0]) as BatchObject[];
+  assert.deepEqual(lists({ ...data, batch }, [0, 1, 2]), [[2, 2], [1, 1]]);
 });

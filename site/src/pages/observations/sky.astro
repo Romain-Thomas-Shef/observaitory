@@ -38,7 +38,7 @@ const inline = example ? sky : null;
     </div>
     <p class="lede">
       The objects studied in AI-assisted astronomy, placed on the sky: mostly stars, but also galaxies, quasars, pulsars and transients. Hover over or tap a point for details; choose
-      it to list its contributions below the figure.
+      it to list its contributions below the figure, or choose an entry of the legend to list its objects.
     </p>
     <dl class="facts">
       {facts.map(([value, text]) => (
@@ -124,7 +124,7 @@ const inline = example ? sky : null;
   import { contributionsText, formatDate, plural } from "../../lib/overview";
   import { catalogueColour, categoryColour, eclipticLine, project, SKY_BATCH, skyGrid, skyOutline } from "../../lib/figures";
   import type { Sky } from "../../lib/sky";
-  import { select, type SkyView } from "../../lib/skyviews";
+  import { lists, narrow, select, type Group, type SkyView } from "../../lib/skyviews";
 
   const $ = (id: string) => document.getElementById(id)!;
   const svg = $("map") as unknown as SVGSVGElement;
@@ -151,10 +151,14 @@ const inline = example ? sky : null;
 
   function start(data: Sky): void {
     status.remove();
-    let colour = "category";
+    let colour: "category" | "catalogue" = "category";
     let batchShown = true;
     let view: SkyView = "all";
     let selection = select(data, view);
+    /** What is chosen in the legend, and what then shows on the map. */
+    let group: Group | null = null;
+    let shown = selection;
+    const groupName = () => (group === "lists" ? "Objects from lists" : (colour === "category" ? data.categories : data.catalogues)[group!]);
     let chosen: number | null = null; // an object, or -1 - i for the ith batch object
     let points: [number, number, number][] = [];
     const fill = (o: Sky["objects"][number]) => {
@@ -167,9 +171,10 @@ const inline = example ? sky : null;
       let g = `<path class="outline" d="${skyOutline()}"/>` + skyGrid().map((d) => `<path class="grid" d="${d}"/>`).join("");
       points = [];
       g += `<g class="points">`;
-      const inView = new Set(selection.objects);
-      // What the view leaves out stays as a faint background, which cannot be chosen.
-      if (view !== "all") {
+      shown = narrow(data!, selection, colour, group);
+      const inView = new Set(shown.objects);
+      // What the view or the legend leaves out stays as a faint background, which cannot be chosen.
+      if (view !== "all" || group !== null) {
         data!.objects.forEach((o, i) => {
           if (inView.has(i)) return;
           const [x, y] = project(...where(o));
@@ -177,14 +182,14 @@ const inline = example ? sky : null;
         });
       }
       if (batchShown) {
-        selection.batch.forEach((i) => {
+        shown.batch.forEach((i) => {
           const b = data!.batch[i];
           const [x, y] = project(...batchAt(b));
           points.push([x, y, -1 - i]);
           g += `<circle class="batch${chosen === -1 - i ? " chosen" : ""}" data-i="${-1 - i}" cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="1.3" fill="${colour === "category" ? categoryColour(data!.categories, b[5]) : SKY_BATCH}"/>`;
         });
       }
-      const order = [...selection.objects].sort((a, b) => data!.objects[a][7] - data!.objects[b][7]);
+      const order = [...shown.objects].sort((a, b) => data!.objects[a][7] - data!.objects[b][7]);
       for (const i of order) {
         const o = data!.objects[i];
         const [x, y] = project(...where(o));
@@ -210,10 +215,14 @@ const inline = example ? sky : null;
         count.set(kind, (count.get(kind) ?? 0) + 1);
       }
       const number = (n: number) => `<b class="n">${n.toLocaleString("en-GB")}</b>`;
+      const entry = (key: Group, content: string) => `<button type="button" data-group="${key}" aria-pressed="${group === key}">${content}</button>`;
+      const focus = (document.activeElement as HTMLElement | null)?.dataset.group;
       legend.innerHTML =
-        named.map((n, i) => (count.has(i) ? `<span><i style="background:${swatch(i)}"></i>${esc(n)} ${number(count.get(i)!)}</span>` : "")).join("") +
-        (batchShown && selection.batch.length ? `<span>${colour === "category" ? "Small points: objects from lists" : `<i class="small" style="background:${SKY_BATCH}"></i>Objects from lists`} ${number(selection.batch.length)}</span>` : "") +
+        named.map((n, i) => (count.has(i) ? entry(i, `<i style="background:${swatch(i)}"></i>${esc(n)} ${number(count.get(i)!)}`) : "")).join("") +
+        (batchShown && selection.batch.length ? entry("lists", `${colour === "category" ? "Small points: objects from lists" : `<i class="small" style="background:${SKY_BATCH}"></i>Objects from lists`} ${number(selection.batch.length)}`) : "") +
         `<span><b class="e"></b>Ecliptic</span>`;
+      // The legend is written again at each drawing: keep the keyboard where it was.
+      if (focus) legend.querySelector<HTMLElement>(`[data-group="${focus}"]`)?.focus({ preventScroll: true });
     }
 
     function nearest(e: PointerEvent | MouseEvent): number | null {
@@ -291,15 +300,31 @@ const inline = example ? sky : null;
 
     /** The view's line above the map, and its objects below the figure. */
     function describe(all = false): void {
-      const { objects, batch, day } = selection;
+      const { objects, day } = shown;
+      const batch = batchShown ? shown.batch : [];
       const line = $("view");
-      line.hidden = picked.hidden = view === "all";
-      if (view === "all") return;
-      const lists = batch.length ? `, and ${batch.length.toLocaleString("en-GB")} from lists` : "";
-      line.textContent =
-        view === "more"
-          ? `${plural(objects.length, "object")} with more than one contribution.`
-          : `${plural(objects.length, "object")} added on ${formatDate(day!)}${lists}.`;
+      line.hidden = picked.hidden = view === "all" && group === null;
+      if (line.hidden) return;
+      const what = view === "more" ? " with more than one contribution" : view === "latest" ? ` added on ${formatDate(day!)}` : "";
+      const name = group === null ? "" : `${groupName()}: `;
+      const from = batch.length ? `, and ${batch.length.toLocaleString("en-GB")} from lists` : "";
+      line.textContent = group === "lists" ? `${name}${plural(batch.length, "object")}${what}.` : `${name}${plural(objects.length, "object")}${what}${from}.`;
+      const views = { all: "", more: "More than one contribution", latest: "Latest additions" };
+      const heading = group === null ? views[view] : view === "all" ? groupName() : `${groupName()}: ${views[view].toLowerCase()}`;
+      const write = (hint: string, items: string[], total: number) => {
+        const more = items.length < total ? `<button type="button" class="more">Show all ${total.toLocaleString("en-GB")}</button>` : "";
+        picked.innerHTML = `<h2>${esc(heading)}</h2><p class="links">${hint}</p><ul>${items.join("")}</ul>${more}`;
+      };
+      // These objects have no name, so their lists stand for them.
+      if (group === "lists") {
+        const found = lists(data!, batch);
+        const items = (all ? found : found.slice(0, FIRST)).map(([k, n]) => {
+          const [title, url, source, at] = data!.rows[k];
+          return `<li><a href="${esc(url)}">${esc(title)}</a><div class="info"><span>${plural(n, "object")}</span><span>${esc(data!.sources[source].name)}</span><time datetime="${at}">${formatDate(at)}</time></div></li>`;
+        });
+        write("The contributions that list many objects at once.", items, found.length);
+        return;
+      }
       const items = (all ? objects : objects.slice(0, FIRST)).map((i) => {
         const o = data!.objects[i];
         const rows = o[8];
@@ -307,8 +332,7 @@ const inline = example ? sky : null;
         const [title, , , last] = data!.rows[rows[0]];
         return `<li><button type="button" data-object="${i}">${o[0] ? esc(o[0]) : place(o[1], o[2])}</button><div class="title">${short(title)}</div><div class="info"><span>${esc(data!.categories[o[5]])}</span><span>${contributionsText(rows.length, followUps)}</span><time datetime="${last}">${formatDate(last)}</time></div></li>`;
       });
-      const more = items.length < objects.length ? `<button type="button" class="more">Show all ${objects.length}</button>` : "";
-      picked.innerHTML = `<h2>${view === "more" ? "More than one contribution" : "Latest additions"}</h2><p class="links">Choose an object to see its contributions.</p><ul>${items.join("")}</ul>${more}`;
+      write("Choose an object to see its contributions.", items, objects.length);
     }
     picked.addEventListener("click", (e) => {
       const button = (e.target as Element).closest("button");
@@ -316,8 +340,26 @@ const inline = example ? sky : null;
       if (button.dataset.object) list(Number(button.dataset.object));
       else {
         describe(true);
-        picked.querySelectorAll<HTMLElement>("li button")[FIRST]?.focus({ preventScroll: true });
+        picked.querySelectorAll<HTMLElement>("li > button, li > a")[FIRST]?.focus({ preventScroll: true });
       }
+    });
+
+    /** Nothing chosen on the map, as after a change of what it shows. */
+    function clear(): void {
+      chosen = null;
+      focused = -1;
+      works.hidden = true;
+    }
+    legend.addEventListener("click", (e) => {
+      const key = (e.target as Element).closest<HTMLElement>("button")?.dataset.group;
+      if (!key) return;
+      const next: Group = key === "lists" ? key : Number(key);
+      group = group === next ? null : next;
+      clear();
+      draw();
+      describe();
+      // As far as the first entry, so that the map stays in sight where there is room.
+      if (group !== null) picked.querySelector("li")?.scrollIntoView({ behavior: "smooth", block: "nearest" });
     });
 
     svg.addEventListener("pointermove", (e) => {
@@ -363,22 +405,23 @@ const inline = example ? sky : null;
         if (button.dataset.view) {
           view = button.dataset.view as SkyView;
           selection = select(data!, view);
-          chosen = null;
-          focused = -1;
-          works.hidden = true;
+          group = null;
+          clear();
           for (const b of document.querySelectorAll(".controls button[data-view]")) b.setAttribute("aria-pressed", String(b === button));
-          const lists = document.querySelector<HTMLButtonElement>(".controls button[data-batch]");
-          if (lists) lists.hidden = !selection.batch.length;
-          describe();
+          const toggle = document.querySelector<HTMLButtonElement>(".controls button[data-batch]");
+          if (toggle) toggle.hidden = !selection.batch.length;
         } else if (button.dataset.batch !== undefined) {
           batchShown = !batchShown;
           button.setAttribute("aria-pressed", String(batchShown));
           if (!batchShown && chosen !== null && chosen < 0) chosen = null;
+          if (!batchShown && group === "lists") group = null;
         } else {
-          colour = button.dataset.colour!;
+          colour = button.dataset.colour as typeof colour;
+          group = null;
           for (const b of document.querySelectorAll(".controls button[data-colour]")) b.setAttribute("aria-pressed", String(b === button));
         }
         draw();
+        describe();
       });
     }
     draw();
@@ -419,6 +462,9 @@ const inline = example ? sky : null;
   .legend { display: flex; flex-wrap: wrap; gap: 4px 16px; margin-top: 12px; font-family: var(--f-ui); font-size: 0.85rem; color: var(--muted); }
   /* The palette is pastel; the points are stronger, so they stand out on the dark map. */
   svg :global(.points), .legend :global(i) { filter: var(--vivid); }
+  .legend :global(button) { padding: 0; border: 0; background: none; color: inherit; font: inherit; cursor: pointer; }
+  .legend :global(button:hover) { color: var(--text); }
+  .legend :global(button[aria-pressed="true"]) { color: var(--text); text-decoration: underline; text-decoration-color: var(--gold); text-decoration-thickness: 2px; text-underline-offset: 4px; }
   .legend :global(i) { display: inline-block; width: 9px; height: 9px; border-radius: 50%; margin-right: 6px; }
   .legend :global(i.small) { width: 5px; height: 5px; margin-left: 2px; vertical-align: 1px; }
   .legend :global(b.n) { font-weight: 500; color: var(--text); font-variant-numeric: tabular-nums lining-nums; }

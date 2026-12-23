@@ -35,3 +35,25 @@ export function select(data: Data, view: SkyView): Selection {
     day,
   };
 }
+
+/** A group chosen in the legend: a category or catalogue (its index), or the objects from lists. */
+export type Group = number | "lists";
+
+/** The part of a selection that is in a group. Batch objects have a category, but no catalogue. */
+export function narrow(data: Data, selection: Selection, by: "category" | "catalogue", group: Group | null): Selection {
+  if (group === null) return selection;
+  if (group === "lists") return { ...selection, objects: [] };
+  const at = by === "category" ? 5 : 6;
+  return {
+    ...selection,
+    objects: selection.objects.filter((i) => data.objects[i][at] === group),
+    batch: by === "category" ? selection.batch.filter((i) => data.batch[i][5] === group) : [],
+  };
+}
+
+/** The contributions these batch objects come from, as [row, number of objects], longest list first. */
+export function lists(data: Data, batch: number[]): [number, number][] {
+  const count = new Map<number, number>();
+  for (const i of batch) count.set(data.batch[i][4], (count.get(data.batch[i][4]) ?? 0) + 1);
+  return [...count].sort((a, b) => b[1] - a[1] || a[0] - b[0]);
+}
