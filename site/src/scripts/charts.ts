@@ -43,12 +43,12 @@ const SVG = "http://www.w3.org/2000/svg";
 /** Below this width, names at the line ends squeeze the lines: a key under the figure names them. */
 const NAMES_MIN_WIDTH = 560;
 
-/** The chart starts at the first day of data, or earlier if an event comes first. */
+/** While events show, the chart starts at the first of them if it comes before the data. */
 const firstDay = Math.min(Date.parse(data.dates[0]), ...data.events.map((e) => Date.parse(e.date)));
 const lastDay = Date.parse(data.dates.at(-1)!);
 
 let scale: "log" | "linear" = "log";
-let showEvents = true;
+let showEvents = false;
 /** The last months up to the last day, or every day of data. */
 let months: number | "all" = "all";
 /** Platforms whose line the reader has turned off. */
@@ -245,7 +245,7 @@ const eventsButton = document.getElementById("events-switch");
 eventsButton?.addEventListener("click", () => {
   showEvents = !showEvents;
   eventsButton.setAttribute("aria-pressed", String(showEvents));
-  document.getElementById("events")!.hidden = !showEvents;
+  document.getElementById("events-box")!.hidden = !showEvents;
   drawGrowth(growth);
 });
 
