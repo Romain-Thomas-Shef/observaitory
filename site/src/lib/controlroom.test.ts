@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
+import { readdirSync, readFileSync } from "node:fs";
 import { test } from "node:test";
-import { atomFeed, cardTitle, excerpt, figuresOf, firstSentence, noteParts, readNote, sortNotes, stamp, upToNote } from "./controlroom.ts";
+import { atomFeed, cardTitle, excerpt, figuresOf, firstSentence, noteParts, readNote, sortNotes, stamp, TO_WRITE, upToNote } from "./controlroom.ts";
 
 const file = "/x/site/src/control-room/2026-12-22-looking-at-oddsky.md";
 
@@ -114,4 +115,10 @@ test("a figure can stop at an earlier day than the note's", () => {
   assert.deepEqual(noteParts(html), [{ figure: "unique-contributions", until: "2026-12-20" }]);
   assert.deepEqual(figuresOf(html), ["unique-contributions"]);
   assert.equal(firstSentence(`${html}<p>One.</p>`), "One.");
+});
+
+test("no note is left unfinished", () => {
+  const folder = new URL("../control-room/", import.meta.url);
+  for (const name of readdirSync(folder).filter((n) => n.endsWith(".md")))
+    assert.ok(!readFileSync(new URL(name, folder), "utf-8").includes(TO_WRITE), `${name} still has a "${TO_WRITE}" line`);
 });

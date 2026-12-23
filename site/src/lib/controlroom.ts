@@ -149,6 +149,9 @@ export type FigureName = (typeof FIGURES)[number];
 /** The marker as Markdown writes it: a paragraph of its own. */
 const MARKER = /<p>:::\s*figure\s+([a-z0-9-]+)(?:\s+until\s+(\d{4}-\d{2}-\d{2}))?\s*<\/p>/g;
 
+/** What the weekly draft leaves for its author (pipeline/weekly.py); a published note has none. */
+export const TO_WRITE = "TO WRITE";
+
 /** The figures a note asks for, in order. Unknown names stop the build, with the note's name. */
 export function figuresOf(html: string, id = "note"): FigureName[] {
   return [...html.matchAll(MARKER)].map(([, name]) => {
