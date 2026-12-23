@@ -168,7 +168,7 @@ def test_the_sky_file(tmp_path: Path) -> None:
     # is not on the map.
     assert (sky["results"], sky["naming"]) == (5, 4)
     assert sky["named"] == [("TIC", 2), ("Gaia", 1), ("WISE", 1)]
-    assert sky["categories"] == ["Stars", "Galaxies", "None"]
+    assert sky["categories"] == ["Galaxies", "Stars", "None"]
     ((name, ra, dec, _, _, category, catalogue_, results, rows),) = sky["objects"]
     assert (name, ra, dec, results) == ("TIC 1", 10.0, 20.0, 2)
     # The follow-up is listed with its result's object, and does not add to its size.
@@ -178,7 +178,7 @@ def test_the_sky_file(tmp_path: Path) -> None:
     assert sky["categories"][category] == "Stars"
     assert sky["catalogues"][catalogue_] in ("TIC", "Gaia")
     # Each batch object ends with its batch's row and category.
-    assert [b[:2] + b[4:] for b in sky["batch"]] == [[1.0, 1.0, 2, 1], [2.0, 2.0, 2, 1]]
+    assert [b[:2] + b[4:] for b in sky["batch"]] == [[1.0, 1.0, 2, 0], [2.0, 2.0, 2, 0]]
 
 
 def test_a_follow_up_whose_result_is_missing_is_still_one(tmp_path: Path) -> None:

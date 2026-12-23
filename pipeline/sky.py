@@ -358,7 +358,7 @@ def files(
     used = Counter(o.catalogues.most_common(1)[0][0] for o in sky.objects if o.catalogues)
     named = [c for c, _ in used.most_common() if c not in ("Other", "None")][:CATALOGUES]
     catalogue_list = [*named, "Other", "None"]
-    category_list = [*categories, "None"]
+    category_list = [*sorted(categories), "None"]  # an order that does not change with the data
 
     def catalogue_of(o: _Object) -> int:
         main = o.catalogues.most_common(1)[0][0] if o.catalogues else "None"

@@ -122,7 +122,7 @@ const inline = example ? sky : null;
 
 <script>
   import { contributionsText, formatDate, plural } from "../../lib/overview";
-  import { categoryColour, eclipticLine, project, SKY_BATCH, SKY_NONE, skyGrid, skyOutline } from "../../lib/figures";
+  import { catalogueColour, categoryColour, eclipticLine, project, SKY_BATCH, skyGrid, skyOutline } from "../../lib/figures";
   import type { Sky } from "../../lib/sky";
   import { select, type SkyView } from "../../lib/skyviews";
 
@@ -138,17 +138,6 @@ const inline = example ? sky : null;
   const esc = (t: string) =>
     t.replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]!);
 
-  const CATALOGUE = [
-    "var(--ink)",
-    "var(--gold)",
-    "var(--rust)",
-    "var(--lavender)",
-    "var(--rose)",
-    "var(--sky)",
-    "var(--sage)",
-    "var(--teal)",
-  ];
-  const OTHER = "var(--muted)";
   async function load(): Promise<Sky | null> {
     const { inline } = JSON.parse($("sky-data").textContent!);
     if (inline) return inline;
@@ -169,11 +158,7 @@ const inline = example ? sky : null;
     let chosen: number | null = null; // an object, or -1 - i for the ith batch object
     let points: [number, number, number][] = [];
     const fill = (o: Sky["objects"][number]) => {
-      if (colour === "category") {
-        return categoryColour(data.categories, o[5]);
-      }
-      const name = data.catalogues[o[6]];
-      return name === "Other" ? OTHER : name === "None" ? SKY_NONE : CATALOGUE[o[6] % CATALOGUE.length];
+      return colour === "category" ? categoryColour(data.categories, o[5]) : catalogueColour(data.catalogues, o[6]);
     };
     const where = (o: Sky["objects"][number]): [number, number] => [o[3], o[4]];
     const batchAt = (b: Sky["batch"][number]): [number, number] => [b[2], b[3]];
@@ -218,9 +203,7 @@ const inline = example ? sky : null;
       svg.innerHTML = g;
       const named = colour === "category" ? data!.categories : data!.catalogues;
       const swatch = (i: number) =>
-        colour === "category"
-          ? categoryColour(named, i)
-          : named[i] === "Other" ? OTHER : named[i] === "None" ? SKY_NONE : CATALOGUE[i % CATALOGUE.length];
+        colour === "category" ? categoryColour(named, i) : catalogueColour(named, i);
       const count = new Map<number, number>();
       for (const i of selection.objects) {
         const kind = data!.objects[i][colour === "category" ? 5 : 6];
