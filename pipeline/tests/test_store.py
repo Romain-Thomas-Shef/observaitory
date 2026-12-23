@@ -27,6 +27,7 @@ def test_records_survive_a_round_trip() -> None:
             ai_models=["Claude"],
             position=[10.5, -2.25],
             objects=[[1.0, 2.0], [3.0, -4.0]],
+            object_names=["TIC 1", None],
         ),
         record("b", status="withdrawn", withdrawn_at=utc(5)),
         record("c", kind="follow_up", parent_id="example:a", published_at=None),
@@ -37,9 +38,15 @@ def test_records_survive_a_round_trip() -> None:
 
 
 def test_older_snapshots_read_later_fields_as_empty() -> None:
-    old = to_frame([record("a")]).drop("position", "objects", "subjects")
+    old = to_frame([record("a")]).drop("position", "objects", "object_names", "subjects")
     (read,) = from_frame(old)
     assert read.position is None and read.objects == [] and read.subjects is None
+    assert read.object_names == []
+
+
+def test_there_is_a_name_for_each_object_or_none_at_all() -> None:
+    with pytest.raises(ValueError, match="one entry for each object"):
+        record("a", objects=[[1.0, 2.0], [3.0, 4.0]], object_names=["TIC 1"])
 
 
 @pytest.mark.parametrize(
