@@ -108,3 +108,10 @@ test("a note's figure stops at the note's day", () => {
   assert.deepEqual(upToNote(dates, [1, 2, 3, 4], "2026-12-22T12:01:00.000Z"), { dates: dates.slice(0, 3), values: [1, 2, 3] });
   assert.deepEqual(upToNote(dates.slice(0, 2), [1, 2], "2026-12-22T12:01:00.000Z").values, [1, 2]);
 });
+
+test("a figure can stop at an earlier day than the note's", () => {
+  const html = "<p>::: figure unique-contributions until 2026-12-20</p>";
+  assert.deepEqual(noteParts(html), [{ figure: "unique-contributions", until: "2026-12-20" }]);
+  assert.deepEqual(figuresOf(html), ["unique-contributions"]);
+  assert.equal(firstSentence(`${html}<p>One.</p>`), "One.");
+});

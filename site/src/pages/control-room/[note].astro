@@ -33,7 +33,7 @@ const parts = noteParts(note.html).map((p) => ("figure" in p ? { ...p, number: +
       <Share text={`${note.title}, in the Control Room of the observAItory`} />
     </div>
     <div class="text">
-      {parts.map((p) => ("figure" in p ? <NoteFigure name={p.figure} number={p.number} date={note.date} /> : <NoteText html={p.html} />))}
+      {parts.map((p) => ("figure" in p ? <NoteFigure name={p.figure} number={p.number} date={note.date} until={p.until} /> : <NoteText html={p.html} />))}
     </div>
 
     <nav aria-label="Other notes">
