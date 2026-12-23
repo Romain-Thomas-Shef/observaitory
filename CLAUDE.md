@@ -119,7 +119,7 @@ The values are those of the dark theme.
 
 - Fonts (Google Fonts): **Quattrocento** for headings, **Newsreader** for body, **Alegreya** for UI and navigation, **JetBrains Mono** for identifiers, labels and code.
 - Large titles with tight tracking (`letter-spacing: -0.035em`, line-height ~1.02); narrow reading column (~44rem) with wider figure plates (~64rem).
-- Every chart is a numbered figure with a caption ("**Figure N:** …"), as wide as the figure, except figures in Control Room notes, whose captions have no number (`spec.md` §8.5). Hairline rules, 4px radius, no heavy shadows.
+- Every chart is a figure with a caption as wide as the figure. On a page with several figures the captions are numbered ("**Figure N:** …"); the only figure of a page has no number (`spec.md` §8.2), nor do figures in Control Room notes (§8.5). Hairline rules, 4px radius, no heavy shadows.
 - Text shown on the site says "platform", never "source"; code, data and docs keep "source" (`spec.md` §8.1).
 - The site is dark first. The light theme, chosen with the switch in the header, gives each token a second value in `tokens.css` and changes nothing else, so check visual changes in both. Coloured text uses `--accent`, not `--gold`. Never use literal colours in components, except black and white in masks, where they are never seen.
 - Must work at phone width with no horizontal page scroll.

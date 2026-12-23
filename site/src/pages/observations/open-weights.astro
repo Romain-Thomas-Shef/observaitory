@@ -52,7 +52,7 @@ const opens = data.events.filter((e) => e.weights === "open").length;
   </div>
 
   <div class="plate">
-    <Figure number={1} example={example} embed={{ title: "Open-weight models", height: 560 }}>
+    <Figure number={1} unnumbered example={example} embed={{ title: "Open-weight models", height: 560 }}>
       <Fragment slot="content">
         {data.events.length > 0 && (
           <div class="controls">
@@ -114,7 +114,7 @@ const opens = data.events.filter((e) => e.weights === "open").length;
       add conditions, so open weights does not always mean open source. Models are as the platforms declare them; tools are not counted.
     </p>
     <p>
-      Figure 1 counts contributions, so its bars add up to the totals above it. They rise and fall with all the work posted that week, which grew
+      The figure counts contributions, so its bars add up to the totals above it. They rise and fall with all the work posted that week, which grew
       many times over as platforms opened, so a taller bar does not by itself mean that open-weight models are used more; the tooltip gives each
       week's share of the contributions naming a model.
     </p>

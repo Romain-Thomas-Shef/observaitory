@@ -1,6 +1,6 @@
 ---
 /**
- * Figure 1: each platform's running total, day by day, with the AI events. Shown on the front page
+ * Each platform's running total, day by day, with the AI events. Shown on the front page
  * and, alone, on its embed page (spec.md §8.2.5).
  */
 import Figure from "./Figure.astro";
@@ -23,7 +23,7 @@ const ranges = rangesFor(data);
 const Events = embedded ? "details" : "div";
 ---
 
-<Figure number={1} example={dataKind === "example"}>
+<Figure number={1} unnumbered example={dataKind === "example"}>
   <Fragment slot="content">
     <div class="controls">
       {data.events.length > 0 && (

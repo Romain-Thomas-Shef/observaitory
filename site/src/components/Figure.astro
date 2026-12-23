@@ -8,7 +8,7 @@ import EmbedCode from "./EmbedCode.astro";
 interface Props {
   number?: number;
   example?: boolean;
-  /** The caption without "Figure N:", as in a Control Room note (spec.md §8.5). */
+  /** The caption without "Figure N:", as when it is the only figure of its page (spec.md §8.2). */
   unnumbered?: boolean;
   /** What the figure shows, and the frame's height in pixels at full width. */
   embed?: { title: string; height: number };
