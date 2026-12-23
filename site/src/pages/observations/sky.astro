@@ -11,8 +11,8 @@ import { loadSky } from "../../lib/sky";
 // spec.md §8.4.
 const sky = loadSky();
 const example = dataKind === "example";
-/** Catalogues shown in the second figure: the most named. */
-const named = sky.named.slice(0, 20);
+/** The catalogues named the most, for the text. */
+const [first, ...next] = sky.named.slice(0, 3).map(([name, count]) => `${name} (${formatCount(count)})`);
 const facts = [
   [formatCount(sky.objects.length), "objects studied one by one"],
   [formatCount(sky.batch.length), "objects from lists"],
@@ -51,7 +51,7 @@ const inline = example ? sky : null;
   </div>
 
   <div class="plate">
-    <Figure number={1} example={example} embed={{ title: "The sky of AI-assisted astronomy", height: 610 }}>
+    <Figure number={1} unnumbered example={example} embed={{ title: "The sky of AI-assisted astronomy", height: 610 }}>
       <Fragment slot="content">
         <div class="controls">
           <span role="group" aria-label="Colour by">
@@ -81,25 +81,8 @@ const inline = example ? sky : null;
 
   <section class="read works" id="works" hidden aria-live="polite" data-embed-keep></section>
 
-  {named.length > 0 && (
-    <div class="plate second">
-      <Figure number={2} example={example} embed={{ title: "Catalogues and surveys named in AI-assisted astronomy", height: 720 }}>
-        <dl slot="content" class="bars">
-          {named.map(([name, count]) => (
-            <div>
-              <dt>{name}</dt>
-              <dd><i style={`width:${(count / named[0][1]) * 100}%`}></i><span>{formatCount(count)}</span></dd>
-            </div>
-          ))}
-        </dl>
-        The {sky.named.length > named.length && `${named.length} `}catalogues and surveys that contributions name objects from the most. A contribution that names several is counted under each.
-        Data up to {formatDate(sky.until)}.
-      </Figure>
-    </div>
-  )}
-
   <div class="read notes">
-    <h2>What these figures show</h2>
+    <h2>What this figure shows</h2>
     <p>
       <b>The map.</b> Each object is placed from what its platform gives: a position, a Gaia number, or a name that holds its
       coordinates. We do not look objects up in a catalogue, so those known only by another kind of name are missing. Moving
@@ -110,10 +93,10 @@ const inline = example ? sky : null;
       contributions that list many objects at once, and some of these objects also have a large point. Colours show the platform's
       category for the work, or the catalogue of the object's name.
     </p>
-    {named.length > 0 && (
+    {first && (
       <p>
         <b>The catalogues.</b> The same star can be in many catalogues, each with its own name for it. We read the catalogue from how a
-        name starts: "TIC 236934937" is in the TESS Input Catalog. {formatCount(sky.naming)} of {formatCount(sky.results)} contributions
+        name starts: "TIC 236934937" is in the TESS Input Catalog. Contributions name {first}{next.length > 0 && ` the most, then ${next.join(" and ")}`}. {formatCount(sky.naming)} of {formatCount(sky.results)} contributions
         name a catalogue we recognise; follow-ups are left out. Contributions on moving objects are counted here, though they are not on the map.
       </p>
     )}
@@ -390,10 +373,4 @@ const inline = example ? sky : null;
   .notes { margin-top: 2.6rem; }
   .notes p { margin: 0.7rem 0 0; }
   .notes b { font-weight: 600; }
-  .second { margin-top: 2.2rem; }
-  .bars { display: grid; gap: 7px; margin: 0; font-family: var(--f-ui); font-size: 0.95rem; line-height: 1.3; }
-  .bars div { display: grid; grid-template-columns: 8rem 1fr; gap: 10px; align-items: center; }
-  .bars dd { display: flex; align-items: center; gap: 8px; margin: 0; padding-right: 3rem; color: var(--muted); }
-  .bars i { flex: none; height: 14px; border-radius: 2px; background: var(--ink); opacity: 0.55; }
-  .bars span { font-variant-numeric: tabular-nums lining-nums; }
 </style>
