@@ -51,9 +51,15 @@ const inline = example ? sky : null;
   </div>
 
   <div class="plate">
-    <Figure number={1} unnumbered example={example} embed={{ title: "The sky of AI-assisted astronomy", height: 610 }}>
+    <Figure number={1} unnumbered example={example} embed={{ title: "The sky of AI-assisted astronomy", height: 750 }}>
       <Fragment slot="content">
         <div class="controls">
+          <span role="group" aria-label="Show">
+            <span>Show</span>
+            <button type="button" data-view="all" aria-pressed="true">All</button>
+            <button type="button" data-view="more" aria-pressed="false">More than one contribution</button>
+            <button type="button" data-view="latest" aria-pressed="false">Latest additions</button>
+          </span>
           <span role="group" aria-label="Colour by">
             <span>Colour by</span>
             <button type="button" data-colour="category" aria-pressed="true">Category</button>
@@ -65,6 +71,7 @@ const inline = example ? sky : null;
             </button>
           )}
         </div>
+        <p class="view" id="view" aria-live="polite" hidden></p>
         <svg
           id="map"
           viewBox="-292 -151 584 302"
@@ -80,6 +87,7 @@ const inline = example ? sky : null;
   </div>
 
   <section class="read works" id="works" hidden aria-live="polite" data-embed-keep></section>
+  <section class="read works" id="picked" hidden></section>
 
   <div class="read notes">
     <h2>What this figure shows</h2>
@@ -92,6 +100,10 @@ const inline = example ? sky : null;
       Large points are objects with a contribution of their own; their size does not count follow-ups. Small points come from
       contributions that list many objects at once, and some of these objects also have a large point. Colours show the platform's
       category for the work, or the catalogue of the object's name.
+    </p>
+    <p>
+      <b>More than one contribution.</b> Follow-ups are counted. It shows interest, not that a result is right, and the contributions may be by
+      the same people: we do not store names, so we cannot tell. The fields of observing programmes are left out, as they are not objects.
     </p>
     {first && (
       <p>
@@ -110,12 +122,16 @@ const inline = example ? sky : null;
   import { contributionsText, formatDate, plural } from "../../lib/overview";
   import { categoryColour, eclipticLine, project, SKY_BATCH, SKY_NONE, skyGrid, skyOutline } from "../../lib/figures";
   import type { Sky } from "../../lib/sky";
+  import { select, type SkyView } from "../../lib/skyviews";
 
   const $ = (id: string) => document.getElementById(id)!;
   const svg = $("map") as unknown as SVGSVGElement;
   const legend = $("legend");
   const tip = $("tip");
   const works = $("works");
+  const picked = $("picked");
+  /** Objects listed before "Show all". */
+  const FIRST = 10;
   const status = $("status");
   const esc = (t: string) =>
     t.replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]!);
@@ -146,6 +162,8 @@ const inline = example ? sky : null;
     status.remove();
     let colour = "category";
     let batchShown = true;
+    let view: SkyView = "all";
+    let selection = select(data, view);
     let chosen: number | null = null; // an object, or -1 - i for the ith batch object
     let points: [number, number, number][] = [];
     const fill = (o: Sky["objects"][number]) => {
@@ -162,14 +180,24 @@ const inline = example ? sky : null;
       let g = `<path class="outline" d="${skyOutline()}"/>` + skyGrid().map((d) => `<path class="grid" d="${d}"/>`).join("");
       points = [];
       g += `<g class="points">`;
+      const inView = new Set(selection.objects);
+      // What the view leaves out stays as a faint background, which cannot be chosen.
+      if (view !== "all") {
+        data!.objects.forEach((o, i) => {
+          if (inView.has(i)) return;
+          const [x, y] = project(...where(o));
+          g += `<circle class="faint" cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="1.3" fill="${SKY_BATCH}"/>`;
+        });
+      }
       if (batchShown) {
-        data!.batch.forEach((b, i) => {
+        selection.batch.forEach((i) => {
+          const b = data!.batch[i];
           const [x, y] = project(...batchAt(b));
           points.push([x, y, -1 - i]);
           g += `<circle class="batch${chosen === -1 - i ? " chosen" : ""}" data-i="${-1 - i}" cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="1.3" fill="${SKY_BATCH}"/>`;
         });
       }
-      const order = data!.objects.map((_, i) => i).sort((a, b) => data!.objects[a][7] - data!.objects[b][7]);
+      const order = [...selection.objects].sort((a, b) => data!.objects[a][7] - data!.objects[b][7]);
       for (const i of order) {
         const o = data!.objects[i];
         const [x, y] = project(...where(o));
@@ -191,10 +219,10 @@ const inline = example ? sky : null;
         colour === "category"
           ? categoryColour(named, i)
           : named[i] === "Other" ? OTHER : named[i] === "None" ? SKY_NONE : CATALOGUE[i % CATALOGUE.length];
-      const used = new Set(data!.objects.map((o) => (colour === "category" ? o[5] : o[6])));
+      const used = new Set(selection.objects.map((i) => data!.objects[i][colour === "category" ? 5 : 6]));
       legend.innerHTML =
         named.map((n, i) => (used.has(i) ? `<span><i style="background:${swatch(i)}"></i>${esc(n)}</span>` : "")).join("") +
-        (batchShown && data!.batch.length ? `<span><i class="small" style="background:${SKY_BATCH}"></i>Object from a list</span>` : "") +
+        (batchShown && selection.batch.length ? `<span><i class="small" style="background:${SKY_BATCH}"></i>Object from a list</span>` : "") +
         `<span><b class="e"></b>Ecliptic</span>`;
     }
 
@@ -271,6 +299,37 @@ const inline = example ? sky : null;
       works.scrollIntoView({ behavior: "smooth", block: "nearest" });
     }
 
+    /** The view's line above the map, and its objects below the figure. */
+    function describe(all = false): void {
+      const { objects, batch, day } = selection;
+      const line = $("view");
+      line.hidden = picked.hidden = view === "all";
+      if (view === "all") return;
+      const lists = batch.length ? `, and ${batch.length.toLocaleString("en-GB")} from lists` : "";
+      line.textContent =
+        view === "more"
+          ? `${plural(objects.length, "object")} with more than one contribution.`
+          : `${plural(objects.length, "object")} added on ${formatDate(day!)}${lists}.`;
+      const items = (all ? objects : objects.slice(0, FIRST)).map((i) => {
+        const o = data!.objects[i];
+        const rows = o[8];
+        const followUps = rows.filter((k) => data!.rows[k][4] !== -1).length;
+        const [title, , , last] = data!.rows[rows[0]];
+        return `<li><button type="button" data-object="${i}">${o[0] ? esc(o[0]) : place(o[1], o[2])}</button><div class="title">${short(title)}</div><div class="info"><span>${esc(data!.categories[o[5]])}</span><span>${contributionsText(rows.length, followUps)}</span><time datetime="${last}">${formatDate(last)}</time></div></li>`;
+      });
+      const more = items.length < objects.length ? `<button type="button" class="more">Show all ${objects.length}</button>` : "";
+      picked.innerHTML = `<h2>${view === "more" ? "More than one contribution" : "Latest additions"}</h2><p class="links">Choose an object to see its contributions.</p><ul>${items.join("")}</ul>${more}`;
+    }
+    picked.addEventListener("click", (e) => {
+      const button = (e.target as Element).closest("button");
+      if (!button) return;
+      if (button.dataset.object) list(Number(button.dataset.object));
+      else {
+        describe(true);
+        picked.querySelectorAll<HTMLElement>("li button")[FIRST]?.focus({ preventScroll: true });
+      }
+    });
+
     svg.addEventListener("pointermove", (e) => {
       const i = nearest(e);
       mark("hot", i);
@@ -311,7 +370,17 @@ const inline = example ? sky : null;
     });
     for (const button of document.querySelectorAll<HTMLButtonElement>(".controls button")) {
       button.addEventListener("click", () => {
-        if (button.dataset.batch !== undefined) {
+        if (button.dataset.view) {
+          view = button.dataset.view as SkyView;
+          selection = select(data!, view);
+          chosen = null;
+          focused = -1;
+          works.hidden = true;
+          for (const b of document.querySelectorAll(".controls button[data-view]")) b.setAttribute("aria-pressed", String(b === button));
+          const lists = document.querySelector<HTMLButtonElement>(".controls button[data-batch]");
+          if (lists) lists.hidden = !selection.batch.length;
+          describe();
+        } else if (button.dataset.batch !== undefined) {
           batchShown = !batchShown;
           button.setAttribute("aria-pressed", String(batchShown));
           if (!batchShown && chosen !== null && chosen < 0) chosen = null;
@@ -343,6 +412,8 @@ const inline = example ? sky : null;
   .controls > span > span { margin-right: 4px; }
   .controls button { font: inherit; color: var(--ink); background: none; border: 1px solid var(--rule); border-radius: var(--radius); padding: 3px 10px; cursor: pointer; }
   .controls button[aria-pressed="true"] { border-color: var(--gold); color: var(--text); }
+  .controls button[hidden] { display: none; }
+  .view { margin: 12px 0 0; font-family: var(--f-ui); font-size: 0.95rem; color: var(--text); }
   svg { display: block; width: 100%; height: auto; margin-top: 14px; touch-action: manipulation; }
   svg:focus-visible { outline: 1px solid var(--ink); outline-offset: 4px; border-radius: var(--radius); }
   svg :global(.outline) { fill: var(--paper); stroke: var(--rule); }
@@ -350,6 +421,7 @@ const inline = example ? sky : null;
   svg :global(.ecliptic) { fill: none; stroke: var(--text); stroke-width: 1.6; stroke-dasharray: 5 3; pointer-events: none; opacity: 0.9; }
   svg :global(.lab) { font: var(--lab, 7px) var(--f-mono); fill: var(--text); stroke: var(--paper); stroke-width: 0.35em; stroke-linejoin: round; paint-order: stroke; pointer-events: none; }
   svg :global(circle.star) { stroke: none; }
+  svg :global(circle.faint) { opacity: 0.25; pointer-events: none; }
   svg :global(circle.hot) { stroke: var(--text); stroke-width: 1.2; }
   svg :global(circle.chosen) { stroke: var(--gold); stroke-width: 1.6; }
   .status { margin: 10px 0 0; font-family: var(--f-ui); color: var(--muted); }
@@ -358,8 +430,8 @@ const inline = example ? sky : null;
   svg :global(.points), .legend :global(i) { filter: var(--vivid); }
   .legend :global(i) { display: inline-block; width: 9px; height: 9px; border-radius: 50%; margin-right: 6px; }
   .legend :global(i.small) { width: 5px; height: 5px; margin-left: 2px; vertical-align: 1px; }
-  .legend :global(b) { display: inline-block; width: 18px; margin-right: 6px; vertical-align: 4px; border-top: 1.5px dashed var(--ink); opacity: 0.7; }
-  .legend :global(b.e) { border-top: 2px dashed var(--text); opacity: 0.9; }
+  .legend :global(b.n) { font-weight: 500; color: var(--text); font-variant-numeric: tabular-nums lining-nums; }
+  .legend :global(b.e) { display: inline-block; width: 18px; margin-right: 6px; vertical-align: 4px; border-top: 2px dashed var(--text); opacity: 0.9; }
   #tip { position: fixed; z-index: 2; display: none; max-width: 20rem; padding: 8px 10px; pointer-events: none; background: var(--wash); border: 1px solid var(--rule); border-radius: var(--radius); font-family: var(--f-ui); font-size: 0.88rem; line-height: 1.4; }
   #tip :global(small) { display: block; color: var(--muted); }
   .works { margin-top: 3rem; }
@@ -370,6 +442,10 @@ const inline = example ? sky : null;
   .works :global(li.under) { padding-left: 22px; }
   .works :global(li > a) { color: var(--text); }
   .works :global(.info) { display: flex; flex-wrap: wrap; gap: 2px 14px; margin-top: 3px; font-family: var(--f-ui); font-size: 0.88rem; color: var(--muted); }
+  #picked :global(button) { padding: 0; border: 0; background: none; color: var(--ink); font: inherit; text-align: left; overflow-wrap: anywhere; text-decoration: underline; text-decoration-color: var(--rule); text-underline-offset: 3px; cursor: pointer; }
+  #picked :global(button:hover) { text-decoration-color: var(--gold); }
+  #picked :global(button.more) { margin-top: 14px; font-family: var(--f-ui); }
+  #picked :global(.title) { font-size: 0.95rem; }
   .notes { margin-top: 2.6rem; }
   .notes p { margin: 0.7rem 0 0; }
   .notes b { font-weight: 600; }
