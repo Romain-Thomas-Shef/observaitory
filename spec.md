@@ -115,13 +115,20 @@ What counts:
 | `batch_size` | int? | number of objects, when the source gives one; never added up |
 | `identifiers` | list[str] | object and paper identifiers as the source lists them; crossmatching turns them into canonical keys (§6.1) |
 | `position` | [float, float]? | ICRS right ascension and declination, in degrees, of the object a result is about, when the source gives one |
-| `objects` | list[[float, float]] | ICRS positions of the objects of a batch, when the source lists them in a table and the table holds no more rows than `batch_size`; otherwise empty |
+| `objects` | list[[float, float]] | ICRS positions of the objects of a batch, each once, when the source lists them in a table we can read (rules below); otherwise empty |
+| `object_names` | list[str?] | the name of each of `objects`, in the same order, null where the table gives none we can tell; empty when no object has one |
 | `ai_models` | list[str]? | the AI the record says was used (§7.1): empty when the source says nothing; `AI, not named` when it says AI was used without naming which |
 | `published_at` | datetime? | when it first appeared publicly at the source, in UTC |
 | `fetched_at` | datetime | when we fetched it, in UTC |
 | `fingerprint` | str? | the source's version of the record (e.g. a git file hash), used to detect changes |
 | `status` | str | `active`, `withdrawn`, `removed`; used for counting only |
 | `withdrawn_at` | datetime? | when it was withdrawn according to the source's history, otherwise when we first saw it withdrawn or removed |
+
+**Lists of objects** (decided 2026-12-23). On Skydex, a batch's list is read from its `catalog` or `positions` table, if that holds no more rows than the batch; more rows are the searched sample. Without one, another table is read, whatever its name, if it has position columns, at least 10 rows and exactly as many rows as the batch. Rows are counted before repeats are removed.
+- A null result has no list, whatever its tables hold: its objects were searched, not found. What kind of claim a finding makes is read only for this, and never stored.
+- A table of observations or of control objects is not a list of the batch's objects.
+- If several other tables fit and hold the same objects, the one with the most positions is read, then the most names, then the first by name. If they hold different objects, none is.
+- **Names** come from the columns that name the object itself, never from a remark, a grade or a verdict. A name is kept if it is from a catalogue we recognise (§8.4) or carries the object's coordinates. A bare number gets its catalogue in front ("TIC 350733750"). A bare Gaia number needs its release: from the column's heading, else from the finding, when it writes some of the table's numbers with a release. If that is unclear, no name is stored.
 
 All days are UTC days, for every source. A date the author gives for the work itself is not used.
 
@@ -400,7 +407,7 @@ Decided 2026-12-19. Each observation is one figure on its own page, captioned li
 - **Placing a result,** in this order: the `position` the source gives; else every Gaia source number among its identifiers (the number holds the object's HEALPix level-12 pixel, which places it to about an arcminute); else names that carry their coordinates (`J` names such as `WISEA J012655.02-481723.3`, `ICRS <ra> <dec>`, `RA … Dec …`). Positions less than an arcminute apart are one object. Names that carry no position (TIC, HD, NGC numbers) are not looked up in catalogues.
 - The caption says only what is drawn; how objects are placed, what is left out and what sizes and colours mean are in a short text below the figure (decided 2026-12-20).
 - A follow-up is listed with its result's objects and does not add to their size; one with a position of its own and no result in the data is placed there.
-- **Batch objects** (`objects`) are a second layer of smaller points, shown by default and switched off with a button; a batch whose table holds more rows than its size is left out, as the table is then the searched sample rather than the result.
+- **Batch objects** (`objects`) are a second layer of smaller points, shown by default and switched off with a button; which tables are read is in §5.1: never the searched sample, nor the objects of a null result (decided 2026-12-23).
 - Left out: the Solar System category (its positions are where a moving body was at one time), copies of a work on other sources (listed once, under the first, as in search, §9), and contributions with nothing to place.
 - Two colourings: the category the source filed the work under (never a classification of the object), and the catalogue of the name the object is placed under (its first identifier when the source gives the position, else the Gaia number or the name that carries the position; the eight most used by name, the rest as "Other", and "None" when the source names nothing). Point size grows with the number of results. The degrees on the map are never smaller than 10 pixels (decided 2026-12-20).
 - Hovering, focusing or tapping a point shows its name, position, category and number of contributions; choosing it lists its contributions below the figure and its caption, outside it, newest first, each with its source, date and link. Every contribution is listed, so the list has as many as the point says: follow-ups come under their result, oldest first, marked as such (decided 2026-12-20). The list links to a SIMBAD search at that position and to the search (by the object's name).
