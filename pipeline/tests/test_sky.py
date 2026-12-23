@@ -11,6 +11,7 @@ from pipeline.sky import (
     files,
     gaia,
     galactic,
+    label,
     named_positions,
     objects,
     separation,
@@ -67,6 +68,22 @@ def test_catalogues() -> None:
     assert [catalogue(n) for n in names] == [
         "Gaia", "TIC", "WISE", "WISE", "2MASS", "Other", "NGC / IC",
     ]  # fmt: skip
+
+
+@pytest.mark.parametrize(
+    ("identifier", "name"),
+    [
+        ("K2-18 b", "K2-18 b"),
+        ("[KRL2007b] 324", "[KRL2007b] 324"),
+        ("NOVEL_GALAH_S01 (refuted peak RA=243.524 Dec=-25.767)", "NOVEL_GALAH_S01"),
+        ("X Persei = 4U 0352+309 = HD 24534", "X Persei"),
+        ("Lead: NSC DR2 171097_14937 (Gaia DR3 6083502733038669056)", "NSC DR2 171097_14937"),
+        ("Skydex PR 532 (Roman J100000.94+023101.1), PR 533", None),
+        (None, None),
+    ],
+)
+def test_names_are_shown_without_remarks(identifier: str | None, name: str | None) -> None:
+    assert label(identifier) == name
 
 
 def test_every_catalogue_named_by_a_contribution() -> None:

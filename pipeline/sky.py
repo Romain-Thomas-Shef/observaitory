@@ -85,6 +85,17 @@ def catalogue(identifier: str) -> str:
     return next((name for name, start in _CATALOGUE if re.match(start, text, re.I)), "Other")
 
 
+def label(identifier: str | None) -> str | None:
+    """An object's name as shown: its first name, without the remarks a source adds in brackets
+    or after a semicolon. A reference to a pull request names no object."""
+    if identifier is None:
+        return None
+    text = re.sub(r"^Lead:\s*", "", identifier.strip())
+    if re.match(r"Skydex PR\b", text):
+        return None
+    return re.split(r"\s=\s|\s\(|;", text)[0].strip() or text
+
+
 def catalogues_named(identifiers: Iterable[str]) -> set[str]:
     """Every catalogue these identifiers name; one may hold several names of an object, as in
     "KIC 6448982 = Gaia DR4 2077614911039516928" or "HD 113770 (Gaia DR4 …)"."""
@@ -356,7 +367,7 @@ def files(
     def point(o: _Object) -> list[Any]:
         category = o.categories.most_common(1)[0][0]
         where = [round(o.ra, 4), round(o.dec, 4), *(round(x, 3) for x in galactic(o.ra, o.dec))]
-        return [o.name, *where, category_list.index(category), catalogue_of(o), o.results,
+        return [label(o.name), *where, category_list.index(category), catalogue_of(o), o.results,
                 sorted(o.rows)]  # fmt: skip
 
     return {
