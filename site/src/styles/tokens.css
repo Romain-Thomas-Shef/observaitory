@@ -7,6 +7,8 @@
   --wash: #172042;
   --text: #ebe7df;
   --ink: #a9b4c9;
+  /* Titles: --ink, but brighter than the text below them, so they are seen first */
+  --heading: #e4ecfb;
   --muted: #a8998a;
   --teal: #7fb3bf;
   --gold: #d3a865;
@@ -59,6 +61,7 @@
   --wash: #d6e1f2;
   --text: #15203a;
   --ink: #24437a;
+  --heading: var(--ink);
   --muted: #56627c;
   --teal: #0c8da0;
   --gold: #bd7d00;

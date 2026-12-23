@@ -103,7 +103,8 @@ The values are those of the dark theme.
 | `--card` | `#111831` | figure panels |
 | `--wash` | `#172042` | code blocks, subtle fills |
 | `--text` | `#ebe7df` | body text |
-| `--ink` | `#a9b4c9` | headings, links, primary |
+| `--heading` | `#e4ecfb` | headings, brighter than the body text |
+| `--ink` | `#a9b4c9` | links, primary |
 | `--muted` | `#a8998a` | captions, metadata |
 | `--teal` | `#7fb3bf` | secondary |
 | `--gold` | `#d3a865` | accent |
