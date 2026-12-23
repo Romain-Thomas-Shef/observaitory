@@ -48,7 +48,7 @@ const left = and(data.noArea.map(([name, n]) => `${formatCount(n)} on ${name}`))
   </div>
 
   <div class="plate">
-    <Figure number={1} example={example} embed={{ title: "Computer science, by area", height: 1030 }}>
+    <Figure number={1} unnumbered example={example} embed={{ title: "Computer science, by area", height: 1030 }}>
       <Fragment slot="content">
         <AreaTiles areas={data.areas} total={data.total} label="Contributions in computer science by arXiv area, most first" />
       </Fragment>

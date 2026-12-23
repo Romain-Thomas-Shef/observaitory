@@ -1,5 +1,6 @@
 /** AI events drawn on a time figure (spec §5.5): the front page's and each source's. */
 import * as Plot from "@observablehq/plot";
+import { spread } from "../lib/spread";
 
 export interface NewsEvent {
   date: string;
@@ -129,4 +130,49 @@ export function eventMarks(events: ReturnType<typeof placeEvents>, withTitles: b
   });
   // Every line first, so that none crosses the number of another event.
   return [...marks.map(([line]) => line), ...marks.flatMap(([, ...rest]) => rest)];
+}
+
+/** The least distance between the centres of two circles in a row, in pixels. */
+const CIRCLE_GAP = 19;
+const CIRCLE_Y = 11;
+/** A circle further than this from its line is hard to follow: two rows are used instead. */
+const CIRCLE_REACH = 40;
+
+/**
+ * The numbers of events in one row, just inside the top of the plot: circles of close events sit
+ * side by side, and each one's dashed line leads from it to the event's day. Where they are too many
+ * for that, as on a phone, they alternate between two rows.
+ */
+export function eventRow(news: NewsEvent[], start: number, end: number, plotWidth: number): Plot.Markish[] {
+  const perPixel = (end - start) / plotWidth;
+  const events = news
+    .map((event, i) => ({ ...event, number: String(i + 1), x: (Date.parse(event.date) - start) / perPixel }))
+    .sort((a, b) => a.x - b.x);
+  const xs = events.map((e) => e.x);
+  const inRows = (rows: number) => spread(xs, CIRCLE_GAP / rows, plotWidth - 8);
+  const rows = inRows(1).every((x, i) => Math.abs(x - xs[i]) <= CIRCLE_REACH) ? 1 : 2;
+  const at = inRows(rows);
+  const circles = events.map((e, i) => ({ ...e, day: new Date(e.date), circle: new Date(start + at[i] * perPixel), y: CIRCLE_Y + (i % rows) * CIRCLE_GAP }));
+  const bend = CIRCLE_Y + (rows - 1) * CIRCLE_GAP + 20;
+  const lines: Plot.RenderFunction = (_index, scales, _values, { marginTop, height, marginBottom }) => {
+    const g = document.createElementNS("http://www.w3.org/2000/svg", "g");
+    for (const { day, circle, y } of circles) {
+      const path = document.createElementNS("http://www.w3.org/2000/svg", "path");
+      const [from, to] = [scales.x!(circle), scales.x!(day)];
+      path.setAttribute("d", `M${from},${marginTop + y + 8}L${to},${marginTop + bend}V${height - marginBottom}`);
+      g.append(path);
+    }
+    g.setAttribute("style", "fill:none;stroke:var(--text);stroke-opacity:0.45;stroke-dasharray:2 3");
+    return g;
+  };
+  return [
+    lines,
+    ...circles.flatMap((e) => {
+      const place = { x: "circle", frameAnchor: "top" as const, dy: e.y };
+      return [
+        Plot.dot([e], { ...place, r: 8, fill: "var(--card)", stroke: "var(--text)", strokeOpacity: 0.6 }),
+        Plot.text([e], { ...place, text: "number", title: "title", lineAnchor: "middle", fill: "var(--text)" }),
+      ];
+    }),
+  ];
 }
