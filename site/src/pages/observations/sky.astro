@@ -175,11 +175,13 @@ const inline = example ? sky : null;
       const inView = new Set(shown.objects);
       // What the view or the legend leaves out stays as a faint background, which cannot be chosen.
       if (view !== "all" || group !== null) {
+        g += `<g class="faint">`;
         data!.objects.forEach((o, i) => {
           if (inView.has(i)) return;
           const [x, y] = project(...where(o));
-          g += `<circle class="faint" cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="1.3" fill="${SKY_BATCH}"/>`;
+          g += `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="1.3"/>`;
         });
+        g += `</g>`;
       }
       if (batchShown) {
         shown.batch.forEach((i) => {
@@ -455,7 +457,8 @@ const inline = example ? sky : null;
   svg :global(.lab) { font: var(--lab, 7px) var(--f-mono); fill: var(--text); stroke: var(--paper); stroke-width: 0.35em; stroke-linejoin: round; paint-order: stroke; pointer-events: none; }
   svg :global(circle.star) { stroke: none; }
   svg :global(circle.batch) { opacity: 0.6; }
-  svg :global(circle.faint) { opacity: 0.25; pointer-events: none; }
+  /* Faded as one layer: points that overlap would otherwise add up to a bright one. */
+  svg :global(g.faint) { fill: var(--ink); opacity: 0.2; pointer-events: none; }
   svg :global(circle.hot) { stroke: var(--text); stroke-width: 1.2; }
   svg :global(circle.chosen) { stroke: var(--gold); stroke-width: 1.6; }
   .status { margin: 10px 0 0; font-family: var(--f-ui); color: var(--muted); }
