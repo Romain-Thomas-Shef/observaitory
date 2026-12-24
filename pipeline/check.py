@@ -10,7 +10,8 @@ import polars as pl
 
 from pipeline.records import SCHEMA, from_frame
 
-# Fields that are never empty (spec.md §5.1). `objects` may be absent from older snapshots.
+# Fields that are never empty (spec.md §5.1). `objects` and `object_names` may be absent from
+# older snapshots.
 _REQUIRED = (
     "record_id",
     "source",
@@ -21,12 +22,13 @@ _REQUIRED = (
     "kind",
     "identifiers",
     "objects",
+    "object_names",
     "fetched_at",
     "status",
 )
 _VALUES = {"kind": ("result", "follow_up"), "status": ("active", "withdrawn", "removed")}
 # Columns added after the first snapshots. Add a new field of the record here too.
-_ADDED = {"position", "objects", "subjects"}
+_ADDED = {"position", "objects", "object_names", "subjects"}
 # `skydex.parquet`, then `skydex.2.parquet` for a second run on the same day.
 _NAME = re.compile(r"([^.]+)(?:\.([2-9]|[1-9]\d+))?\.parquet")
 

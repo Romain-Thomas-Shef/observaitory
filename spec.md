@@ -115,13 +115,20 @@ What counts:
 | `batch_size` | int? | number of objects, when the source gives one; never added up |
 | `identifiers` | list[str] | object and paper identifiers as the source lists them; crossmatching turns them into canonical keys (§6.1) |
 | `position` | [float, float]? | ICRS right ascension and declination, in degrees, of the object a result is about, when the source gives one |
-| `objects` | list[[float, float]] | ICRS positions of the objects of a batch, when the source lists them in a table and the table holds no more rows than `batch_size`; otherwise empty |
+| `objects` | list[[float, float]] | ICRS positions of the objects of a batch, each once, when the source lists them in a table we can read (rules below); otherwise empty |
+| `object_names` | list[str?] | the name of each of `objects`, in the same order, null where the table gives none we can tell; empty when no object has one |
 | `ai_models` | list[str]? | the AI the record says was used (§7.1): empty when the source says nothing; `AI, not named` when it says AI was used without naming which |
 | `published_at` | datetime? | when it first appeared publicly at the source, in UTC |
 | `fetched_at` | datetime | when we fetched it, in UTC |
 | `fingerprint` | str? | the source's version of the record (e.g. a git file hash), used to detect changes |
 | `status` | str | `active`, `withdrawn`, `removed`; used for counting only |
 | `withdrawn_at` | datetime? | when it was withdrawn according to the source's history, otherwise when we first saw it withdrawn or removed |
+
+**Lists of objects** (decided 2026-12-23). On Skydex, a batch's list is read from its `catalog` or `positions` table, if that holds no more rows than the batch; more rows are the searched sample. Without one, another table is read, whatever its name, if it has position columns, at least 10 rows and exactly as many rows as the batch. Rows are counted before repeats are removed.
+- A null result has no list, whatever its tables hold: its objects were searched, not found. What kind of claim a finding makes is read only for this, and never stored.
+- A table of observations or of control objects is not a list of the batch's objects.
+- If several other tables fit and hold the same objects, the one with the most positions is read, then the most names, then the first by name. If they hold different objects, none is.
+- **Names** come from the columns that name the object itself, never from a remark, a grade or a verdict. A name is kept if it is from a catalogue we recognise (§8.4) or carries the object's coordinates. A bare number gets its catalogue in front ("TIC 350733750"). A bare Gaia number needs its release: from the column's heading, else from the finding, when it writes some of the table's numbers with a release. If that is unclear, no name is stored.
 
 All days are UTC days, for every source. A date the author gives for the work itself is not used.
 
