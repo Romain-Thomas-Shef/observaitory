@@ -40,8 +40,8 @@ CREDITS = ("discoverer", "found_by", "measured_by")
 READ = "ai3-t-pos2"
 # What we read from the tables of a batch. It ends the fingerprint of batches only, so reading more
 # from tables re-reads the batches and no other finding. "names1" added tables of any name, and
-# the names of the objects.
-READ_TABLES = "names1"
+# the names of the objects; "names2" Gaia numbers in columns such as "dr4_source_id".
+READ_TABLES = "names2"
 # The five areas Skydex sorts every listed finding into, by address of their page.
 TOPICS = {
     "stars": "Stars and transients",
