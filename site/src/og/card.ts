@@ -19,6 +19,7 @@ import {
   SKY_R,
   skyGrid,
   skyOutline,
+  skyRadius,
 } from "../lib/figures";
 import type { Strip } from "../lib/oeis";
 import type { Sky } from "../lib/sky";
@@ -246,12 +247,12 @@ export function skyCard(sky: Sky): string {
     return `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${r}" ${look}/>`;
   };
   const faint = `fill="none" stroke="${tokens.ink}" stroke-opacity="0.2"`;
-  const objects = [...sky.objects].sort((a, b) => a[7] - b[7]);
+  const objects = [...sky.objects].sort((a, b) => a[8].length - b[8].length);
   const figure = `<g transform="translate(${map.x + map.w / 2} ${map.y + map.h / 2}) scale(${(map.w / (4 * SKY_R)).toFixed(4)})">
     <path d="${skyOutline()}" fill="${tokens.paper}" stroke="${tokens.ink}" stroke-opacity="0.35"/>
     ${skyGrid().map((d) => `<path d="${d}" ${faint} stroke-width="0.6"/>`).join("")}
     ${sky.batch.map((b) => dot(b[2], b[3], 1.3, `${paint(categoryColour(sky.categories, b[5]))} opacity="0.6"`)).join("")}
-    ${objects.map((o) => dot(o[3], o[4], o[7] >= 4 ? 3.6 : o[7] >= 2 ? 2.9 : 2.3, paint(categoryColour(sky.categories, o[5])))).join("")}
+    ${objects.map((o) => dot(o[3], o[4], skyRadius(o[8].length), paint(categoryColour(sky.categories, o[5])))).join("")}
     <path d="${eclipticLine()}" fill="none" stroke="${tokens.text}" stroke-width="1.6" stroke-dasharray="5 3" stroke-opacity="0.9"/>
   </g>`;
   const title = ["The sky of", "AI-assisted", "astronomy"]

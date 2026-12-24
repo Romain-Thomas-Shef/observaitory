@@ -82,6 +82,9 @@ export const categoryColour = (categories: string[], i: number): string =>
 export const catalogueColour = (catalogues: string[], i: number): string =>
   catalogues[i] === "None" ? SKY_NONE : catalogues[i] === "Other" ? "var(--muted)" : named(catalogues, i, CATALOGUE);
 
+/** The radius of an object on the sky map, from its number of contributions, follow-ups included. */
+export const skyRadius = (contributions: number): number => (contributions >= 4 ? 3.6 : contributions >= 2 ? 2.9 : 2.3);
+
 const D = Math.PI / 180;
 /** Half the height of the map; its half width is twice that. */
 export const SKY_R = 100 * Math.SQRT2;
