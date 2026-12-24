@@ -52,7 +52,7 @@ const inline = example ? sky : null;
 
   <div class="plate">
     <Figure number={1} unnumbered example={example} embed={{ title: "The sky of AI-assisted astronomy", height: 750 }}>
-      <Fragment slot="content">
+      <div class="frame" id="frame" slot="content">
         <div class="controls">
           <span role="group" aria-label="Show">
             <span>Show</span>
@@ -72,16 +72,26 @@ const inline = example ? sky : null;
           )}
         </div>
         <p class="view" id="view" aria-live="polite" hidden></p>
-        <svg
-          id="map"
-          viewBox="-292 -151 584 302"
-          role="img"
-          tabindex="0"
-          aria-label="All-sky map of the objects of AI-assisted astronomy. With the keyboard, the arrow keys go from object to object and Enter lists its contributions."
-        ></svg>
+        <div class="map">
+          <svg
+            id="map"
+            viewBox="-292 -151 584 302"
+            role="img"
+            tabindex="0"
+            aria-label="All-sky map of the objects of AI-assisted astronomy. With the keyboard, the arrow keys go from object to object and Enter lists its contributions; plus and minus zoom, and 0 shows the whole map."
+          ></svg>
+          <div class="zoom" id="zoom" role="group" aria-label="Zoom" hidden>
+            <button type="button" data-zoom="reset" hidden>Whole map</button>
+            <button type="button" data-zoom="out" aria-label="Zoom out">−</button>
+            <button type="button" data-zoom="in" aria-label="Zoom in">+</button>
+            <button type="button" id="full">Full screen</button>
+          </div>
+        </div>
         <p class="status" id="status">Loading the map…</p>
         <div class="legend" id="legend"></div>
-      </Fragment>
+        <p class="onpage" id="onpage" aria-live="polite"></p>
+        <div id="tip" role="tooltip"></div>
+      </div>
       All-sky map in galactic coordinates. Larger points have more contributions; the dashed line is the ecliptic. Data up to {formatDate(sky.until)}.
     </Figure>
   </div>
@@ -103,6 +113,11 @@ const inline = example ? sky : null;
       category for the work, or the catalogue of the object's name.
     </p>
     <p>
+      <b>Moving around.</b> Zoom with the buttons on the map, by double-clicking a place, by pinching, or by scrolling with Ctrl or ⌘ held down, then drag to move. In full screen, scrolling zooms, and the
+      list of what you choose waits on the page. Points
+      grow less than the map, so crowded fields open up.
+    </p>
+    <p>
       <b>More than one contribution.</b> Follow-ups are counted. It shows interest, not that a result is right, and the contributions may be by
       the same people: we do not store names, so we cannot tell. The fields of observing programmes are left out, as they are not objects.
     </p>
@@ -116,7 +131,6 @@ const inline = example ? sky : null;
     )}
   </div>
 
-  <div id="tip" role="tooltip"></div>
   <script type="application/json" id="sky-data" set:html={embed({ inline })} />
 </Page>
 
@@ -126,6 +140,8 @@ const inline = example ? sky : null;
   import type { Sky } from "../../lib/sky";
   import { lists, narrow, select, type Group, type SkyView } from "../../lib/skyviews";
 
+  import { HEIGHT, inView, MOST, pointSize, viewBox, WHOLE, WIDTH, within, zoomAt, type Window } from "../../lib/zoom";
+
   const $ = (id: string) => document.getElementById(id)!;
   const svg = $("map") as unknown as SVGSVGElement;
   const legend = $("legend");
@@ -134,7 +150,12 @@ const inline = example ? sky : null;
   const picked = $("picked");
   /** Objects listed before "Show all". */
   const FIRST = 10;
+  /** The longest time between the clicks of a double click, in milliseconds. */
+  const DOUBLE = 350;
   const status = $("status");
+  const frame = $("frame");
+  const onpage = $("onpage");
+  const fullButton = $("full");
   const esc = (t: string) =>
     t.replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]!);
 
@@ -167,6 +188,59 @@ const inline = example ? sky : null;
     const where = (o: Sky["objects"][number]): [number, number] => [o[3], o[4]];
     const batchAt = (b: Sky["batch"][number]): [number, number] => [b[2], b[3]];
 
+    /** The part of the map in view, and the points with their size on the whole map. */
+    let seen: Window = WHOLE;
+    let circles: [SVGCircleElement, number][] = [];
+    /** Points, lines and degrees keep about their size on the screen. */
+    function scale(): void {
+      const { k } = seen;
+      svg.style.setProperty("--k", String(k));
+      for (const [c, r] of circles) c.setAttribute("r", pointSize(r, k).toFixed(3));
+      svg.querySelector<SVGPathElement>(".ecliptic")!.style.strokeDasharray = `${5 / k} ${3 / k}`;
+      for (const t of svg.querySelectorAll<SVGTextElement>(".lab")) {
+        t.setAttribute("x", String(Number(t.dataset.x) + 2 / k));
+        t.setAttribute("y", String(Number(t.dataset.y) - 2 / k));
+      }
+    }
+    const zoom = $("zoom");
+    zoom.hidden = false;
+    const zoomButton = (key: string) => zoom.querySelector<HTMLButtonElement>(`[data-zoom="${key}"]`)!;
+    let drawing = 0;
+    /** Show another part of the map, at the browser's next drawing. */
+    function look(next: Window): void {
+      seen = within(next);
+      hide();
+      if (drawing) return;
+      const before = Number(svg.style.getPropertyValue("--k"));
+      drawing = requestAnimationFrame(() => {
+        drawing = 0;
+        svg.setAttribute("viewBox", viewBox(seen));
+        if (before !== seen.k) scale();
+        const zoomed = seen.k > 1;
+        svg.classList.toggle("zoomed", zoomed);
+        if (!zoomed && document.activeElement === zoomButton("reset")) zoomButton("in").focus();
+        zoomButton("reset").hidden = !zoomed;
+        zoomButton("out").setAttribute("aria-disabled", String(!zoomed));
+        zoomButton("in").setAttribute("aria-disabled", String(seen.k >= MOST));
+      });
+    }
+    /** Where a place on the screen is on the map. */
+    function onMap(clientX: number, clientY: number): [number, number] {
+      const r = svg.getBoundingClientRect();
+      const unit = pixel() / seen.k;
+      return [seen.x + (clientX - r.left - r.width / 2) * unit, seen.y + (clientY - r.top - r.height / 2) * unit];
+    }
+    /** A pixel of the screen in units of the whole map, which fits in its box in full screen too. */
+    function pixel(): number {
+      const r = svg.getBoundingClientRect();
+      return Math.max(WIDTH / r.width, HEIGHT / r.height);
+    }
+    /** Move to a point that is out of view. */
+    function reveal(i: number): void {
+      const p = points.find((q) => q[2] === i);
+      if (p && !inView(seen, [p[0], p[1]])) look({ x: p[0], y: p[1], k: seen.k });
+    }
+
     function draw(): void {
       let g = `<path class="outline" d="${skyOutline()}"/>` + skyGrid().map((d) => `<path class="grid" d="${d}"/>`).join("");
       points = [];
@@ -179,7 +253,7 @@ const inline = example ? sky : null;
         data!.objects.forEach((o, i) => {
           if (inView.has(i)) return;
           const [x, y] = project(...where(o));
-          g += `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="1.3"/>`;
+          g += `<circle cx="${x.toFixed(3)}" cy="${y.toFixed(3)}" r="1.3"/>`;
         });
         g += `</g>`;
       }
@@ -188,7 +262,7 @@ const inline = example ? sky : null;
           const b = data!.batch[i];
           const [x, y] = project(...batchAt(b));
           points.push([x, y, -1 - i]);
-          g += `<circle class="batch${chosen === -1 - i ? " chosen" : ""}" data-i="${-1 - i}" cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="1.3" fill="${colour === "category" ? categoryColour(data!.categories, b[5]) : SKY_BATCH}"/>`;
+          g += `<circle class="batch${chosen === -1 - i ? " chosen" : ""}" data-i="${-1 - i}" cx="${x.toFixed(3)}" cy="${y.toFixed(3)}" r="1.3" fill="${colour === "category" ? categoryColour(data!.categories, b[5]) : SKY_BATCH}"/>`;
         });
       }
       const order = [...shown.objects].sort((a, b) => data!.objects[a][7] - data!.objects[b][7]);
@@ -197,7 +271,7 @@ const inline = example ? sky : null;
         const [x, y] = project(...where(o));
         points.push([x, y, i]);
         const r = o[7] >= 4 ? 3.6 : o[7] >= 2 ? 2.9 : 2.3;
-        g += `<circle class="star${chosen === i ? " chosen" : ""}" data-i="${i}" cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${r}" fill="${fill(o)}"/>`;
+        g += `<circle class="star${chosen === i ? " chosen" : ""}" data-i="${i}" cx="${x.toFixed(3)}" cy="${y.toFixed(3)}" r="${r}" fill="${fill(o)}"/>`;
       }
       g += `</g>`;
       // Drawn over the points, so the crowded parts of the sky do not hide them.
@@ -205,9 +279,11 @@ const inline = example ? sky : null;
       const labels = [[0, "0°"], [60, "60°"], [120, "120°"], [-60, "300°"], [-120, "240°"]];
       for (const [lon, text] of labels) {
         const p = project(lon as number, 0);
-        g += `<text class="lab" x="${p[0] + 2}" y="${p[1] - 2}">${text}</text>`;
+        g += `<text class="lab" data-x="${p[0]}" data-y="${p[1]}">${text}</text>`;
       }
       svg.innerHTML = g;
+      circles = [...svg.querySelectorAll<SVGCircleElement>("circle")].map((c) => [c, Number(c.getAttribute("r"))]);
+      scale();
       const named = colour === "category" ? data!.categories : data!.catalogues;
       const swatch = (i: number) =>
         colour === "category" ? categoryColour(named, i) : catalogueColour(named, i);
@@ -228,11 +304,8 @@ const inline = example ? sky : null;
     }
 
     function nearest(e: PointerEvent | MouseEvent): number | null {
-      const r = svg.getBoundingClientRect();
-      const k = 584 / r.width;
-      const x = (e.clientX - r.left) * k - 292;
-      const y = (e.clientY - r.top) * k - 151;
-      const lim = ((e as PointerEvent).pointerType === "touch" ? 16 : 9) * k;
+      const [x, y] = onMap(e.clientX, e.clientY);
+      const lim = (((e as PointerEvent).pointerType === "touch" ? 16 : 9) * pixel()) / seen.k;
       // Objects come before the batches' small points.
       for (const pass of [(i: number) => i >= 0, (i: number) => i < 0]) {
         let best: number | null = null;
@@ -271,9 +344,12 @@ const inline = example ? sky : null;
     }
     const hide = () => (tip.style.display = "none");
 
-    function list(i: number): void {
+    let scrolling = 0;
+    /** List an object's contributions. After a click on the map, the page waits before it scrolls to them: a second click zooms. */
+    function list(i: number, onTheMap = false): void {
       chosen = i;
       mark("chosen", i);
+      if (!onTheMap) reveal(i);
       const [name, ra, dec, all] =
         i >= 0
           ? [data!.objects[i][0], data!.objects[i][1], data!.objects[i][2], data!.objects[i][8]]
@@ -297,11 +373,56 @@ const inline = example ? sky : null;
             return `<li${under(k) ? ' class="under"' : ""}><a href="${esc(url)}">${esc(title)}</a><div class="info"><span>${esc(data!.sources[source].name)}</span><time datetime="${day}">${formatDate(day)}</time>${parent !== -1 ? "<span>follow-up</span>" : ""}</div></li>`;
           })
           .join("")}</ul>`;
-      works.scrollIntoView({ behavior: "smooth", block: "nearest" });
+      clearTimeout(scrolling);
+      if (!isFull()) scrolling = window.setTimeout(() => works.scrollIntoView({ behavior: "smooth", block: "nearest" }), onTheMap ? DOUBLE : 0);
+      waiting();
     }
+
+    const isFull = () => frame.classList.contains("full");
+    /** In full screen, the list stays on the page: say what is in it, with a button that goes there. */
+    function waiting(): void {
+      const listed = !works.hidden ? works : !picked.hidden ? picked : null;
+      const heading = listed?.querySelector("h2")?.textContent;
+      onpage.innerHTML = isFull() && heading ? `${listed === works ? `<span>${esc(heading)}: ${esc(works.querySelector(".links span")!.textContent!)}</span>` : ""}<button type="button">See the list</button>` : "";
+    }
+    /** What lies outside the map cannot be reached while it fills the window. */
+    function outside(inert: boolean): void {
+      for (let e: HTMLElement = frame; e !== document.body; e = e.parentElement!)
+        for (const other of e.parentElement!.children) if (other !== e && other instanceof HTMLElement) other.inert = inert;
+    }
+    function setFull(full: boolean): void {
+      if (full === isFull()) return;
+      frame.classList.toggle("full", full);
+      document.documentElement.classList.toggle("map-full", full);
+      outside(full);
+      fullButton.textContent = full ? "Close" : "Full screen";
+      hide();
+      waiting();
+      // Without the browser's own bars where it allows it; an iPhone does not.
+      if (full) frame.requestFullscreen?.().catch(() => {});
+      else if (document.fullscreenElement) document.exitFullscreen();
+    }
+    fullButton.addEventListener("click", () => setFull(!isFull()));
+    document.addEventListener("fullscreenchange", () => {
+      if (!document.fullscreenElement) setFull(false);
+    });
+    addEventListener("keydown", (e) => {
+      if (e.key === "Escape") setFull(false);
+    });
+    onpage.addEventListener("click", (e) => {
+      if (!(e.target as Element).closest("button")) return;
+      const listed = !works.hidden ? works : picked;
+      setFull(false);
+      // Once the page is back in place.
+      setTimeout(() => listed.scrollIntoView({ behavior: "smooth", block: "start" }), 100);
+    });
 
     /** The view's line above the map, and its objects below the figure. */
     function describe(all = false): void {
+      write(all);
+      waiting();
+    }
+    function write(all: boolean): void {
       const { objects, day } = shown;
       const batch = batchShown ? shown.batch : [];
       const line = $("view");
@@ -313,7 +434,7 @@ const inline = example ? sky : null;
       line.textContent = group === "lists" ? `${name}${plural(batch.length, "object")}${what}.` : `${name}${plural(objects.length, "object")}${what}${from}.`;
       const views = { all: "", more: "More than one contribution", latest: "Latest additions" };
       const heading = group === null ? views[view] : view === "all" ? groupName() : `${groupName()}: ${views[view].toLowerCase()}`;
-      const write = (hint: string, items: string[], total: number) => {
+      const put = (hint: string, items: string[], total: number) => {
         const more = items.length < total ? `<button type="button" class="more">Show all ${total.toLocaleString("en-GB")}</button>` : "";
         picked.innerHTML = `<h2>${esc(heading)}</h2><p class="links">${hint}</p><ul>${items.join("")}</ul>${more}`;
       };
@@ -324,7 +445,7 @@ const inline = example ? sky : null;
           const [title, url, source, at] = data!.rows[k];
           return `<li><a href="${esc(url)}">${esc(title)}</a><div class="info"><span>${plural(n, "object")}</span><span>${esc(data!.sources[source].name)}</span><time datetime="${at}">${formatDate(at)}</time></div></li>`;
         });
-        write("The contributions that list many objects at once.", items, found.length);
+        put("The contributions that list many objects at once.", items, found.length);
         return;
       }
       const items = (all ? objects : objects.slice(0, FIRST)).map((i) => {
@@ -334,7 +455,7 @@ const inline = example ? sky : null;
         const [title, , , last] = data!.rows[rows[0]];
         return `<li><button type="button" data-object="${i}">${o[0] ? esc(o[0]) : place(o[1], o[2])}</button><div class="title">${short(title)}</div><div class="info"><span>${esc(data!.categories[o[5]])}</span><span>${contributionsText(rows.length, followUps)}</span><time datetime="${last}">${formatDate(last)}</time></div></li>`;
       });
-      write("Choose an object to see its contributions.", items, objects.length);
+      put("Choose an object to see its contributions.", items, objects.length);
     }
     picked.addEventListener("click", (e) => {
       const button = (e.target as Element).closest("button");
@@ -361,10 +482,75 @@ const inline = example ? sky : null;
       draw();
       describe();
       // As far as the first entry, so that the map stays in sight where there is room.
-      if (group !== null) picked.querySelector("li")?.scrollIntoView({ behavior: "smooth", block: "nearest" });
+      if (group !== null && !isFull()) picked.querySelector("li")?.scrollIntoView({ behavior: "smooth", block: "nearest" });
     });
 
+    zoom.addEventListener("click", (e) => {
+      const key = (e.target as Element).closest<HTMLElement>("button")?.dataset.zoom;
+      if (key) look(key === "reset" ? WHOLE : zoomAt(seen, key === "in" ? 2 : 0.5));
+    });
+    // Scrolling alone moves the page. A pinch on a trackpad arrives as scrolling with Ctrl.
+    svg.addEventListener(
+      "wheel",
+      (e) => {
+        if (!e.ctrlKey && !e.metaKey && !isFull()) return;
+        e.preventDefault();
+        look(zoomAt(seen, Math.exp(-0.01 * Math.max(-40, Math.min(40, e.deltaY))), onMap(e.clientX, e.clientY)));
+      },
+      { passive: false },
+    );
+    // Safari has its own events for a pinch on a trackpad; fingers on the screen come as pointers.
+    let pinch = 1;
+    for (const type of ["gesturestart", "gesturechange"])
+      svg.addEventListener(type, (event) => {
+        const e = event as MouseEvent & { scale: number };
+        e.preventDefault();
+        if (down.size) return;
+        if (type === "gesturechange") look(zoomAt(seen, e.scale / pinch, onMap(e.clientX, e.clientY)));
+        pinch = e.scale;
+      });
+    // Two fingers are for the map: without this, the browser may take them for a scroll of the page.
+    for (const type of ["touchstart", "touchmove"] as const)
+      svg.addEventListener(type, (e) => { if (e.touches.length > 1 && e.cancelable) e.preventDefault(); }, { passive: false });
+    /** The mouse button or fingers that are down, where they last were; and whether they moved the map. */
+    const down = new Map<number, [number, number]>();
+    let start: [number, number] = [0, 0];
+    let moved = false;
+    const middle = (): [number, number] => {
+      const all = [...down.values()];
+      return [all.reduce((sum, p) => sum + p[0], 0) / all.length, all.reduce((sum, p) => sum + p[1], 0) / all.length];
+    };
+    const spread = () => {
+      const [a, b] = [...down.values()];
+      return b ? Math.hypot(a[0] - b[0], a[1] - b[1]) : 0;
+    };
+    svg.addEventListener("pointerdown", (e) => {
+      if (e.button !== 0 || down.size === 2) return;
+      if (!down.size) [start, moved] = [[e.clientX, e.clientY], false];
+      down.set(e.pointerId, [e.clientX, e.clientY]);
+    });
+    for (const type of ["pointerup", "pointercancel"] as const)
+      addEventListener(type, (e) => {
+        down.delete(e.pointerId);
+        if (!down.size) svg.classList.remove("moving");
+      });
+    /** Move or zoom with what is down; whether it did. */
+    function drag(e: PointerEvent): boolean {
+      if (!down.has(e.pointerId)) return false;
+      if (!moved && down.size === 1 && (seen.k === 1 || Math.hypot(e.clientX - start[0], e.clientY - start[1]) < 5)) return false;
+      const [from, apart] = [onMap(...middle()), spread()];
+      down.set(e.pointerId, [e.clientX, e.clientY]);
+      if (!moved) for (const id of down.keys()) svg.setPointerCapture(id);
+      moved = true;
+      svg.classList.add("moving");
+      if (apart) seen = zoomAt(seen, spread() / apart, from);
+      const to = onMap(...middle());
+      look({ x: seen.x + from[0] - to[0], y: seen.y + from[1] - to[1], k: seen.k });
+      return true;
+    }
+
     svg.addEventListener("pointermove", (e) => {
+      if (drag(e)) return mark("hot", null);
       const i = nearest(e);
       mark("hot", i);
       if (i !== null) show(i, e.clientX, e.clientY);
@@ -374,15 +560,31 @@ const inline = example ? sky : null;
       mark("hot", null);
       hide();
     });
+    let last = { time: -DOUBLE, x: 0, y: 0 };
     svg.addEventListener("click", (e) => {
+      if (moved) return; // the end of a drag
+      // Counted here, as phones do not all tell of a double tap.
+      const second = e.timeStamp - last.time < DOUBLE && Math.hypot(e.clientX - last.x, e.clientY - last.y) < 25;
+      last = second ? { time: -DOUBLE, x: 0, y: 0 } : { time: e.timeStamp, x: e.clientX, y: e.clientY };
+      if (second) {
+        clearTimeout(scrolling);
+        look(zoomAt(seen, 2.5, onMap(e.clientX, e.clientY)));
+        return;
+      }
       const i = nearest(e);
       if (i === null) return;
-      list(i);
+      list(i, true);
       if ((e as PointerEvent).pointerType !== "mouse") show(i, e.clientX, e.clientY);
     });
     // With the keyboard: the arrow keys go from object to object, west to east, and Enter lists.
     let focused = -1;
     svg.addEventListener("keydown", (e) => {
+      if (e.ctrlKey || e.metaKey || e.altKey) return;
+      if ("+=-0".includes(e.key)) {
+        e.preventDefault();
+        look(e.key === "0" ? WHOLE : zoomAt(seen, e.key === "-" ? 0.5 : 2));
+        return;
+      }
       const order = points.filter((p) => p[2] >= 0).sort((a, b) => b[0] - a[0] || a[1] - b[1]);
       if (!order.length) return;
       const at = order.findIndex((p) => p[2] === focused);
@@ -395,8 +597,12 @@ const inline = example ? sky : null;
       } else return;
       e.preventDefault();
       mark("hot", focused);
-      const r = circle(focused)?.getBoundingClientRect();
-      if (r) show(focused, r.right, r.bottom);
+      reveal(focused);
+      // After the map has moved to it.
+      requestAnimationFrame(() => {
+        const r = circle(focused)?.getBoundingClientRect();
+        if (r) show(focused, r.right, r.bottom);
+      });
     });
     svg.addEventListener("blur", () => {
       mark("hot", null);
@@ -429,8 +635,8 @@ const inline = example ? sky : null;
     draw();
     // The map shrinks with the screen, but its labels stay at 10 pixels or more.
     new ResizeObserver(() => {
-      const width = svg.getBoundingClientRect().width;
-      if (width) svg.style.setProperty("--lab", `${Math.max(7, (10 * 584) / width).toFixed(1)}px`);
+      const size = pixel();
+      if (Number.isFinite(size)) svg.style.setProperty("--lab", `${(isFull() ? 12 * size : Math.max(7, 10 * size)).toFixed(1)}px`);
     }).observe(svg);
   }
 </script>
@@ -449,18 +655,52 @@ const inline = example ? sky : null;
   .controls button[aria-pressed="true"] { border-color: var(--gold); color: var(--text); }
   .controls button[hidden] { display: none; }
   .view { margin: 12px 0 0; font-family: var(--f-ui); font-size: 0.95rem; color: var(--text); }
-  svg { display: block; width: 100%; height: auto; margin-top: 14px; touch-action: manipulation; }
+  svg { display: block; width: 100%; height: auto; touch-action: pan-x pan-y; user-select: none; -webkit-user-select: none; }
+  svg.zoomed { touch-action: none; cursor: grab; }
+  svg.moving { cursor: grabbing; }
+  .map { position: relative; margin-top: 14px; }
+  .frame.full { position: fixed; inset: 0; z-index: 5; display: flex; flex-direction: column; padding: 14px 18px; overflow: auto; background: var(--card); }
+  .frame.full .map { flex: 1; min-height: 160px; }
+  .frame.full svg { position: absolute; inset: 0; height: 100%; touch-action: none; }
+  :global(html.map-full) { overflow: hidden; }
+  .onpage { margin: 8px 0 0; font-family: var(--f-ui); font-size: 0.95rem; color: var(--text); overflow-wrap: anywhere; }
+  .frame:not(.full) .onpage { display: none; }
+  /* Its line is always there, so that the map does not move when it fills. */
+  .frame.full .onpage { display: flex; gap: 10px; flex: none; min-height: 1.5em; line-height: 1.5; }
+  .onpage :global(span) { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .onpage :global(button) { flex: none; }
+  /* A phone on its side: the buttons and legend go beside the map, which has the full height. */
+  @media (max-height: 520px) and (orientation: landscape) {
+    .frame.full { display: grid; grid-template-columns: 13.5rem 1fr; grid-template-rows: auto auto auto 1fr; column-gap: 16px; align-items: start; padding: 10px 14px; }
+    .frame.full > * { grid-column: 1; }
+    .frame.full .map { position: sticky; top: 0; grid-column: 2; grid-row: 1 / -1; height: calc(100dvh - 20px); margin: 0; }
+    .frame.full .controls { gap: 6px; font-size: 0.85rem; }
+    .frame.full .controls button { padding: 2px 8px; }
+    .frame.full .controls { grid-row: 2; }
+    .frame.full .view { grid-row: 3; }
+    .frame.full .legend { grid-row: 4; }
+    .frame.full .onpage { grid-row: 1; flex-wrap: wrap; gap: 0 10px; min-height: 0; margin: 0 0 6px; font-size: 0.85rem; }
+  }
+  .onpage :global(button) { padding: 0; border: 0; background: none; color: var(--ink); font: inherit; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+  :global(html.embed) #full { display: none; }
+  .zoom { position: absolute; top: 0; right: 0; display: flex; gap: 4px; }
+  .zoom button { min-width: 30px; height: 30px; padding: 0 9px; font: 1rem/1 var(--f-ui); color: var(--ink); background: var(--card); border: 1px solid var(--rule); border-radius: var(--radius); cursor: pointer; }
+  .zoom button[data-zoom="reset"], .zoom #full { font-size: 0.9rem; }
+  .zoom button:hover { color: var(--text); }
+  .zoom button[aria-disabled="true"] { color: var(--muted); opacity: 0.6; cursor: default; }
+  .zoom[hidden], .zoom button[hidden] { display: none; }
+  svg:focus { outline: none; }
   svg:focus-visible { outline: 1px solid var(--ink); outline-offset: 4px; border-radius: var(--radius); }
-  svg :global(.outline) { fill: var(--paper); stroke: var(--rule); }
-  svg :global(.grid) { fill: none; stroke: var(--rule); stroke-width: 0.6; }
-  svg :global(.ecliptic) { fill: none; stroke: var(--text); stroke-width: 1.6; stroke-dasharray: 5 3; pointer-events: none; opacity: 0.9; }
-  svg :global(.lab) { font: var(--lab, 7px) var(--f-mono); fill: var(--text); stroke: var(--paper); stroke-width: 0.35em; stroke-linejoin: round; paint-order: stroke; pointer-events: none; }
+  svg :global(.outline) { fill: var(--paper); stroke: var(--rule); stroke-width: calc(1px / var(--k, 1)); }
+  svg :global(.grid) { fill: none; stroke: var(--rule); stroke-width: calc(0.6px / var(--k, 1)); }
+  svg :global(.ecliptic) { fill: none; stroke: var(--text); stroke-width: calc(1.6px / var(--k, 1)); stroke-dasharray: 5 3; pointer-events: none; opacity: 0.9; }
+  svg :global(.lab) { font: calc(var(--lab, 7px) / var(--k, 1)) var(--f-mono); fill: var(--text); stroke: var(--paper); stroke-width: 0.35em; stroke-linejoin: round; paint-order: stroke; pointer-events: none; }
   svg :global(circle.star) { stroke: none; }
   svg :global(circle.batch) { opacity: 0.6; }
   /* Faded as one layer: points that overlap would otherwise add up to a bright one. */
   svg :global(g.faint) { fill: var(--ink); opacity: 0.2; pointer-events: none; }
-  svg :global(circle.hot) { stroke: var(--text); stroke-width: 1.2; }
-  svg :global(circle.chosen) { stroke: var(--gold); stroke-width: 1.6; }
+  svg :global(circle.hot) { stroke: var(--text); stroke-width: calc(1.2px / var(--k, 1)); }
+  svg :global(circle.chosen) { stroke: var(--gold); stroke-width: calc(1.6px / var(--k, 1)); }
   .status { margin: 10px 0 0; font-family: var(--f-ui); color: var(--muted); }
   .legend { display: flex; flex-wrap: wrap; gap: 4px 16px; margin-top: 12px; font-family: var(--f-ui); font-size: 0.85rem; color: var(--muted); }
   /* The palette is pastel; the points are stronger, so they stand out on the dark map. */

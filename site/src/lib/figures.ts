@@ -119,7 +119,7 @@ function path(points: [number, number][]): string {
   let prev: [number, number] | null = null;
   for (const [lon, lat] of points) {
     const p = project(lon, lat);
-    d += `${prev && Math.abs(p[0] - prev[0]) < SKY_R ? "L" : "M"}${p[0].toFixed(1)},${p[1].toFixed(1)}`;
+    d += `${prev && Math.abs(p[0] - prev[0]) < SKY_R ? "L" : "M"}${p[0].toFixed(2)},${p[1].toFixed(2)}`;
     prev = p;
   }
   return d;
