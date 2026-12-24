@@ -39,16 +39,25 @@ export function select(data: Data, view: SkyView): Selection {
 /** A group chosen in the legend: a category or catalogue (its index), or the objects from lists. */
 export type Group = number | "lists";
 
-/** The part of a selection that is in a group. Batch objects have a category, but no catalogue. */
+/** The part of a selection that is in a group. */
 export function narrow(data: Data, selection: Selection, by: "category" | "catalogue", group: Group | null): Selection {
   if (group === null) return selection;
   if (group === "lists") return { ...selection, objects: [] };
-  const at = by === "category" ? 5 : 6;
+  const at = by === "category" ? 5 : 6; // the same places in both kinds of object
   return {
     ...selection,
     objects: selection.objects.filter((i) => data.objects[i][at] === group),
-    batch: by === "category" ? selection.batch.filter((i) => data.batch[i][5] === group) : [],
+    batch: selection.batch.filter((i) => data.batch[i][at] === group),
   };
+}
+
+/** How many points of a selection each category or catalogue has, both kinds of points together. */
+export function counts(data: Data, selection: Selection, by: "category" | "catalogue"): Map<number, number> {
+  const at = by === "category" ? 5 : 6;
+  const count = new Map<number, number>();
+  const points = [...selection.objects.map((i) => data.objects[i][at]), ...selection.batch.map((i) => data.batch[i][at])];
+  for (const kind of points) count.set(kind, (count.get(kind) ?? 0) + 1);
+  return count;
 }
 
 /** The contributions these batch objects come from, as [row, number of objects], longest list first. */

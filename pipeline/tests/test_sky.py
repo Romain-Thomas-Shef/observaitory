@@ -65,8 +65,9 @@ def test_galactic_centre() -> None:
 
 def test_catalogues() -> None:
     names = ["Gaia DR3 1", "TIC 2", "WISEA J0126", "CWISE J1", "2MASS J0", "M 31", "NGC 1275"]
+    names += ["RACS-MID1 J035919.9-482405", "1eRASS J063153.4-471955"]
     assert [catalogue(n) for n in names] == [
-        "Gaia", "TIC", "WISE", "WISE", "2MASS", "Other", "NGC / IC",
+        "Gaia", "TIC", "WISE", "WISE", "2MASS", "Other", "NGC / IC", "RACS", "eRASS",
     ]  # fmt: skip
 
 
@@ -144,6 +145,7 @@ def test_the_sky_file(tmp_path: Path) -> None:
             "batch",
             batch_size=2,
             objects=[[1.0, 1.0], [2.0, 2.0]],
+            object_names=["TIC 7 (tier A)", None],
             subfield="Galaxies",
             published_at=utc(2),
         ),  # fmt: skip
@@ -177,8 +179,26 @@ def test_the_sky_file(tmp_path: Path) -> None:
     assert [row[4] for row in sky["rows"]] == [3, -1, -1, -1]
     assert sky["categories"][category] == "Stars"
     assert sky["catalogues"][catalogue_] in ("TIC", "Gaia")
-    # Each batch object ends with its batch's row and category.
-    assert [b[:2] + b[4:] for b in sky["batch"]] == [[1.0, 1.0, 2, 0], [2.0, 2.0, 2, 0]]
+    # Each batch object ends with its batch's row and category, its own catalogue and its name.
+    tic, none = (sky["catalogues"].index(name) for name in ("TIC", "None"))
+    assert [b[:2] + b[4:] for b in sky["batch"]] == [
+        [1.0, 1.0, 2, 0, tic, "TIC 7"],
+        [2.0, 2.0, 2, 0, none, None],
+    ]
+
+
+def test_a_batch_without_names_and_a_catalogue_only_lists_use(tmp_path: Path) -> None:
+    named = {"objects": [[1.0, 1.0]], "object_names": ["FASHI J0004"], "batch_size": 1}
+    records = [
+        at("skydex", "a", **named),
+        at("skydex", "b", objects=[[2.0, 2.0]], batch_size=1),
+    ]
+    sky = files(sources(tmp_path, SKYDEX), records, [], utc(20).date())["sky.json"]
+    assert sky["catalogues"] == ["FASHI", "Other", "None"]
+    assert sorted((b[0], b[6], b[7]) for b in sky["batch"]) == [
+        (1.0, 0, "FASHI J0004"),
+        (2.0, 2, None),
+    ]
 
 
 def test_a_follow_up_whose_result_is_missing_is_still_one(tmp_path: Path) -> None:

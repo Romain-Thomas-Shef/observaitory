@@ -8,8 +8,9 @@ export type Row = [string, string, number, string, number];
 /** An object: name (or null), RA, Dec, galactic l and b in degrees, category and catalogue
  * (indices), results, and its contributions (indices into `rows`, newest first). */
 export type SkyObject = [string | null, number, number, number, number, number, number, number, number[]];
-/** An object in a batch's table: RA, Dec, l, b, its batch's row, and its batch's category (index). */
-export type BatchObject = [number, number, number, number, number, number];
+/** An object in a batch's table: RA, Dec, l, b, its batch's row and category (index), and the
+ * catalogue (index) of its name, with the name when the table gives one. */
+export type BatchObject = [number, number, number, number, number, number, number, string | null];
 
 export interface Sky {
   until: string;
