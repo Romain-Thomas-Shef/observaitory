@@ -1,7 +1,9 @@
 """Tests against real Skydex files; see fixtures/skydex/README.md."""
 
 import json
+import re
 import subprocess
+from dataclasses import replace
 from datetime import UTC, date, datetime
 from pathlib import Path
 from urllib.parse import unquote
@@ -15,6 +17,7 @@ from pipeline.github import added_by as read_added
 from pipeline.records import Record
 from pipeline.sources import skydex
 from pipeline.sources.base import Listing, RawRecord
+from pipeline.sources.skydex_tables import read_list
 
 FIXTURES = Path(__file__).parent / "fixtures" / "skydex"
 COMMIT = "421d13b8a97ed1d977744b28571dfb3789f436bf"
@@ -42,9 +45,6 @@ class FakeGitHub:
             "findings": json.loads((FIXTURES / "findings.json").read_text()),
             "findings/followups": json.loads((FIXTURES / "followups.json").read_text()),
             "findings/code": json.loads((FIXTURES / "code.json").read_text()),
-            "findings/code/fashi-zoa-465-galaxies": json.loads(
-                (FIXTURES / "code-fashi.json").read_text()
-            ),
         }
         self.timestamps = json.loads((FIXTURES / "files/findings/_timestamps.json").read_text())
         self.topics = {
@@ -56,7 +56,13 @@ class FakeGitHub:
         }
         self.authors = ["someone", "Someone", "someone-else"]
         self.clones = 0
-        self.texts: dict[str, str] = {}
+        # The files a clone can give, by path, and the patterns it was asked for.
+        self.texts = {
+            path.relative_to(FIXTURES / "files").as_posix(): path.read_text()
+            for path in (FIXTURES / "files").rglob("*")
+            if path.is_file()
+        }
+        self.patterns: list[str] = []
         self.client = httpx.Client(transport=httpx.MockTransport(self.answer))
 
     def answer(self, request: httpx.Request) -> httpx.Response:
@@ -87,6 +93,26 @@ class FakeGitHub:
     def fetch(self, known: dict[str, str | None] | None = None) -> Listing:
         return skydex.fetch(SOURCE, known or {}, self.client, NOW)
 
+    def read_texts(self, repository: Repository, *patterns: str) -> dict[str, str]:
+        """Stands in for the clone without history: the files that match the patterns."""
+        assert repository.commit == COMMIT
+        self.patterns += patterns
+        wanted = re.compile("|".join(re.escape(p[1:]).replace(r"\*", "[^/]*") for p in patterns))
+        return {path: text for path, text in self.texts.items() if wanted.fullmatch(path)}
+
+    def add(self, source_id: str) -> None:
+        """Add a finding with tables, from fixtures/skydex/tables/."""
+        for name in ("findings", "findings/code"):
+            entry = {"path": source_id, "type": "tree", "sha": f"{source_id}-1"}
+            if name == "findings":
+                entry |= {"path": f"{source_id}.md", "type": "blob"}
+            self.files[name]["tree"].append(entry)
+        self.timestamps["findings"][source_id] = {"at": "2026-12-18T10:00:00Z"}
+        self.topics["stars"].append(source_id)
+        for path in (FIXTURES / "tables" / source_id).iterdir():
+            place = f"code/{source_id}/{path.name}" if path.suffix != ".md" else f"{source_id}.md"
+            self.texts[f"findings/{place}"] = path.read_text()
+
     def added_by(self, repository: Repository, folder: str) -> dict[str, str]:
         """Stands in for the clone: the saved log of the commits that added the files."""
         self.clones += 1
@@ -109,7 +135,9 @@ def no_clone(monkeypatch: pytest.MonkeyPatch) -> None:
 def github(monkeypatch: pytest.MonkeyPatch) -> FakeGitHub:
     fake = FakeGitHub()
     monkeypatch.setattr(Repository, "added_by", lambda repo, folder: fake.added_by(repo, folder))
-    monkeypatch.setattr(Repository, "texts", lambda repo, *folders: fake.texts)
+    monkeypatch.setattr(
+        Repository, "texts", lambda repo, *patterns: fake.read_texts(repo, *patterns)
+    )
     return fake
 
 
@@ -210,8 +238,9 @@ def test_only_changes_are_downloaded(github: FakeGitHub) -> None:
     listing = github.fetch(edited)
     assert [raw.source_id for raw in listing.changed] == ["gaia-blackout-420"]
     assert listing.listed == known
-    # The newest commit, three folders, the timestamps, the changed file and six pages of the site.
-    assert len(github.requests) == 12
+    # The newest commit, three folders, the timestamps and six pages of the site. The findings
+    # come from a clone.
+    assert len(github.requests) == 11
 
 
 def test_record_without_a_time_waits_for_the_next_run(github: FakeGitHub) -> None:
@@ -263,6 +292,7 @@ def test_unreadable_files_do_not_stop_the_run(
     monkeypatch.setattr(Repository, "texts", fail)
     listing = github.fetch()
     assert listing.credits == {} and listing.listed
+    assert "skydex:gaia-blackout-420" in {f"skydex:{raw.source_id}" for raw in listing.changed}
     assert any("returning submitters stay as before" in w for w in listing.warnings)
 
 
@@ -388,10 +418,10 @@ def test_objects_of_a_batch_come_from_its_table(records: dict[str, Record]) -> N
 
 def test_tables_are_read_only_for_batches(github: FakeGitHub) -> None:
     github.fetch()
-    tables = [r.url.path for r in github.requests if r.url.path.endswith(".csv")]
-    assert tables == [
-        f"/macrogrants/skydex/{COMMIT}/findings/code/fashi-zoa-465-galaxies/catalog.csv"
-    ]
+    tables = [p for p in github.patterns if p.startswith("/findings/code/")]
+    assert {p.split("/")[3] for p in tables} == {"fashi-zoa-465-galaxies"}
+    # Its list is in the usual table, so its other tables are not downloaded.
+    assert not any("*" in p for p in tables)
 
 
 def test_a_changed_code_folder_is_a_change(github: FakeGitHub) -> None:
@@ -401,23 +431,225 @@ def test_a_changed_code_folder_is_a_change(github: FakeGitHub) -> None:
     assert changed == ["fashi-zoa-465-galaxies"]
 
 
+def test_names_of_a_batchs_objects(records: dict[str, Record]) -> None:
+    assert records["fashi-zoa-465-galaxies"].object_names == [
+        "FASHI J000056.18+484934.1",
+        "FASHI J000431.68+484734.9",
+        "FASHI J000939.20+534412.0",
+    ]
+
+
+def test_tables_of_another_name_are_downloaded_when_needed(github: FakeGitHub) -> None:
+    key = "rubin-lsstcam-28-alerce-tns-transients"
+    others = ("roman-pfac-edfs-z7-dropout-candidates", "vultur-tidal-dark-companion-candidates")
+    for source_id in (key, *others):
+        github.add(source_id)
+    raws = {raw.source_id: raw for raw in github.fetch().changed}
+    for source_id in (key, *others):
+        assert f"/findings/code/{source_id}/*.csv" in github.patterns
+        assert raws[source_id].tables == tables(source_id)
+    (record,) = skydex.to_records(SOURCE, raws[key])
+    assert len(record.objects) == len(record.object_names) == record.batch_size == 28
+    assert (record.objects[0], record.object_names[0]) == ([7.703758, -45.182822], "AT 2026aood")
+
+
+def test_tables_of_a_null_result_are_not_read(github: FakeGitHub) -> None:
+    key = "eso-espresso-harps-40star-laser-limits"
+    github.add(key)
+    (raw,) = [raw for raw in github.fetch().changed if raw.source_id == key]
+    assert not any(key in pattern for pattern in github.patterns)
+    # Nor would they be used: the table fits in every other way.
+    (record,) = skydex.to_records(SOURCE, replace(raw, tables=tables(key)))
+    assert record.batch_size == 40 and record.objects == []
+    text = raw.text.replace("claim_type: null-result", "claim_type: measurement")
+    (record,) = skydex.to_records(SOURCE, replace(raw, text=text, tables=tables(key)))
+    assert len(record.objects) == 40
+
+
 @pytest.mark.parametrize(
-    ("table", "batch", "objects"),
+    ("claim_type", "read"),
     [
-        (
-            ("catalog.csv", "name,RAJ2000,DEJ2000\na,10,-5\nb,20,5\n"),
-            2,
-            [[10.0, -5.0], [20.0, 5.0]],
-        ),
-        (("catalog.psv", "id|ra_deg|dec_deg\n# note\na|10|-5\n"), 3, [[10.0, -5.0]]),
-        (("catalog.tsv", "ra\tdec\n10\t-5\n12:00:00\t-5\n400\t1\n"), 3, [[10.0, -5.0]]),
-        # More rows than the batch: the searched sample, not the result.
-        (("catalog.csv", "ra,dec\n1,1\n2,2\n3,3\n"), 2, []),
-        (("catalog.csv", "name,mag\na,3\n"), 1, []),
-        (None, 3, []),
+        ("null-result", False),
+        ("Null Result", False),
+        ("null_result", False),
+        ("null result (blind search)", False),
+        ("new discovery", True),
+        ("confirmations, refinements and nulls", True),
+        (None, True),
     ],
 )
-def test_objects_from_tables(
-    table: tuple[str, str] | None, batch: int, objects: list[list[float]]
+def test_null_results_are_recognised(claim_type: str | None, read: bool) -> None:
+    assert skydex._lists_objects({"batch_count": 12, "claim_type": claim_type}) is read
+
+
+def test_what_a_finding_claims_is_not_stored(records: dict[str, Record]) -> None:
+    assert "new discovery" not in str(records["fashi-zoa-465-galaxies"])
+
+
+def test_only_batches_are_read_again_when_more_is_read_from_tables(
+    github: FakeGitHub, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    assert skydex._objects(table, batch) == objects
+    now = github.fetch().listed
+    monkeypatch.setattr(skydex, "READ_TABLES", "names2")
+    assert [raw.source_id for raw in github.fetch(now).changed] == ["fashi-zoa-465-galaxies"]
+    # Records stored before tables had a version of their own.
+    before = {key: (value or "").removesuffix(":names1") for key, value in now.items()}
+    monkeypatch.setattr(skydex, "READ_TABLES", "names1")
+    assert [raw.source_id for raw in github.fetch(before).changed] == ["fashi-zoa-465-galaxies"]
+
+
+def test_unreadable_files_or_tables_leave_batches_as_they_are(
+    github: FakeGitHub, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    now = dict(github.fetch().listed)
+    key = "skydex:fashi-zoa-465-galaxies"
+
+    def fail(repository: Repository, *patterns: str) -> dict[str, str]:
+        raise subprocess.CalledProcessError(128, "git")
+
+    monkeypatch.setattr(Repository, "texts", fail)
+    # Nothing changed, so nothing is read again.
+    assert github.fetch(now).changed == []
+    # A changed batch waits, with what we hold of it, and a new one is not listed yet.
+    listing = github.fetch(now | {key: "an older version"})
+    assert listing.changed == [] and listing.listed[key] == "an older version"
+    listing = github.fetch()
+    assert key not in listing.listed and len(listing.changed) == 7
+    assert any("1 batches wait for the next run" in w for w in listing.warnings)
+
+
+def tables(source_id: str) -> dict[str, str]:
+    folder = FIXTURES / "tables" / source_id
+    return {p.name: p.read_text() for p in folder.iterdir() if p.suffix != ".md"}
+
+
+def header(source_id: str) -> dict:
+    return skydex._header((FIXTURES / "tables" / source_id / "finding.md").read_text())
+
+
+def test_several_tables_of_the_same_objects() -> None:
+    key = "vultur-tidal-dark-companion-candidates"
+    objects, names = read_list(tables(key), 31, header(key))
+    assert len(objects) == len(names) == 31
+    # Both name every object, so the first by name is read: its rows are in another order.
+    assert objects[0] == [349.28251800779896, 56.46751449418161]
+    # The column says only `source_id`: the finding's identifiers give the release.
+    assert names[0] == "Gaia DR4 2009208966914852096"
+
+
+def test_a_table_of_controls_is_not_the_list() -> None:
+    key = "roman-pfac-edfs-z7-dropout-candidates"
+    objects, names = read_list(tables(key), 10, header(key))
+    assert objects[0] == [263.10321577614764, 73.02306652975341]
+    assert names[0] == "Roman J173224.7+730123"
+    # Without that word, two tables hold different objects, and nothing says which to take.
+    renamed = {name.replace("controls", "others"): text for name, text in tables(key).items()}
+    assert read_list(renamed, 10, header(key)) == ([], [])
+
+
+def test_a_table_of_observations_is_not_the_list() -> None:
+    # 17 objects, and by chance 17 observations of one of them.
+    key = "mpc-itf-trojans-centaur-2026-12-11"
+    assert read_list(tables(key), 17, header(key)) == ([], [])
+    unnoticed = {name: text.replace("obsTime", "time") for name, text in tables(key).items()}
+    assert read_list(unnoticed, 17, header(key))[0]
+
+
+def rows(count: int, first: int = 0) -> str:
+    return "ra,dec\n" + "".join(f"{i},5\n" for i in range(first, first + count))
+
+
+@pytest.mark.parametrize(
+    ("given", "batch", "count"),
+    [
+        ({"found.csv": rows(10)}, 10, 10),
+        # Under 10 rows, or not as many as the batch.
+        ({"found.csv": rows(9)}, 9, 0),
+        ({"found.csv": rows(11)}, 12, 0),
+        ({"found.csv": rows(13)}, 12, 0),
+        # The usual names keep their own rule.
+        ({"catalog.csv": rows(3)}, 9, 3),
+        ({"positions.csv": rows(11)}, 12, 11),
+        ({"catalog.csv": rows(13)}, 12, 0),
+        # A usual table that holds the searched sample leaves the choice to the others.
+        ({"catalog.csv": rows(13), "found.csv": rows(12)}, 12, 12),
+        ({"catalog.csv": rows(12), "found.csv": rows(12, first=100)}, 12, 12),
+        # Repeats are counted as rows, then kept once.
+        ({"found.csv": rows(10) + "3,5\n3,5\n"}, 12, 10),
+        ({"found.csv": rows(10) + "3,5\n3,5\n"}, 10, 0),
+        ({"catalog.csv": rows(2) + "1,5\n"}, 3, 2),
+        # Several that fit, with the same objects or not.
+        ({"a.csv": rows(12), "b.csv": rows(11) + ",\n"}, 12, 12),
+        ({"a.csv": rows(12), "b.csv": rows(12, first=1)}, 12, 0),
+        # No position columns.
+        ({"found.csv": "ra_error,dec_error\n" + "0.1,0.2\n" * 12}, 12, 0),
+        ({"found.csv": "name,mag\n" + "a,3\n" * 12}, 12, 0),
+        ({}, 12, 0),
+    ],
+)
+def test_which_table_is_read(given: dict[str, str], batch: int, count: int) -> None:
+    assert len(read_list(given, batch, {})[0]) == count
+
+
+@pytest.mark.parametrize(
+    ("table", "text", "objects"),
+    [
+        ("catalog.csv", "name,RAJ2000,DEJ2000\na,10,-5\nb,20,5\n", [[10.0, -5.0], [20.0, 5.0]]),
+        ("catalog.psv", "id|ra_deg|dec_deg\n# note\na|10|-5\n", [[10.0, -5.0]]),
+        ("catalog.tsv", "ra\tdec\n10\t-5\n12:00:00\t-5\n400\t1\n", [[10.0, -5.0]]),
+    ],
+)
+def test_positions_from_tables(table: str, text: str, objects: list[list[float]]) -> None:
+    assert read_list({table: text}, 3, {}) == (objects, [])
+
+
+GAIA = "2009208966914852096"
+
+
+@pytest.mark.parametrize(
+    ("columns", "values", "name"),
+    [
+        ("name", "V* AB Cyg", None),
+        ("name", "TYC 8158-1607-1", "TYC 8158-1607-1"),
+        ("iau_name", "AT 2019eve (Gaia19bti)", "AT 2019eve"),
+        ("designation", "J100953.97+270220.7", "J100953.97+270220.7"),
+        ("eRASS1", "1eRASS J062632.1-694511", "1eRASS J062632.1-694511"),
+        ("gaia_dr3_source_id", GAIA, f"Gaia DR3 {GAIA}"),
+        ("gaia_dr4", f"Gaia DR4 {GAIA}", f"Gaia DR4 {GAIA}"),
+        ("gaia_dr3_source_id", "0", None),
+        ("source_id", GAIA, None),  # no release
+        ("source_id,tic", f"{GAIA},350733750", "TIC 350733750"),
+        ("tic", "TIC 278540265", "TIC 278540265"),
+        ("toi", "TOI 4289.01", "TOI 4289.01"),
+        ("TARGETID", "39627753808467276", "DESI 39627753808467276"),
+        ("name,tic", "S03,12", "TIC 12"),  # a label made up for the finding
+        ("name,host", "S03,HD 188559", None),
+        # Never a grade, a verdict or a person.
+        ("tier,grade,class,verdict,status", "Gold,A,TIC 1,KEEP,TIC 2", None),
+        ("name", "Tier 1 candidate", None),
+        ("discoverer,author", "TIC 3,TIC 4", None),
+    ],
+)
+def test_names_from_tables(columns: str, values: str, name: str | None) -> None:
+    text = f"ra,dec,{columns}\n10,-5,{values}\n"
+    assert read_list({"catalog.csv": text}, 1, {})[1] == ([name] if name else [])
+
+
+def test_the_release_of_bare_gaia_numbers_is_never_guessed() -> None:
+    def names(**header: object) -> list[str | None]:
+        text = f"ra,dec,source_id\n10,-5,{GAIA}\n"
+        return read_list({"catalog.csv": text}, 1, header)[1]
+
+    assert names(identifiers=[f"Gaia DR4 {GAIA}"]) == [f"Gaia DR4 {GAIA}"]
+    # A release alone, another star's number, two releases, or mostly another release.
+    assert names(claim="From Gaia DR4") == []
+    assert names(identifiers=["Gaia DR4 1111111111111111111"]) == []
+    assert names(identifiers=[f"Gaia DR4 {GAIA}", f"Gaia DR3 {GAIA}"]) == []
+    assert names(identifiers=[f"Gaia DR3 {GAIA}"], claim="DR4 orbits", data="DR4") == []
+
+
+def test_objects_without_a_name_keep_their_place() -> None:
+    text = "ra,dec,tic\n1,1,\n2,2,5\n1,1,7\n3,3,\n"
+    objects, names = read_list({"catalog.csv": text}, 4, {})
+    assert objects == [[1.0, 1.0], [2.0, 2.0], [3.0, 3.0]]
+    assert names == ["TIC 7", "TIC 5", None]

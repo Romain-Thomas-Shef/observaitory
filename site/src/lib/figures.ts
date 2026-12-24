@@ -51,12 +51,37 @@ export const SEQUENCE_BINS: Bin[] = [
   [151, Infinity, "var(--gold)"],
 ];
 
-/** The sky map: objects by the platform's category. */
-const CATEGORY = ["var(--teal)", "var(--lavender)", "var(--sage)", "var(--gold)", "var(--rose)", "var(--sky)", "var(--rust)"];
+/** The sky map's colours are tied to names, so they stay the same when the data changes. */
+const CATEGORY: Record<string, string> = {
+  "Compact objects": "var(--teal)",
+  Exoplanets: "var(--lavender)",
+  "Stars and transients": "var(--sage)",
+  Extragalactic: "var(--gold)",
+};
+const CATEGORY_SPARE = ["var(--rose)", "var(--sky)", "var(--rust)"];
+const CATALOGUE: Record<string, string> = {
+  Gaia: "var(--ink)",
+  TIC: "var(--gold)",
+  TOI: "var(--rust)",
+  Roman: "var(--lavender)",
+  TYC: "var(--rose)",
+  WISE: "var(--sky)",
+  "AT / SN": "var(--sage)",
+  HD: "var(--teal)",
+};
+/** A name's own colour; a name without one takes, in alphabetical order, one that no name shown has. */
+function named(names: string[], i: number, own: Record<string, string>, spare: string[] = []): string {
+  if (own[names[i]]) return own[names[i]];
+  const free = [...Object.values(own), ...spare].filter((c) => !names.some((n) => own[n] === c));
+  const others = names.filter((n) => !own[n] && n !== "None" && n !== "Other").sort();
+  return (free.length ? free : Object.values(own))[others.indexOf(names[i]) % (free.length || Object.keys(own).length)];
+}
 export const SKY_NONE = "color-mix(in srgb, var(--muted) 55%, var(--text))";
 export const SKY_BATCH = "color-mix(in srgb, var(--ink) 75%, transparent)";
 export const categoryColour = (categories: string[], i: number): string =>
-  categories[i] === "None" ? SKY_NONE : CATEGORY[i % CATEGORY.length];
+  categories[i] === "None" ? SKY_NONE : named(categories, i, CATEGORY, CATEGORY_SPARE);
+export const catalogueColour = (catalogues: string[], i: number): string =>
+  catalogues[i] === "None" ? SKY_NONE : catalogues[i] === "Other" ? "var(--muted)" : named(catalogues, i, CATALOGUE);
 
 const D = Math.PI / 180;
 /** Half the height of the map; its half width is twice that. */
@@ -94,7 +119,7 @@ function path(points: [number, number][]): string {
   let prev: [number, number] | null = null;
   for (const [lon, lat] of points) {
     const p = project(lon, lat);
-    d += `${prev && Math.abs(p[0] - prev[0]) < SKY_R ? "L" : "M"}${p[0].toFixed(1)},${p[1].toFixed(1)}`;
+    d += `${prev && Math.abs(p[0] - prev[0]) < SKY_R ? "L" : "M"}${p[0].toFixed(2)},${p[1].toFixed(2)}`;
     prev = p;
   }
   return d;

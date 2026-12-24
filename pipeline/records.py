@@ -27,6 +27,7 @@ SCHEMA = pl.Schema(
         "ai_models": pl.List(pl.String),
         "position": pl.List(pl.Float64),
         "objects": pl.List(pl.List(pl.Float64)),
+        "object_names": pl.List(pl.String),
         "published_at": _UTC,
         "fetched_at": _UTC,
         "fingerprint": pl.String,
@@ -59,6 +60,8 @@ class Record:
     # ICRS right ascension and declination in degrees, of the object, and of a batch's objects.
     position: list[float] | None = None
     objects: list[list[float]] = field(default_factory=list)
+    # The name of each of `objects`, None where it is not known; empty when none is.
+    object_names: list[str | None] = field(default_factory=list)
     fingerprint: str | None = None
     status: Literal["active", "withdrawn", "removed"] = "active"
     withdrawn_at: datetime | None = None
@@ -72,6 +75,8 @@ class Record:
             raise ValueError(f"{self.record_id}: withdrawn_at must be set only when not active")
         if (self.kind == "follow_up") != (self.parent_id is not None):
             raise ValueError(f"{self.record_id}: only follow-ups have a parent")
+        if self.object_names and len(self.object_names) != len(self.objects):
+            raise ValueError(f"{self.record_id}: object_names must have one entry for each object")
 
 
 # A mark that the result is withdrawn: before the title ("WITHDRAWN: …", "[Withdrawn] …") or in
@@ -102,7 +107,9 @@ def from_frame(frame: pl.DataFrame) -> list[Record]:
     # Snapshots written before a field was added read it as empty (spec §5.4).
     missing = [name for name in SCHEMA if name not in frame.columns]
     frame = frame.with_columns(pl.lit(None, dtype=SCHEMA[name]).alias(name) for name in missing)
-    frame = frame.with_columns(pl.col("objects").fill_null([])).select(SCHEMA.names())
+    frame = frame.with_columns(pl.col("objects", "object_names").fill_null([])).select(
+        SCHEMA.names()
+    )
     if frame.schema != SCHEMA:
         raise ValueError("the table does not have the record columns")
     records = []

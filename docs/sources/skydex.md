@@ -39,12 +39,14 @@ An open index of astronomical findings, sent as pull requests to a public GitHub
 
 4. Read the five topic pages (`/t/<topic>`) for the area of each finding, and the authors page (`/u`) for the number of contributors. Neither is in the files, so this is the only part read from web pages.
 
-5. For a batch finding with a folder in `findings/code/`, read its `catalog` or `positions` table (`.csv`, `.psv` or `.tsv`) for the positions of its objects (added 2026-12-19). The folder's git hash is part of the fingerprint, so a table is read again only when its folder changes.
+5. For a batch finding with a folder in `findings/code/`, read the table of its objects (`.csv`, `.psv` or `.tsv`, directly in the folder) for their positions and names; see "Lists of objects" below. The folder's git hash is part of the fingerprint, so a table is read again only when its folder changes.
 
-The first download of all findings is about 28 MB. Between 200 and 280 finding files changed per day from 16 to 18 December. Images, code and other data tables are never downloaded.
+The finding files and the tables come from clones without history, at the same commit as the list of files, and only the files needed are fetched. That is a few git requests a run, instead of one API request for each folder.
+
+The first download of all findings is about 28 MB. Between 200 and 280 finding files changed per day from 16 to 18 December. Images and code are never downloaded, nor data tables that cannot hold a batch's list.
 
 ## What we store
-Identifier, title (the heading of the finding's page: `short_description`, else `name` or `title`; `name` is often only the object, such as "TYC 9155-1507-1", which is kept among the identifiers; a "WITHDRAWN (date):" before it is a status and is left out), link, publication date, field, area, object identifiers, the position of the object (`coords`), the positions of a batch's objects, batch size, whether it was withdrawn or removed, and when we fetched it. Follow-ups also have their parent finding. No names and no labels.
+Identifier, title (the heading of the finding's page: `short_description`, else `name` or `title`; `name` is often only the object, such as "TYC 9155-1507-1", which is kept among the identifiers; a "WITHDRAWN (date):" before it is a status and is left out), link, publication date, field, area, object identifiers, the position of the object (`coords`), the positions and names of a batch's objects, batch size, whether it was withdrawn or removed, and when we fetched it. Follow-ups also have their parent finding. No names and no labels.
 
 We also store the number of contributors at the end of each day, and how many submitters return (`spec.md` §7.2). For that, each run reads the accounts credited in all the files, from a temporary clone without history; only totals are kept.
 
@@ -55,6 +57,26 @@ We also store the number of contributors at the end of each day, and how many su
 Checked on all findings on 19 December 2026. 1,314 of 1,788 findings give `coords` (ICRS degrees). By category: Compact objects 307 of 354, Exoplanets 150 of 166, Extragalactic 166 of 230, Stars and transients 495 of 783, Solar System 193 of 251 (almost all with an observation date: the place of a moving body at one time). 34 of 620 follow-ups give their own.
 
 548 findings are batches. 146 of them have a `catalog` table with position columns (`ra`, `ra_deg`, `RAJ2000`, … and the matching declination); in 116 the rows match `batch_count` exactly, and in 30 the table holds more rows than the batch (up to 794 for a batch of 163), so it lists the searched sample and is not used. The largest batches (up to 2.8 million objects) list no table we can read.
+
+## Lists of objects
+Checked on 23 December 2026, at commit `b6627ae`, on the tables of all 601 active batches. The rule is in `spec.md` §5.1.
+
+1. **Null results are skipped:** `claim_type` is `null-result`, also with other spacing or case, or with a remark after it. Their tables list what was searched. The largest are `tyche-2026-kilonovae-tess-null` (1,980 rows) and `tess-1230-uncovered-galaxies-kilonova-null` (1,230). No list read before is affected. `claim_type` is not stored.
+2. **`catalog` or `positions`** is read if it has position columns and no more rows than `batch_count`, as before.
+3. **Otherwise, any other table** with position columns, at least 10 rows and exactly `batch_count` rows. This adds 42 lists, such as `roman-ps1-kepler-field-faint-proper-motion-candidates` (804 objects) and `gaia-dr3-long-period-orbit-eclipses` (736).
+   - Left out: tables of observations, which have an `obsTime` column (the MPC's ADES format), and tables with "control" in their name. `mpc-itf-trojans-centaur-2026-12-11` has 17 objects, and by chance one of its tables holds 17 observations of a single one.
+   - Several that fit hold the same objects if every position of each is within an arcminute of one in the table with the most positions. That table is then read; at equal numbers, the one that names the most objects, then the first by name. If they do not, none is read.
+4. **Repeats:** a position that comes twice in a table is kept once, after the rows are counted. `white-dwarf-escape-dynamics` lists 476 pairs of a white dwarf and a cluster, which are 462 white dwarfs.
+
+A batch under 10 cannot pass step 3, so its other tables are never downloaded.
+
+**Names,** in this order:
+1. a column for the object's name (`name`, `designation`, `target`, `simbad_main_id`, …) that holds a name from a catalogue we recognise;
+2. a Gaia number: the release is in the column's heading (`gaia_dr4_source_id`), or, for a bare `source_id`, it is the one with which the finding's header writes the most of the table's numbers, if the header also mentions that release the most. Otherwise it is unclear, and gives no name;
+3. a number from a column for one catalogue: `tic`, `toi`, `kic`, `epic`, `TARGETID` (DESI), `FASHI_DR2`;
+4. a name that carries coordinates, such as `J100953.97+270220.7`.
+
+Remarks in brackets are cut off. Labels the finding made up ("S03", "W5G017") are not kept, nor are names of a host or a neighbour.
 
 ## Special cases
 - One finding file has a malformed header. We read what we can and report it, rather than skip it.
