@@ -77,11 +77,13 @@ function named(names: string[], i: number, own: Record<string, string>, spare: s
   return (free.length ? free : Object.values(own))[others.indexOf(names[i]) % (free.length || Object.keys(own).length)];
 }
 export const SKY_NONE = "color-mix(in srgb, var(--muted) 55%, var(--text))";
-export const SKY_BATCH = "color-mix(in srgb, var(--ink) 75%, transparent)";
 export const categoryColour = (categories: string[], i: number): string =>
   categories[i] === "None" ? SKY_NONE : named(categories, i, CATEGORY, CATEGORY_SPARE);
 export const catalogueColour = (catalogues: string[], i: number): string =>
   catalogues[i] === "None" ? SKY_NONE : catalogues[i] === "Other" ? "var(--muted)" : named(catalogues, i, CATALOGUE);
+
+/** The radius of an object on the sky map, from its number of contributions, follow-ups included. */
+export const skyRadius = (contributions: number): number => (contributions >= 4 ? 3.6 : contributions >= 2 ? 2.9 : 2.3);
 
 const D = Math.PI / 180;
 /** Half the height of the map; its half width is twice that. */

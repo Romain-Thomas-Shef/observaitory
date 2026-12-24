@@ -3,6 +3,7 @@ import Figure from "../../components/Figure.astro";
 import Notice from "../../components/Notice.astro";
 import Share from "../../components/Share.astro";
 import Page from "../../layouts/Page.astro";
+import { addressOf } from "../../lib/address";
 import { embed } from "../../lib/embed";
 import { dataKind } from "../../lib/data";
 import { formatCount, formatDate } from "../../lib/overview";
@@ -92,7 +93,7 @@ const inline = example ? sky : null;
         <p class="onpage" id="onpage" aria-live="polite"></p>
         <div id="tip" role="tooltip"></div>
       </div>
-      All-sky map in galactic coordinates. Larger points have more contributions; the dashed line is the ecliptic. Data up to {formatDate(sky.until)}.
+      All-sky map in galactic coordinates. Small, faint points are objects from lists; the others are larger when they have more contributions. The dashed line is the ecliptic. Data up to {formatDate(sky.until)}.
     </Figure>
   </div>
 
@@ -107,19 +108,12 @@ const inline = example ? sky : null;
       objects, such as asteroids and comets, are left out, as they have no fixed place on the sky, and the {Math.round((100 * sky.placed) / sky.total)}% above does not count them.
     </p>
     <p>
-      Large points are objects with a contribution of their own; their size does not count follow-ups. Small points come from
-      contributions that list many objects at once, and some of these objects also have a large point. The colours
-      show the platform's category for the work, or the catalogue of the object's name. Some lists give no names we can read: their objects are under "None".
-      The numbers beside the colours count both kinds of points.
+      <b>The points.</b> Small, faint points are objects from lists, that is, contributions on many objects at once. The others have
+      contributions of their own: the more they have, follow-ups included, the larger the point. The numbers beside the colours count both kinds of point.
+      Colours show the platform's category, or the catalogue of the object's name ("None" if we can read no name).
     </p>
     <p>
-      <b>Moving around.</b> Zoom with the buttons on the map, by double-clicking a place, by pinching, or by scrolling with Ctrl or ⌘ held down, then drag to move. In full screen, scrolling zooms, and the
-      list of what you choose waits on the page. Points
-      grow less than the map, so crowded fields open up.
-    </p>
-    <p>
-      <b>More than one contribution.</b> Follow-ups are counted. It shows interest, not that a result is right, and the contributions may be by
-      the same people: we do not store names, so we cannot tell. The fields of observing programmes are left out, as they are not objects.
+      <b>More than one contribution.</b> Follow-ups are counted here too. The contributions may be by the same people.
     </p>
     {first && (
       <p>
@@ -131,12 +125,12 @@ const inline = example ? sky : null;
     )}
   </div>
 
-  <script type="application/json" id="sky-data" set:html={embed({ inline })} />
+  <script type="application/json" id="sky-data" set:html={embed({ inline, address: addressOf("/data/sky/sky.json", sky) })} />
 </Page>
 
 <script>
   import { contributionsText, formatDate, plural } from "../../lib/overview";
-  import { catalogueColour, categoryColour, eclipticLine, project, skyGrid, skyOutline } from "../../lib/figures";
+  import { catalogueColour, categoryColour, eclipticLine, project, skyGrid, skyOutline, skyRadius } from "../../lib/figures";
   import type { Sky } from "../../lib/sky";
   import { counts, lists, narrow, select, type Group, type SkyView } from "../../lib/skyviews";
 
@@ -160,9 +154,9 @@ const inline = example ? sky : null;
     t.replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]!);
 
   async function load(): Promise<Sky | null> {
-    const { inline } = JSON.parse($("sky-data").textContent!);
+    const { inline, address } = JSON.parse($("sky-data").textContent!);
     if (inline) return inline;
-    return fetch("/data/sky/sky.json").then((r) => (r.ok ? r.json() : null), () => null);
+    return fetch(address).then((r) => (r.ok ? r.json() : null), () => null);
   }
 
   load().then((data) => {
@@ -264,12 +258,12 @@ const inline = example ? sky : null;
           g += `<circle class="batch${chosen === -1 - i ? " chosen" : ""}" data-i="${-1 - i}" cx="${x.toFixed(3)}" cy="${y.toFixed(3)}" r="1.3" fill="${fill(b)}"/>`;
         });
       }
-      const order = [...shown.objects].sort((a, b) => data!.objects[a][7] - data!.objects[b][7]);
+      const order = [...shown.objects].sort((a, b) => data!.objects[a][8].length - data!.objects[b][8].length);
       for (const i of order) {
         const o = data!.objects[i];
         const [x, y] = project(...where(o));
         points.push([x, y, i]);
-        const r = o[7] >= 4 ? 3.6 : o[7] >= 2 ? 2.9 : 2.3;
+        const r = skyRadius(o[8].length);
         g += `<circle class="star${chosen === i ? " chosen" : ""}" data-i="${i}" cx="${x.toFixed(3)}" cy="${y.toFixed(3)}" r="${r}" fill="${fill(o)}"/>`;
       }
       g += `</g>`;
