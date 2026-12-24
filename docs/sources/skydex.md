@@ -72,7 +72,7 @@ A batch under 10 cannot pass step 3, so its other tables are never downloaded.
 
 **Names,** in this order:
 1. a column for the object's name (`name`, `designation`, `target`, `simbad_main_id`, …) that holds a name from a catalogue we recognise;
-2. a Gaia number: the release is in the column's heading (`gaia_dr4_source_id`), or, for a bare `source_id`, it is the one with which the finding's header writes the most of the table's numbers, if the header also mentions that release the most. Otherwise it is unclear, and gives no name;
+2. a Gaia number: the release is in the column's heading (`gaia_dr4_source_id`, or `dr4_source_id`, as `source_id` is Gaia's own term), or, for a bare `source_id`, it is the one with which the finding's header writes the most of the table's numbers, if the header also mentions that release the most. Otherwise it is unclear, and gives no name;
 3. a number from a column for one catalogue: `tic`, `toi`, `kic`, `epic`, `TARGETID` (DESI), `FASHI_DR2`;
 4. a name that carries coordinates, such as `J100953.97+270220.7`.
 

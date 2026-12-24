@@ -52,7 +52,8 @@ _NAME_COLUMNS = (
     "jname",
     "erass1",
 )
-_GAIA_WITH_RELEASE = re.compile(r"gaia_?(e?dr\d)(?:_source)?(?:_id)?")
+# "source_id" is what Gaia calls its numbers, so "dr4_source_id" is clear without "gaia".
+_GAIA_WITH_RELEASE = re.compile(r"(?:gaia_?|(?=e?dr\d_source_id$))(e?dr\d)(?:_source)?(?:_id)?")
 _GAIA_BARE = ("source_id", "gaia_source_id", "gaia_id")
 _GAIA_NUMBER = re.compile(r"\d{15,20}")
 _GAIA_NAME = re.compile(r"\bGaia (E?DR\d) (\d{15,20})\b")

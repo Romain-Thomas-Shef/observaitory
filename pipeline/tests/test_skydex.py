@@ -490,11 +490,12 @@ def test_only_batches_are_read_again_when_more_is_read_from_tables(
     github: FakeGitHub, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     now = github.fetch().listed
-    monkeypatch.setattr(skydex, "READ_TABLES", "names2")
+    current = skydex.READ_TABLES
+    monkeypatch.setattr(skydex, "READ_TABLES", "newer")
     assert [raw.source_id for raw in github.fetch(now).changed] == ["fashi-zoa-465-galaxies"]
     # Records stored before tables had a version of their own.
-    before = {key: (value or "").removesuffix(":names1") for key, value in now.items()}
-    monkeypatch.setattr(skydex, "READ_TABLES", "names1")
+    before = {key: (value or "").removesuffix(f":{current}") for key, value in now.items()}
+    monkeypatch.setattr(skydex, "READ_TABLES", current)
     assert [raw.source_id for raw in github.fetch(before).changed] == ["fashi-zoa-465-galaxies"]
 
 
@@ -617,6 +618,9 @@ GAIA = "2009208966914852096"
         ("gaia_dr3_source_id", GAIA, f"Gaia DR3 {GAIA}"),
         ("gaia_dr4", f"Gaia DR4 {GAIA}", f"Gaia DR4 {GAIA}"),
         ("gaia_dr3_source_id", "0", None),
+        ("dr4_source_id", GAIA, f"Gaia DR4 {GAIA}"),
+        ("dr4_source_id", "12345", None),  # not a Gaia number
+        ("dr4_id", GAIA, None),  # could be any survey's
         ("source_id", GAIA, None),  # no release
         ("source_id,tic", f"{GAIA},350733750", "TIC 350733750"),
         ("tic", "TIC 278540265", "TIC 278540265"),
