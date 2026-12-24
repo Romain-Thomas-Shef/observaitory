@@ -3,6 +3,7 @@ import Figure from "../../components/Figure.astro";
 import Notice from "../../components/Notice.astro";
 import Share from "../../components/Share.astro";
 import Page from "../../layouts/Page.astro";
+import { addressOf } from "../../lib/address";
 import { embed } from "../../lib/embed";
 import { dataKind } from "../../lib/data";
 import { formatCount, formatDate } from "../../lib/overview";
@@ -131,7 +132,7 @@ const inline = example ? sky : null;
     )}
   </div>
 
-  <script type="application/json" id="sky-data" set:html={embed({ inline })} />
+  <script type="application/json" id="sky-data" set:html={embed({ inline, address: addressOf("/data/sky/sky.json", sky) })} />
 </Page>
 
 <script>
@@ -160,9 +161,9 @@ const inline = example ? sky : null;
     t.replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]!);
 
   async function load(): Promise<Sky | null> {
-    const { inline } = JSON.parse($("sky-data").textContent!);
+    const { inline, address } = JSON.parse($("sky-data").textContent!);
     if (inline) return inline;
-    return fetch("/data/sky/sky.json").then((r) => (r.ok ? r.json() : null), () => null);
+    return fetch(address).then((r) => (r.ok ? r.json() : null), () => null);
   }
 
   load().then((data) => {
