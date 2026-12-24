@@ -16,7 +16,7 @@ const example = dataKind === "example";
 const [first, ...next] = sky.named.slice(0, 3).map(([name, count]) => `${name} (${formatCount(count)})`);
 const facts = [
   [formatCount(sky.objects.length), "objects studied one by one"],
-  [formatCount(sky.batch.length), "objects from lists"],
+  [formatCount(sky.batch.length), "objects in batch submissions"],
   [`${Math.round((100 * sky.placed) / sky.total)}%`, "of contributions are on the map"],
   [formatCount(sky.named.length), "catalogues used"],
 ] as const;
@@ -68,7 +68,7 @@ const inline = example ? sky : null;
           </span>
           {sky.batch.length > 0 && (
             <button type="button" data-batch aria-pressed="true">
-              Objects from lists
+              Batch submissions
             </button>
           )}
         </div>
@@ -93,7 +93,7 @@ const inline = example ? sky : null;
         <p class="onpage" id="onpage" aria-live="polite"></p>
         <div id="tip" role="tooltip"></div>
       </div>
-      All-sky map in galactic coordinates. Small, faint points are objects from lists; the others are larger when they have more contributions. The dashed line is the ecliptic. Data up to {formatDate(sky.until)}.
+      All-sky map in galactic coordinates. Small, faint points are objects in batch submissions; the others are larger when they have more contributions. The dashed line is the ecliptic. Data up to {formatDate(sky.until)}.
     </Figure>
   </div>
 
@@ -108,7 +108,7 @@ const inline = example ? sky : null;
       objects, such as asteroids and comets, are left out, as they have no fixed place on the sky, and the {Math.round((100 * sky.placed) / sky.total)}% above does not count them.
     </p>
     <p>
-      <b>The points.</b> Small, faint points are objects from lists, that is, contributions on many objects at once. The others have
+      <b>The points.</b> Small, faint points are objects in batch submissions, that is, contributions on many objects at once. The others have
       contributions of their own: the more they have, follow-ups included, the larger the point. The numbers beside the colours count both kinds of point.
       Colours show the platform's category, or the catalogue of the object's name ("None" if we can read no name).
     </p>
@@ -173,7 +173,7 @@ const inline = example ? sky : null;
     /** What is chosen in the legend, and what then shows on the map. */
     let group: Group | null = null;
     let shown = selection;
-    const groupName = () => (group === "lists" ? "Objects from lists" : (colour === "category" ? data.categories : data.catalogues)[group!]);
+    const groupName = () => (group === "lists" ? "Batch submissions" : (colour === "category" ? data.categories : data.catalogues)[group!]);
     let chosen: number | null = null; // an object, or -1 - i for the ith batch object
     let points: [number, number, number][] = [];
     const fill = (o: Sky["objects"][number] | Sky["batch"][number]) =>
@@ -286,7 +286,7 @@ const inline = example ? sky : null;
       const focus = (document.activeElement as HTMLElement | null)?.dataset.group;
       legend.innerHTML =
         named.map((n, i) => (count.has(i) ? entry(i, `<i style="background:${swatch(i)}"></i>${esc(n)} ${number(count.get(i)!)}`) : "")).join("") +
-        (batchShown && selection.batch.length ? entry("lists", "Small points: objects from lists") : "") +
+        (batchShown && selection.batch.length ? entry("lists", "Small points: batch submissions") : "") +
         `<span><b class="e"></b>Ecliptic</span>`;
       // The legend is written again at each drawing: keep the keyboard where it was.
       if (focus) legend.querySelector<HTMLElement>(`[data-group="${focus}"]`)?.focus({ preventScroll: true });
@@ -323,7 +323,7 @@ const inline = example ? sky : null;
         tip.innerHTML = `<b>${name}</b><small>l ${o[3].toFixed(1)}°, b ${o[4].toFixed(1)}° · ${place(o[1], o[2])}</small>${plural(o[8].length, "contribution")} · ${esc(data!.categories[o[5]])}<small>${short(data!.rows[o[8][0]][0])}</small>`;
       } else {
         const b = data!.batch[-1 - i];
-        tip.innerHTML = `<b>${b[7] ? esc(b[7]) : "Object from a list"}</b><small>l ${b[2].toFixed(1)}°, b ${b[3].toFixed(1)}° · ${place(b[0], b[1])}</small>${esc(data!.categories[b[5]])}<small>${short(data!.rows[b[4]][0])}</small>`;
+        tip.innerHTML = `<b>${b[7] ? esc(b[7]) : "Object in a batch submission"}</b><small>l ${b[2].toFixed(1)}°, b ${b[3].toFixed(1)}° · ${place(b[0], b[1])}</small>${esc(data!.categories[b[5]])}<small>${short(data!.rows[b[4]][0])}</small>`;
       }
       tip.style.display = "block";
       const w = tip.offsetWidth;
@@ -348,7 +348,7 @@ const inline = example ? sky : null;
       const under = (k: number) => listed.has(data!.rows[k][4]);
       const lines = all.filter((k) => !under(k)).flatMap((k) => [k, ...all.filter((f) => data!.rows[f][4] === k).reverse()]);
       const followUps = all.filter((k) => data!.rows[k][4] !== -1).length;
-      const heading = name ? esc(name) : i >= 0 ? place(ra, dec) : "An object from a list";
+      const heading = name ? esc(name) : i >= 0 ? place(ra, dec) : "An object in a batch submission";
       const simbad = `https://simbad.cds.unistra.fr/simbad/sim-coo?Coord=${ra}+${dec}&Radius=1&Radius.unit=arcmin`;
       // The search does not hold the names that only lists give.
       const search = name && i >= 0 ? `<a href="/search/#q=${encodeURIComponent(name)}">In the search</a>` : "";
@@ -420,8 +420,8 @@ const inline = example ? sky : null;
       if (line.hidden) return;
       const what = view === "more" ? " with more than one contribution" : view === "latest" ? ` added on ${formatDate(day!)}` : "";
       const name = group === null ? "" : `${groupName()}: `;
-      const from = batch.length ? `, and ${batch.length.toLocaleString("en-GB")} from lists` : "";
-      line.textContent = group === "lists" ? `${name}${plural(batch.length, "object")}${what}.` : !objects.length && batch.length ? `${name}${plural(batch.length, "object")} from lists${what}.` : `${name}${plural(objects.length, "object")}${what}${from}.`;
+      const from = batch.length ? `, and ${batch.length.toLocaleString("en-GB")} in batch submissions` : "";
+      line.textContent = group === "lists" ? `${name}${plural(batch.length, "object")}${what}.` : !objects.length && batch.length ? `${name}${plural(batch.length, "object")} in batch submissions${what}.` : `${name}${plural(objects.length, "object")}${what}${from}.`;
       const views = { all: "", more: "More than one contribution", latest: "Latest additions" };
       const heading = group === null ? views[view] : view === "all" ? groupName() : `${groupName()}: ${views[view].toLowerCase()}`;
       const put = (hint: string, items: string[], total: number) => {
