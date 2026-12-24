@@ -1,11 +1,13 @@
 ---
+import { fresh } from "../lib/fresh";
+
 /** A small menu to share the page. Plain links only: no script or tracker from any network. */
 interface Props {
   /** The text of the post; the page's address is added to it. */
   text: string;
 }
 const { text } = Astro.props;
-const url = new URL(Astro.url.pathname, Astro.site).href;
+const url = fresh(new URL(Astro.url.pathname, Astro.site).href, process.env.GITHUB_SHA);
 const [t, u, both] = [text, url, `${text}\n${url}`].map(encodeURIComponent);
 const links = [
   ["X", `https://x.com/intent/post?text=${t}&url=${u}`],
