@@ -143,11 +143,14 @@ export function excerpt(html: string): string {
   return first ? first[0] : withoutFigures(html).trim();
 }
 
-/** The figures a note can ask for (spec.md §8.5), with a line of its own: `::: figure <name>`. */
+/** The figures a note can ask for (spec.md §8.5), with a line of its own: `::: figure <name>`, or `::: figure <name> until <YYYY-MM-DD>`. */
 export const FIGURES = ["unique-contributions"] as const;
 export type FigureName = (typeof FIGURES)[number];
 /** The marker as Markdown writes it: a paragraph of its own. */
-const MARKER = /<p>:::\s*figure\s+([a-z0-9-]+)\s*<\/p>/g;
+const MARKER = /<p>:::\s*figure\s+([a-z0-9-]+)(?:\s+until\s+(\d{4}-\d{2}-\d{2}))?\s*<\/p>/g;
+
+/** What the weekly draft leaves for its author (pipeline/weekly.py); a published note has none. */
+export const TO_WRITE = "TO WRITE";
 
 /** The figures a note asks for, in order. Unknown names stop the build, with the note's name. */
 export function figuresOf(html: string, id = "note"): FigureName[] {
@@ -159,12 +162,12 @@ export function figuresOf(html: string, id = "note"): FigureName[] {
 }
 
 /** A note's text cut at its figures: text, figure, text… */
-export function noteParts(html: string): ({ html: string } | { figure: FigureName })[] {
-  const parts: ({ html: string } | { figure: FigureName })[] = [];
+export function noteParts(html: string): ({ html: string } | { figure: FigureName; until?: string })[] {
+  const parts: ({ html: string } | { figure: FigureName; until?: string })[] = [];
   let at = 0;
   for (const m of html.matchAll(MARKER)) {
     if (m.index > at) parts.push({ html: html.slice(at, m.index) });
-    parts.push({ figure: m[1] as FigureName });
+    parts.push({ figure: m[1] as FigureName, ...(m[2] ? { until: m[2] } : {}) });
     at = m.index + m[0].length;
   }
   if (at < html.length) parts.push({ html: html.slice(at) });
@@ -175,7 +178,7 @@ export function noteParts(html: string): ({ html: string } | { figure: FigureNam
 export const withoutFigures = (html: string, instead = ""): string => html.replace(MARKER, instead);
 
 /**
- * A daily series up to the note's day, so a figure keeps showing what the note was written about
+ * A daily series up to the note's day, or the earlier one it asks for, so a figure keeps showing what the note was written about
  * (spec.md §8.5). Days are ISO dates, in order.
  */
 export function upToNote(dates: string[], values: number[], noteDate: string): { dates: string[]; values: number[] } {

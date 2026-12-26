@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
+import { readdirSync, readFileSync } from "node:fs";
 import { test } from "node:test";
-import { atomFeed, cardTitle, excerpt, figuresOf, firstSentence, noteParts, readNote, sortNotes, stamp, upToNote } from "./controlroom.ts";
+import { atomFeed, cardTitle, excerpt, figuresOf, firstSentence, noteParts, readNote, sortNotes, stamp, TO_WRITE, upToNote } from "./controlroom.ts";
 
 const file = "/x/site/src/control-room/2026-12-22-looking-at-oddsky.md";
 
@@ -107,4 +108,17 @@ test("a note's figure stops at the note's day", () => {
   const dates = ["2026-12-20", "2026-12-21", "2026-12-22", "2026-12-23"];
   assert.deepEqual(upToNote(dates, [1, 2, 3, 4], "2026-12-22T12:01:00.000Z"), { dates: dates.slice(0, 3), values: [1, 2, 3] });
   assert.deepEqual(upToNote(dates.slice(0, 2), [1, 2], "2026-12-22T12:01:00.000Z").values, [1, 2]);
+});
+
+test("a figure can stop at an earlier day than the note's", () => {
+  const html = "<p>::: figure unique-contributions until 2026-12-20</p>";
+  assert.deepEqual(noteParts(html), [{ figure: "unique-contributions", until: "2026-12-20" }]);
+  assert.deepEqual(figuresOf(html), ["unique-contributions"]);
+  assert.equal(firstSentence(`${html}<p>One.</p>`), "One.");
+});
+
+test("no note is left unfinished", () => {
+  const folder = new URL("../control-room/", import.meta.url);
+  for (const name of readdirSync(folder).filter((n) => n.endsWith(".md")))
+    assert.ok(!readFileSync(new URL(name, folder), "utf-8").includes(TO_WRITE), `${name} still has a "${TO_WRITE}" line`);
 });
