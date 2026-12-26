@@ -76,6 +76,12 @@
   title: Gemini 4 Neon released
   url: https://blog.google/innovation-and-ai/models-and-research/gemini-models/introducing-gemini-4-neon/
 
+- date: 2026-12-21
+  kind: model
+  weights: closed
+  title: Claude Opus 5.6 and Sonnet 5.6
+  url: https://claude.com/changelog/claude-opus-5-6-and-sonnet-5-6
+
 # Releases of open-weight models: the day the weights could be downloaded (spec §5.5). Checked on 2026-12-21.
 
 - date: 2026-07-27
