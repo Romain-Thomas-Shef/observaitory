@@ -159,6 +159,11 @@ def draft(
         f"{TO_WRITE}: the week's articles on AI and science, one per line, with no summary: "
         "`- [title](link), by its authors`. Remove this line if none.",
         "",
+        "## Other reads",
+        "",
+        f"{TO_WRITE}: what is worth reading but is not news of the week, in the same form. "
+        "Remove this part if none.",
+        "",
     ]
     lines += [
         "## On the observAItory",

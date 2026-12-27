@@ -61,9 +61,10 @@ def test_a_draft_has_the_week_s_numbers_and_leaves_the_words() -> None:
     # 220 + 70 this week; 140 + 40 the week before; 40 + 180 + 290 in all.
     assert "[290 unique contributions](/), up 61% from the week before, for a total of 510." in text
     assert "\n\n::: figure largest-platforms until 2026-01-18\n\n" in text
-    assert text.count("TO WRITE") == 5
+    assert text.count("TO WRITE") == 6
     # With no AI event, the section still asks for the week's articles.
     assert "## AI and science in the news\n\nTO WRITE: the week's articles" in text
+    assert "\n\n## Other reads\n\nTO WRITE: " in text
 
 
 def test_an_earlier_week_and_no_author() -> None:
