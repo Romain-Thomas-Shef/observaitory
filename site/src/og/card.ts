@@ -16,10 +16,10 @@ import {
   contributionColour, contributionsOn,
   project,
   SEQUENCE_BINS,
-  SKY_BATCH,
   SKY_R,
   skyGrid,
   skyOutline,
+  skyRadius,
 } from "../lib/figures";
 import type { Strip } from "../lib/oeis";
 import type { Sky } from "../lib/sky";
@@ -196,10 +196,8 @@ function titleText(text: string, size: number, spacing = 0): string {
 function observationCard(title: string[], value: number, text: string[], until: string, figure: string): string {
   const lines = (parts: string[], y: number, step: number, size: number, spacing = 0) =>
     parts.map((t, i) => `<tspan x="${PAD}" y="${y + i * step}">${titleText(t, size, spacing)}</tspan>`).join("");
-  // Three lines of title leave less room above the number.
-  const [first, step] = title.length > 2 ? [204, 50] : [216, 56];
   const body = `
-  <text font-family="${HEAD}" font-size="50" letter-spacing="-1.5" fill="${tokens.text}">${lines(title, first, step, 50, -1.5)}</text>
+  <text font-family="${HEAD}" font-size="50" letter-spacing="-1.5" fill="${tokens.text}">${lines(title, 216, 56, 50, -1.5)}</text>
   <text x="${PAD - 2}" y="420" font-family="${HEAD}" font-weight="700" font-size="84" letter-spacing="-3" fill="${tokens.gold}">${formatCount(value)}</text>
   <text font-family="${HEAD}" font-size="26" fill="${tokens.ink}">${lines(text, 458, 32, 26)}</text>
   ${figure}`;
@@ -240,23 +238,29 @@ export function oeisCard(strip: Strip): string {
   return observationCard(["OEIS sequences,", "by block"], strip.sequences, ["sequences with", "AI-assisted work"], strip.until, figure);
 }
 
-/** All that is on the map as the page opens, drawn in the map's own units. */
+/** All that is on the map as the page opens, drawn in the map's own units. No number, unlike the
+ * other observations: the map and its title take the room. */
 export function skyCard(sky: Sky): string {
+  const map = { x: W - PAD - 740, y: 137, w: 740, h: 370 };
   const dot = (l: number, b: number, r: number, look: string) => {
     const [x, y] = project(l, b);
     return `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${r}" ${look}/>`;
   };
   const faint = `fill="none" stroke="${tokens.ink}" stroke-opacity="0.2"`;
-  const objects = [...sky.objects].sort((a, b) => a[7] - b[7]);
-  const figure = `<g transform="translate(${FIGURE.x + FIGURE.w / 2} ${FIGURE.y + FIGURE.h / 2}) scale(${(FIGURE.w / (4 * SKY_R)).toFixed(4)})">
+  const objects = [...sky.objects].sort((a, b) => a[8].length - b[8].length);
+  const figure = `<g transform="translate(${map.x + map.w / 2} ${map.y + map.h / 2}) scale(${(map.w / (4 * SKY_R)).toFixed(4)})">
     <path d="${skyOutline()}" fill="${tokens.paper}" stroke="${tokens.ink}" stroke-opacity="0.35"/>
     ${skyGrid().map((d) => `<path d="${d}" ${faint} stroke-width="0.6"/>`).join("")}
-    ${sky.batch.map((b) => dot(b[2], b[3], 1.3, paint(SKY_BATCH))).join("")}
-    ${objects.map((o) => dot(o[3], o[4], o[7] >= 4 ? 3.6 : o[7] >= 2 ? 2.9 : 2.3, paint(categoryColour(sky.categories, o[5])))).join("")}
+    ${sky.batch.map((b) => dot(b[2], b[3], 1.3, `${paint(categoryColour(sky.categories, b[5]))} opacity="0.6"`)).join("")}
+    ${objects.map((o) => dot(o[3], o[4], skyRadius(o[8].length), paint(categoryColour(sky.categories, o[5])))).join("")}
     <path d="${eclipticLine()}" fill="none" stroke="${tokens.text}" stroke-width="1.6" stroke-dasharray="5 3" stroke-opacity="0.9"/>
   </g>`;
-  const count = sky.objects.length + sky.batch.length;
-  return observationCard(["The sky of", "AI-assisted", "astronomy"], count, ["points on the map"], sky.until, figure);
+  const title = ["The sky of", "AI-assisted", "astronomy"]
+    .map((t, i) => `<tspan x="${PAD}" y="${276 + i * 66}">${t}</tspan>`)
+    .join("");
+  const body = `<text font-family="${HEAD}" font-size="62" letter-spacing="-2" fill="${tokens.text}">${title}</text>
+  ${figure}`;
+  return frame("OBSERVATIONS", `DATA UP TO ${shortDate(sky.until)}`, body);
 }
 
 /** The lines by company, every platform together, as when the page opens. */

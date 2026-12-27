@@ -1,0 +1,74 @@
+{
+  "fetched_at": "2026-12-27T07:09:10+00:00",
+  "until": "2026-12-26",
+  "returns": [
+    {
+      "from": 1,
+      "to": 4,
+      "back": 935,
+      "of": 1879
+    },
+    {
+      "from": 5,
+      "to": 8,
+      "back": 607,
+      "of": 1791
+    },
+    {
+      "from": 9,
+      "to": 12,
+      "back": 502,
+      "of": 1703
+    },
+    {
+      "from": 13,
+      "to": 16,
+      "back": 392,
+      "of": 1594
+    },
+    {
+      "from": 17,
+      "to": 20,
+      "back": 253,
+      "of": 1381
+    },
+    {
+      "from": 21,
+      "to": 24,
+      "back": 125,
+      "of": 1056
+    },
+    {
+      "from": 25,
+      "to": 28,
+      "back": 77,
+      "of": 620
+    }
+  ],
+  "groups": [
+    {
+      "from": 1,
+      "to": 1,
+      "submitters": 546,
+      "contributions": 546
+    },
+    {
+      "from": 2,
+      "to": 5,
+      "submitters": 603,
+      "contributions": 1866
+    },
+    {
+      "from": 6,
+      "to": 20,
+      "submitters": 431,
+      "contributions": 4676
+    },
+    {
+      "from": 21,
+      "to": null,
+      "submitters": 443,
+      "contributions": 87385
+    }
+  ]
+}

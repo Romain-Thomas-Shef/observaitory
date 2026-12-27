@@ -44,6 +44,8 @@ _CATALOGUE = [
     ("PSR", r"PSR\b"),
     ("Fermi", r"[34]FG[LH]\b"),
     ("VLASS", r"VLASS"),
+    ("RACS", r"RACS\b"),
+    ("eRASS", r"\d?eRASS"),
     ("LAMOST", r"LAMOST"),
     ("TYC", r"TYC\b"),
     ("Gliese", r"(?:GJ|Gl|Gliese)\b"),
@@ -83,6 +85,17 @@ def catalogue(identifier: str) -> str:
     """The catalogue an identifier comes from, or "Other"."""
     text = identifier.strip()
     return next((name for name, start in _CATALOGUE if re.match(start, text, re.I)), "Other")
+
+
+def label(identifier: str | None) -> str | None:
+    """An object's name as shown: its first name, without the remarks a source adds in brackets
+    or after a semicolon. A reference to a pull request names no object."""
+    if identifier is None:
+        return None
+    text = re.sub(r"^Lead:\s*", "", identifier.strip())
+    if re.match(r"Skydex PR\b", text):
+        return None
+    return re.split(r"\s=\s|\s\(|;", text)[0].strip() or text
 
 
 def catalogues_named(identifiers: Iterable[str]) -> set[str]:
@@ -273,17 +286,22 @@ def files(
             record = by_id[record.parent_id]
         return by_id.get(first_of.get(record.record_id, record.record_id), record)
 
-    def placed(record: Record) -> tuple[list[tuple[str | None, float, float]], list[list[float]]]:
+    def placed(
+        record: Record,
+    ) -> tuple[list[tuple[str | None, float, float]], list[tuple[str | None, float, float]]]:
         """Its objects and its batch's, from the first of its postings that has any."""
         for posting in [record, *copies.get(record.record_id, [])]:
             if (found := objects(posting)) or posting.objects:
-                return found, posting.objects
+                names = posting.object_names or [None] * len(posting.objects)
+                return found, [
+                    (name, *where) for name, where in zip(names, posting.objects, strict=True)
+                ]
         return [], []
 
     keys = [key for key in sources if any(r.source == key for r in docs)]
     sky = _Sky()
     rows: list[list[Any]] = []
-    batch: list[tuple[float, float, str]] = []
+    batch: list[tuple[str | None, float, float, str, str]] = []
     of_result: dict[str, list[_Object]] = {}
     row_of: dict[str, int] = {}
     total = 0
@@ -316,7 +334,7 @@ def files(
             of_result[root.record_id] = found
             if members:
                 row_of[root.record_id] = -1
-                batch.extend((ra, dec, root.record_id) for ra, dec in members)
+                batch.extend((*member, root.record_id, category or "None") for member in members)
         found = of_result.get(root.record_id, [])
         own: list[_Object] = []
         if not found and record.kind == "follow_up" and record.position:
@@ -345,18 +363,21 @@ def files(
             row[4] = row_of.get(row[4], -2)
 
     used = Counter(o.catalogues.most_common(1)[0][0] for o in sky.objects if o.catalogues)
+    used.update(catalogue(name) for name, *_ in batch if name)
     named = [c for c, _ in used.most_common() if c not in ("Other", "None")][:CATALOGUES]
     catalogue_list = [*named, "Other", "None"]
-    category_list = [*categories, "None"]
+    category_list = [*sorted(categories), "None"]  # an order that does not change with the data
+
+    def listed(name: str) -> int:
+        return catalogue_list.index(name if name in catalogue_list else "Other")
 
     def catalogue_of(o: _Object) -> int:
-        main = o.catalogues.most_common(1)[0][0] if o.catalogues else "None"
-        return catalogue_list.index(main if main in catalogue_list else "Other")
+        return listed(o.catalogues.most_common(1)[0][0] if o.catalogues else "None")
 
     def point(o: _Object) -> list[Any]:
         category = o.categories.most_common(1)[0][0]
         where = [round(o.ra, 4), round(o.dec, 4), *(round(x, 3) for x in galactic(o.ra, o.dec))]
-        return [o.name, *where, category_list.index(category), catalogue_of(o), o.results,
+        return [label(o.name), *where, category_list.index(category), catalogue_of(o), o.results,
                 sorted(o.rows)]  # fmt: skip
 
     return {
@@ -378,8 +399,11 @@ def files(
                     round(dec, 4),
                     *(round(x, 3) for x in galactic(ra, dec)),
                     row_of[rid],
+                    category_list.index(category),
+                    listed(catalogue(name) if name else "None"),
+                    label(name),
                 ]
-                for ra, dec, rid in batch
+                for name, ra, dec, rid, category in batch
             ],
         }
     }

@@ -95,29 +95,40 @@ class Repository:
             ).stdout
         return added_by(log)
 
-    def texts(self, folder: str, *more: str) -> dict[str, str]:
-        """Return the Markdown files in the folders, by path in the repository, as they are now.
+    def texts(self, *patterns: str) -> dict[str, str]:
+        """Return the files that match any of the patterns, by path in the repository.
 
-        Read from a clone without history: one download, instead of a request for each file.
+        Patterns are those of `.gitignore`: "/docs/*.md" is the Markdown files directly in docs.
+        Read from a clone without history that holds only these files: one download, instead of a
+        request for each file.
         """
         with tempfile.TemporaryDirectory() as clone:
-            git = ["git", "-c", f"http.userAgent={USER_AGENT}"]
-            subprocess.run(
-                [*git, "clone", "--quiet", "--filter=blob:none", "--depth=1", "--sparse"]
-                + [f"{SITE}/{self.name}.git", clone],
-                check=True,
-                timeout=600,
-            )
-            subprocess.run(
-                [*git, "-C", clone, "sparse-checkout", "set", folder, *more],
-                check=True,
-                timeout=600,
-            )
+            git = ["git", "-c", f"http.userAgent={USER_AGENT}", "-C", clone]
+            url = f"{SITE}/{self.name}.git"
+            for command in (
+                ["init", "--quiet"],
+                ["remote", "add", "origin", url],
+                # Files are fetched at the checkout, together, and only those that match.
+                ["config", "remote.origin.promisor", "true"],
+                ["config", "remote.origin.partialclonefilter", "blob:none"],
+                ["fetch", "--quiet", "--depth=1", "--filter=blob:none", "origin", self.commit],
+                ["sparse-checkout", "set", "--no-cone", "--stdin"],
+                ["checkout", "--quiet", self.commit],
+            ):
+                subprocess.run(
+                    [*git, *command],
+                    check=True,
+                    timeout=600,
+                    text=True,
+                    input="\n".join(patterns) if "--stdin" in command else None,
+                )
             root = Path(clone)
             return {
                 path.relative_to(root).as_posix(): path.read_text("utf-8", errors="replace")
-                for path in (root / folder).rglob("*.md")
-                if path.is_file() and not path.is_symlink()
+                for path in root.rglob("*")
+                if path.is_file()
+                and not path.is_symlink()
+                and path.relative_to(root).parts[0] != ".git"
             }
 
     def history(self, path: str) -> list[tuple[str, datetime]]:

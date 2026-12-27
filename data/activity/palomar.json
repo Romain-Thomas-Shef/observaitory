@@ -1,0 +1,116 @@
+{
+  "fetched_at": "2026-12-27T07:09:10+00:00",
+  "until": "2026-12-26",
+  "returns": [
+    {
+      "from": 1,
+      "to": 4,
+      "back": 231,
+      "of": 798
+    },
+    {
+      "from": 5,
+      "to": 8,
+      "back": 96,
+      "of": 643
+    },
+    {
+      "from": 9,
+      "to": 12,
+      "back": 81,
+      "of": 571
+    },
+    {
+      "from": 13,
+      "to": 16,
+      "back": 76,
+      "of": 524
+    },
+    {
+      "from": 17,
+      "to": 20,
+      "back": 54,
+      "of": 481
+    },
+    {
+      "from": 21,
+      "to": 24,
+      "back": 43,
+      "of": 405
+    },
+    {
+      "from": 25,
+      "to": 28,
+      "back": 35,
+      "of": 376
+    },
+    {
+      "from": 29,
+      "to": 32,
+      "back": 33,
+      "of": 313
+    },
+    {
+      "from": 33,
+      "to": 36,
+      "back": 33,
+      "of": 295
+    },
+    {
+      "from": 37,
+      "to": 40,
+      "back": 27,
+      "of": 286
+    },
+    {
+      "from": 41,
+      "to": 44,
+      "back": 36,
+      "of": 272
+    },
+    {
+      "from": 45,
+      "to": 48,
+      "back": 26,
+      "of": 259
+    },
+    {
+      "from": 49,
+      "to": 52,
+      "back": 17,
+      "of": 245
+    },
+    {
+      "from": 53,
+      "to": 56,
+      "back": 20,
+      "of": 228
+    }
+  ],
+  "groups": [
+    {
+      "from": 1,
+      "to": 1,
+      "submitters": 404,
+      "contributions": 404
+    },
+    {
+      "from": 2,
+      "to": 5,
+      "submitters": 298,
+      "contributions": 857
+    },
+    {
+      "from": 6,
+      "to": 20,
+      "submitters": 138,
+      "contributions": 1430
+    },
+    {
+      "from": 21,
+      "to": null,
+      "submitters": 38,
+      "contributions": 1986
+    }
+  ]
+}

@@ -11,6 +11,7 @@ from pipeline.sky import (
     files,
     gaia,
     galactic,
+    label,
     named_positions,
     objects,
     separation,
@@ -64,9 +65,26 @@ def test_galactic_centre() -> None:
 
 def test_catalogues() -> None:
     names = ["Gaia DR3 1", "TIC 2", "WISEA J0126", "CWISE J1", "2MASS J0", "M 31", "NGC 1275"]
+    names += ["RACS-MID1 J035919.9-482405", "1eRASS J063153.4-471955"]
     assert [catalogue(n) for n in names] == [
-        "Gaia", "TIC", "WISE", "WISE", "2MASS", "Other", "NGC / IC",
+        "Gaia", "TIC", "WISE", "WISE", "2MASS", "Other", "NGC / IC", "RACS", "eRASS",
     ]  # fmt: skip
+
+
+@pytest.mark.parametrize(
+    ("identifier", "name"),
+    [
+        ("K2-18 b", "K2-18 b"),
+        ("[KRL2007b] 324", "[KRL2007b] 324"),
+        ("NOVEL_GALAH_S01 (refuted peak RA=243.524 Dec=-25.767)", "NOVEL_GALAH_S01"),
+        ("X Persei = 4U 0352+309 = HD 24534", "X Persei"),
+        ("Lead: NSC DR2 171097_14937 (Gaia DR3 6083502733038669056)", "NSC DR2 171097_14937"),
+        ("Skydex PR 532 (Roman J100000.94+023101.1), PR 533", None),
+        (None, None),
+    ],
+)
+def test_names_are_shown_without_remarks(identifier: str | None, name: str | None) -> None:
+    assert label(identifier) == name
 
 
 def test_every_catalogue_named_by_a_contribution() -> None:
@@ -127,6 +145,7 @@ def test_the_sky_file(tmp_path: Path) -> None:
             "batch",
             batch_size=2,
             objects=[[1.0, 1.0], [2.0, 2.0]],
+            object_names=["TIC 7 (tier A)", None],
             subfield="Galaxies",
             published_at=utc(2),
         ),  # fmt: skip
@@ -151,7 +170,7 @@ def test_the_sky_file(tmp_path: Path) -> None:
     # is not on the map.
     assert (sky["results"], sky["naming"]) == (5, 4)
     assert sky["named"] == [("TIC", 2), ("Gaia", 1), ("WISE", 1)]
-    assert sky["categories"] == ["Stars", "Galaxies", "None"]
+    assert sky["categories"] == ["Galaxies", "Stars", "None"]
     ((name, ra, dec, _, _, category, catalogue_, results, rows),) = sky["objects"]
     assert (name, ra, dec, results) == ("TIC 1", 10.0, 20.0, 2)
     # The follow-up is listed with its result's object, and does not add to its size.
@@ -160,7 +179,26 @@ def test_the_sky_file(tmp_path: Path) -> None:
     assert [row[4] for row in sky["rows"]] == [3, -1, -1, -1]
     assert sky["categories"][category] == "Stars"
     assert sky["catalogues"][catalogue_] in ("TIC", "Gaia")
-    assert [b[:2] + b[4:] for b in sky["batch"]] == [[1.0, 1.0, 2], [2.0, 2.0, 2]]
+    # Each batch object ends with its batch's row and category, its own catalogue and its name.
+    tic, none = (sky["catalogues"].index(name) for name in ("TIC", "None"))
+    assert [b[:2] + b[4:] for b in sky["batch"]] == [
+        [1.0, 1.0, 2, 0, tic, "TIC 7"],
+        [2.0, 2.0, 2, 0, none, None],
+    ]
+
+
+def test_a_batch_without_names_and_a_catalogue_only_lists_use(tmp_path: Path) -> None:
+    named = {"objects": [[1.0, 1.0]], "object_names": ["FASHI J0004"], "batch_size": 1}
+    records = [
+        at("skydex", "a", **named),
+        at("skydex", "b", objects=[[2.0, 2.0]], batch_size=1),
+    ]
+    sky = files(sources(tmp_path, SKYDEX), records, [], utc(20).date())["sky.json"]
+    assert sky["catalogues"] == ["FASHI", "Other", "None"]
+    assert sorted((b[0], b[6], b[7]) for b in sky["batch"]) == [
+        (1.0, 0, "FASHI J0004"),
+        (2.0, 2, None),
+    ]
 
 
 def test_a_follow_up_whose_result_is_missing_is_still_one(tmp_path: Path) -> None:
