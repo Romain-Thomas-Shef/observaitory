@@ -20,7 +20,6 @@ from pipeline.store import load_runs, load_state
 REPOSITORY = Path(__file__).resolve().parent.parent
 NOTES = REPOSITORY / "site" / "src" / "control-room"
 TO_WRITE = "TO WRITE"
-MOST_ACTIVE = 3  # platforms named
 WEEK = timedelta(days=7)
 
 
@@ -126,12 +125,6 @@ def draft(
     people = new_contributors(list(source_pages.values()), monday)
     people_before = new_contributors(list(source_pages.values()), monday - WEEK)
 
-    active = sorted(
-        ((week(s["cumulative"], monday), s) for s in data["sources"]), key=lambda row: -row[0]
-    )
-    names = [f"[{s['name']}](/platforms/{s['key']}/)" for new, s in active[:MOST_ACTIVE] if new > 0]
-    platforms = " and ".join(filter(None, [", ".join(names[:-1]), *names[-1:]]))
-
     news = events_of(events, monday)
     lines = [
         "---",
@@ -153,12 +146,9 @@ def draft(
         f"[{unique:,} unique contributions](/){change(unique, unique_before)}, "
         f"for a total of {total:,}. They also gained "
         f"[{people:,} contributors](/observations/submitters/){change(people, people_before)}, "
-        "counting someone once on each platform."
-        + (f" The most active: {platforms}." if platforms else ""),
+        "counting someone once on each platform.",
         "",
-        f"{TO_WRITE}: a figure of what stood out. Either a picture, "
-        "`![what it shows](its address)`, "
-        f"or one drawn from the data, `::: figure unique-contributions until {sunday}`.",
+        f"::: figure largest-platforms until {sunday}",
         "",
     ]
     if news:

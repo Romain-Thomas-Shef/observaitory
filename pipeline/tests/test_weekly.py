@@ -60,11 +60,8 @@ def test_a_draft_has_the_week_s_numbers_and_leaves_the_words() -> None:
     assert 'author: "@someone"' in text
     # 220 + 70 this week; 140 + 40 the week before; 40 + 180 + 290 in all.
     assert "[290 unique contributions](/), up 61% from the week before, for a total of 510." in text
-    assert "The most active: [Old](/platforms/old/) and [Young](/platforms/young/)." in text
-    assert "TO WRITE: a figure" in text
-    assert "`::: figure unique-contributions until 2026-01-18`" in text
-    assert "\n::: figure" not in text  # offered, not drawn
-    assert text.count("TO WRITE") == 5
+    assert "\n\n::: figure largest-platforms until 2026-01-18\n\n" in text
+    assert text.count("TO WRITE") == 4
     assert "In the news" not in text
 
 
