@@ -1,116 +1,116 @@
 {
-  "fetched_at": "2026-12-26T07:14:39+00:00",
-  "until": "2026-12-25",
+  "fetched_at": "2026-12-27T07:09:10+00:00",
+  "until": "2026-12-26",
   "returns": [
     {
       "from": 1,
       "to": 4,
-      "back": 516,
-      "of": 1561
+      "back": 544,
+      "of": 1659
     },
     {
       "from": 5,
       "to": 8,
-      "back": 263,
-      "of": 1225
+      "back": 280,
+      "of": 1315
     },
     {
       "from": 9,
       "to": 12,
-      "back": 169,
-      "of": 866
+      "back": 180,
+      "of": 956
     },
     {
       "from": 13,
       "to": 16,
-      "back": 130,
-      "of": 719
+      "back": 137,
+      "of": 753
     },
     {
       "from": 17,
       "to": 20,
-      "back": 117,
-      "of": 637
+      "back": 120,
+      "of": 646
     },
     {
       "from": 21,
       "to": 24,
-      "back": 78,
-      "of": 564
+      "back": 81,
+      "of": 583
     },
     {
       "from": 25,
       "to": 28,
-      "back": 58,
-      "of": 448
+      "back": 61,
+      "of": 468
     },
     {
       "from": 29,
       "to": 32,
-      "back": 69,
-      "of": 402
+      "back": 72,
+      "of": 410
     },
     {
       "from": 33,
       "to": 36,
-      "back": 55,
-      "of": 360
+      "back": 59,
+      "of": 368
     },
     {
       "from": 37,
       "to": 40,
       "back": 52,
-      "of": 330
+      "of": 334
     },
     {
       "from": 41,
       "to": 44,
-      "back": 42,
-      "of": 293
+      "back": 46,
+      "of": 311
     },
     {
       "from": 45,
       "to": 48,
       "back": 40,
-      "of": 269
+      "of": 270
     },
     {
       "from": 49,
       "to": 52,
-      "back": 37,
-      "of": 234
+      "back": 38,
+      "of": 243
     },
     {
       "from": 53,
       "to": 56,
-      "back": 29,
-      "of": 210
+      "back": 33,
+      "of": 221
     }
   ],
   "groups": [
     {
       "from": 1,
       "to": 1,
-      "submitters": 942,
-      "contributions": 942
+      "submitters": 983,
+      "contributions": 983
     },
     {
       "from": 2,
       "to": 5,
-      "submitters": 615,
-      "contributions": 1748
+      "submitters": 631,
+      "contributions": 1798
     },
     {
       "from": 6,
       "to": 20,
-      "submitters": 225,
-      "contributions": 2216
+      "submitters": 236,
+      "contributions": 2329
     },
     {
       "from": 21,
       "to": null,
-      "submitters": 85,
-      "contributions": 4920
+      "submitters": 93,
+      "contributions": 5479
     }
   ]
 }
