@@ -152,8 +152,6 @@ def draft(
         f"::: figure largest-platforms until {sunday}",
         "",
     ]
-    if models:
-        lines += ["## New models", "", *models, ""]
     lines += ["## Reads of the week", ""]
     if others:
         lines += [*others, ""]
@@ -167,6 +165,8 @@ def draft(
         "Remove this part if none.",
         "",
     ]
+    if models:
+        lines += ["## New models", "", *models, ""]
     lines += [
         "## On the observAItory",
         "",

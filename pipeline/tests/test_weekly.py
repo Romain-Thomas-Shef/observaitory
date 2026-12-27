@@ -105,8 +105,9 @@ def test_the_week_s_events() -> None:
     assert [e["title"] for e in events_of(events, MONDAY)] == ["E12", "E13", "E18"]
     text = draft(files(), events, MONDAY, NOW)
     models = "- 12 January: [E12](https://example.org/)\n- 13 January: [E13](https://example.org/)"
-    assert f"\n\n## New models\n\n{models}\n\n## Reads of the week\n\n" in text
+    assert f"\n\n## New models\n\n{models}\n\n## On the observAItory\n\n" in text
     assert "## Reads of the week\n\n- 18 January: [E18](https://example.org/)\n\nTO WRITE: " in text
+    assert text.index("## Other reads") < text.index("## New models")
 
 
 @pytest.mark.parametrize(
