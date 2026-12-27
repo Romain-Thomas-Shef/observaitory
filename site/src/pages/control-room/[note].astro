@@ -1,5 +1,6 @@
 ---
 import NoteFigure from "../../components/NoteFigure.astro";
+import NotePlatforms from "../../components/NotePlatforms.astro";
 import NoteText from "../../components/NoteText.astro";
 import Share from "../../components/Share.astro";
 import Page from "../../layouts/Page.astro";
@@ -33,7 +34,11 @@ const parts = noteParts(note.html).map((p) => ("figure" in p ? { ...p, number: +
       <Share text={`${note.title}, in the Control Room of the observAItory`} />
     </div>
     <div class="text">
-      {parts.map((p) => ("figure" in p ? <NoteFigure name={p.figure} number={p.number} date={note.date} until={p.until} /> : <NoteText html={p.html} />))}
+      {parts.map((p) => {
+        if (!("figure" in p)) return <NoteText html={p.html} />;
+        if (p.figure === "largest-platforms") return <NotePlatforms day={p.until ?? note.date} />;
+        return <NoteFigure name={p.figure} number={p.number} date={note.date} until={p.until} />;
+      })}
     </div>
 
     <nav aria-label="Other notes">

@@ -144,7 +144,7 @@ export function excerpt(html: string): string {
 }
 
 /** The figures a note can ask for (spec.md §8.5), with a line of its own: `::: figure <name>`, or `::: figure <name> until <YYYY-MM-DD>`. */
-export const FIGURES = ["unique-contributions"] as const;
+export const FIGURES = ["unique-contributions", "largest-platforms"] as const;
 export type FigureName = (typeof FIGURES)[number];
 /** The marker as Markdown writes it: a paragraph of its own. */
 const MARKER = /<p>:::\s*figure\s+([a-z0-9-]+)(?:\s+until\s+(\d{4}-\d{2}-\d{2}))?\s*<\/p>/g;
@@ -185,4 +185,26 @@ export function upToNote(dates: string[], values: number[], noteDate: string): {
   const day = noteDate.slice(0, 10);
   const n = dates.findLastIndex((d) => d <= day) + 1;
   return { dates: dates.slice(0, n), values: values.slice(0, n) };
+}
+
+/**
+ * The largest platforms at the end of `day`, or of the last day of data before it, with the change
+ * over the 7 days up to it (spec.md §8.5). Ranked as they were that day, so a note keeps its own.
+ */
+export function largestOn<S extends { cumulative: number[] }>(
+  dates: string[],
+  sources: S[],
+  day: string,
+  n: number,
+): { last: string; platforms: { source: S; total: number; change: number }[] } {
+  const at = dates.findLastIndex((d) => d <= day.slice(0, 10));
+  const platforms = sources
+    .map((source) => {
+      const total = source.cumulative[at] ?? 0;
+      return { source, total, change: total - (source.cumulative[at - 7] ?? 0) };
+    })
+    .filter((p) => p.total > 0)
+    .sort((a, b) => b.total - a.total)
+    .slice(0, n);
+  return { last: dates[at], platforms };
 }

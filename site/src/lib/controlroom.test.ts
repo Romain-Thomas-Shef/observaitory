@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { readdirSync, readFileSync } from "node:fs";
 import { test } from "node:test";
-import { atomFeed, cardTitle, excerpt, figuresOf, firstSentence, noteParts, readNote, sortNotes, stamp, TO_WRITE, upToNote } from "./controlroom.ts";
+import { atomFeed, cardTitle, excerpt, figuresOf, firstSentence, largestOn, noteParts, readNote, sortNotes, stamp, TO_WRITE, upToNote } from "./controlroom.ts";
 
 const file = "/x/site/src/control-room/2026-12-22-looking-at-oddsky.md";
 
@@ -121,4 +121,23 @@ test("no note is left unfinished", () => {
   const folder = new URL("../control-room/", import.meta.url);
   for (const name of readdirSync(folder).filter((n) => n.endsWith(".md")))
     assert.ok(!readFileSync(new URL(name, folder), "utf-8").includes(TO_WRITE), `${name} still has a "${TO_WRITE}" line`);
+});
+
+test("the largest platforms are those of the figure's day, with their change over 7 days", () => {
+  const dates = Array.from({ length: 10 }, (_, i) => `2026-12-${11 + i}`);
+  const sources = [
+    { name: "steady", cumulative: [10, 11, 12, 13, 14, 15, 16, 17, 18, 19] },
+    { name: "late", cumulative: [0, 0, 0, 0, 0, 0, 0, 0, 5, 900] },
+    { name: "big", cumulative: Array(10).fill(50) },
+    { name: "empty", cumulative: Array(10).fill(0) },
+  ];
+  const on = (day: string, n = 5) => {
+    const { last, platforms } = largestOn(dates, sources, day, n);
+    return [last, ...platforms.map((p) => `${p.source.name} ${p.total} ${p.change}`)];
+  };
+  assert.deepEqual(on("2026-12-19"), ["2026-12-19", "big 50 0", "steady 18 7", "late 5 5"]);
+  assert.deepEqual(on("2026-12-19", 1), ["2026-12-19", "big 50 0"]);
+  // A note written after the last day of data, and one from before 7 days of data.
+  assert.deepEqual(on("2026-12-25T09:00:00Z"), ["2026-12-20", "late 900 900", "big 50 0", "steady 19 7"]);
+  assert.deepEqual(on("2026-12-12"), ["2026-12-12", "big 50 50", "steady 11 11"]);
 });

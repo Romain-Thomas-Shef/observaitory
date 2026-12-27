@@ -1,0 +1,51 @@
+---
+/**
+ * The largest platforms' numbers in a Control Room note, in cells like the front page's
+ * (spec.md §8.5), up to the note's day or an earlier one.
+ */
+import { dataKind, loadOverview } from "../lib/data";
+import { largestOn } from "../lib/controlroom";
+import { HIGHLIGHTED, formatChange, formatCount, formatDate, sourceColors } from "../lib/overview";
+
+interface Props {
+  /** The last day counted, an ISO date or time. */
+  day: string;
+}
+const overview = loadOverview();
+const colors = sourceColors(overview);
+const { last, platforms } = largestOn(overview.dates, overview.sources, Astro.props.day, HIGHLIGHTED);
+---
+
+<dl class="ledger">
+  {platforms.map(({ source: { key, name }, total, change }) => (
+    <div>
+      <dt class="eyebrow"><i style={`background:${colors.get(name)}`}></i><a href={`/platforms/${key}/`}>{name}</a></dt>
+      <dd class="value">{formatCount(total)}</dd>
+      <dd class="detail">{formatChange(change)} in 7 days</dd>
+    </div>
+  ))}
+</dl>
+<p class="ledger-note">
+  The {platforms.length} largest platforms, by number of contributions at the end of {formatDate(last)}. A work posted on several platforms counts on each. <a href="/platforms/">See all platforms →</a>{dataKind !== "official" && <em> {dataKind === "example" ? "Example" : "Local"} data.</em>}
+</p>
+
+<style>
+  .ledger { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); margin: 24px 0 0; border-top: 1px solid var(--ink); border-bottom: 1px solid var(--rule); }
+  .ledger div { display: flex; flex-direction: column; gap: 4px; padding: 14px 10px 16px 0; }
+  .ledger div + div { padding-left: 12px; border-left: 1px solid var(--rule); }
+  .ledger dt { display: flex; align-items: center; gap: 8px; letter-spacing: 0.04em; white-space: nowrap; }
+  .ledger dt i { flex: none; width: 10px; height: 3px; border-radius: 1px; }
+  .ledger dt a { color: inherit; text-decoration: none; }
+  .ledger dt a:hover { text-decoration: underline; }
+  .ledger dd { margin: 0; }
+  .value { font-family: var(--f-head); margin-block: 4px; font-size: 1.8rem; line-height: 1; color: var(--ink); font-variant-numeric: tabular-nums lining-nums; }
+  .detail { font-family: var(--f-ui); font-size: 0.92rem; line-height: 1.35; color: var(--muted); }
+  .ledger-note { margin: 10px 0 24px; font-family: var(--f-ui); font-size: 0.92rem; line-height: 1.45; color: var(--muted); }
+  .ledger-note a { white-space: nowrap; }
+  @media (max-width: 760px) {
+    .ledger { grid-auto-flow: row; grid-template-columns: 1fr 1fr; }
+    .ledger div:last-child:nth-child(odd) { grid-column: 1 / -1; }
+    .ledger div + div:nth-child(odd) { padding-left: 0; border-left: 0; }
+    .ledger div:nth-child(n + 3) { border-top: 1px solid var(--rule); }
+  }
+</style>
