@@ -151,10 +151,15 @@ def draft(
         f"::: figure largest-platforms until {sunday}",
         "",
     ]
+    lines += ["## AI and science in the news", ""]
     if news:
-        lines += ["## In the news", ""]
         lines += [f"- {_long(e['date'])}: [{e['title']}]({e['url']})" for e in news]
         lines += [""]
+    lines += [
+        f"{TO_WRITE}: the week's articles on AI and science, one per line, with no summary: "
+        "`- [title](link), by its authors`. Remove this line if none.",
+        "",
+    ]
     lines += [
         "## On the observAItory",
         "",
