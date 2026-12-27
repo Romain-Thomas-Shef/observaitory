@@ -79,16 +79,15 @@ def new_contributors(source_pages: Sequence[Mapping[str, Any]], monday: date) ->
 
 
 def events_of(events: Sequence[Mapping[str, Any]], monday: date) -> list[Mapping[str, Any]]:
-    """The week's AI events, those the site's general figures show (spec.md §5.5)."""
+    """The week's AI events (spec.md §5.5), open-weight models included."""
     return sorted(
-        (
-            e
-            for e in events
-            if monday <= e["date"] < monday + WEEK
-            and (e.get("weights") != "open" or e.get("everywhere"))
-        ),
+        (e for e in events if monday <= e["date"] < monday + WEEK),
         key=lambda e: e["date"],
     )
+
+
+def _event(event: Mapping[str, Any]) -> str:
+    return f"- {_long(event['date'])}: [{event['title']}]({event['url']})"
 
 
 def draft(
@@ -126,6 +125,8 @@ def draft(
     people_before = new_contributors(list(source_pages.values()), monday - WEEK)
 
     news = events_of(events, monday)
+    models = [_event(e) for e in news if e["kind"] == "model"]
+    others = [_event(e) for e in news if e["kind"] != "model"]
     lines = [
         "---",
         f'title: "The week of {_long(monday)}: {TO_WRITE}, the main thing in a few words"',
@@ -151,17 +152,18 @@ def draft(
         f"::: figure largest-platforms until {sunday}",
         "",
     ]
-    lines += ["## AI and science in the news", ""]
-    if news:
-        lines += [f"- {_long(e['date'])}: [{e['title']}]({e['url']})" for e in news]
-        lines += [""]
+    if models:
+        lines += ["## New models", "", *models, ""]
+    lines += ["## Reads of the week", ""]
+    if others:
+        lines += [*others, ""]
     lines += [
-        f"{TO_WRITE}: the week's articles on AI and science, one per line, with no summary: "
-        "`- [title](link), by its authors`. Remove this line if none.",
+        f"{TO_WRITE}: what came out this week on AI and science, one per line, with no summary: "
+        f"`- [title](link), by its authors`. Remove this {'line' if others else 'part'} if none.",
         "",
         "## Other reads",
         "",
-        f"{TO_WRITE}: what is worth reading but is not news of the week, in the same form. "
+        f"{TO_WRITE}: what is worth reading but came out before this week, in the same form. "
         "Remove this part if none.",
         "",
     ]

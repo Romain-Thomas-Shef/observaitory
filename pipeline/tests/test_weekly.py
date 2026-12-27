@@ -62,8 +62,9 @@ def test_a_draft_has_the_week_s_numbers_and_leaves_the_words() -> None:
     assert "[290 unique contributions](/), up 61% from the week before, for a total of 510." in text
     assert "\n\n::: figure largest-platforms until 2026-01-18\n\n" in text
     assert text.count("TO WRITE") == 6
-    # With no AI event, the section still asks for the week's articles.
-    assert "## AI and science in the news\n\nTO WRITE: the week's articles" in text
+    assert "New models" not in text
+    # With no AI event, the section still asks for the week's reads.
+    assert "## Reads of the week\n\nTO WRITE: what came out this week" in text
     assert "\n\n## Other reads\n\nTO WRITE: " in text
 
 
@@ -90,23 +91,22 @@ def test_changes_are_said_in_words() -> None:
 
 
 def test_the_week_s_events() -> None:
-    def event(day: int, **more: object) -> dict:
-        return {
-            "date": date(2026, 1, day),
-            "title": f"E{day}",
-            "url": "https://example.org/",
-            **more,
-        }
+    def event(day: int, kind: str, **more: object) -> dict:
+        url = "https://example.org/"
+        return {"date": date(2026, 1, day), "kind": kind, "title": f"E{day}", "url": url, **more}
 
     events = [
-        event(18),
-        event(12, weights="closed"),
-        event(11),
-        event(19),
-        event(13, weights="open"),
+        event(18, "milestone"),
+        event(12, "model", weights="closed"),
+        event(11, "tool"),
+        event(19, "tool"),
+        event(13, "model", weights="open"),
     ]
-    assert [e["title"] for e in events_of(events, MONDAY)] == ["E12", "E18"]
-    assert "- 12 January: [E12](https://example.org/)" in draft(files(), events, MONDAY, NOW)
+    assert [e["title"] for e in events_of(events, MONDAY)] == ["E12", "E13", "E18"]
+    text = draft(files(), events, MONDAY, NOW)
+    models = "- 12 January: [E12](https://example.org/)\n- 13 January: [E13](https://example.org/)"
+    assert f"\n\n## New models\n\n{models}\n\n## Reads of the week\n\n" in text
+    assert "## Reads of the week\n\n- 18 January: [E18](https://example.org/)\n\nTO WRITE: " in text
 
 
 @pytest.mark.parametrize(
