@@ -62,7 +62,10 @@ def test_a_draft_has_the_week_s_numbers_and_leaves_the_words() -> None:
     assert "[290 unique contributions](/), up 61% from the week before, for a total of 510." in text
     assert "\n\n::: figure largest-platforms until 2026-01-18\n\n" in text
     assert 'title: "Week #1 at the observAItory"' in text
-    assert text.count("TO WRITE") == 5
+    assert text.count("TO WRITE") == 3
+    assert "`- [title](link), website or journal, by its authors`" in text
+    assert "Worth a look" not in text and "On the observAItory" not in text
+    assert text.endswith("Remove this part if none.\n")
     assert "New models" not in text
     # With no AI event, the section still asks for the week's reads.
     assert "## Reads of the week\n\nTO WRITE: what came out this week" in text
@@ -107,7 +110,7 @@ def test_the_week_s_events() -> None:
     assert [e["title"] for e in events_of(events, MONDAY)] == ["E12", "E13", "E18"]
     text = draft(files(), events, MONDAY, NOW)
     models = "- 12 January: [E12](https://example.org/)\n- 13 January: [E13](https://example.org/)"
-    assert f"\n\n## New models\n\n{models}\n\n## On the observAItory\n\n" in text
+    assert text.endswith(f"\n\n## New models\n\n{models}\n")
     assert "## Reads of the week\n\n- 18 January: [E18](https://example.org/)\n\nTO WRITE: " in text
     assert text.index("## Other reads") < text.index("## New models")
 
