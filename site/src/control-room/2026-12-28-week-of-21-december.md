@@ -18,17 +18,17 @@ From 21 December to 27 December, the platforms gained [36,776 unique contributio
 
 ## Reads of the week
 
-- [More AI requires more mathematicians](https://www.science.org/doi/10.1126/science.aen5026), by Jesse Wolfson and Jeffrey Streets
-- [The year AI came for math](https://www.scientificamerican.com/article/ai-comes-for-math/), by Joseph Howlett, Jeffery DelViscio, Oscar Durand, Dipen Maharjan and Ruben Del Rio
-- [Why biologists sense an AI reckoning ahead](https://www.technologyreview.com/2026/12/21/1154381/why-biologists-sense-an-ai-reckoning-ahead/), by James O'Donnell
-- [Why scientists are breaking up with Claude](https://www.scientificamerican.com/article/why-scientists-are-pushing-back-against-anthropics-claude-ai-restrictions/), by Peter Hall
-- [Why we need a strong theoretical physics community in the advent of AI](https://physicsworld.com/a/why-we-need-a-strong-theoretical-physics-community-in-the-advent-of-ai/), by Hannah Price
-- [Survival Kit for a (Young) Theoretical Physicist in the Age of AI](https://arxiv.org/abs/2612.35589), by Giulia Venditti and Louk Rademaker
+- [More AI requires more mathematicians](https://www.science.org/doi/10.1126/science.aen5026), Science, by Jesse Wolfson and Jeffrey Streets
+- [The year AI came for math](https://www.scientificamerican.com/article/ai-comes-for-math/), Scientific American, by Joseph Howlett, Jeffery DelViscio, Oscar Durand, Dipen Maharjan and Ruben Del Rio
+- [Why biologists sense an AI reckoning ahead](https://www.technologyreview.com/2026/12/21/1154381/why-biologists-sense-an-ai-reckoning-ahead/), MIT Technology Review, by James O'Donnell
+- [Why scientists are breaking up with Claude](https://www.scientificamerican.com/article/why-scientists-are-pushing-back-against-anthropics-claude-ai-restrictions/), Scientific American, by Peter Hall
+- [Why we need a strong theoretical physics community in the advent of AI](https://physicsworld.com/a/why-we-need-a-strong-theoretical-physics-community-in-the-advent-of-ai/), Physics World, by Hannah Price
+- [Survival Kit for a (Young) Theoretical Physicist in the Age of AI](https://arxiv.org/abs/2612.35589), arXiv, by Giulia Venditti and Louk Rademaker
 
 ## Other reads
 
-- ["…and the proof is checked in Lean"](https://xenaproject.wordpress.com/2026/11/12/and-the-proof-is-checked-in-lean/), by the Xena Project
-- [CERN unveils plans for AI foundation model to tackle particle physics](https://physicstoday.aip.org/news/cern-unveils-plans-for-ai-foundation-model-to-tackle-particle-physics), by Jenessa Duncombe
+- ["…and the proof is checked in Lean"](https://xenaproject.wordpress.com/2026/11/12/and-the-proof-is-checked-in-lean/), Xena blog, by the Xena Project
+- [CERN unveils plans for AI foundation model to tackle particle physics](https://physicstoday.aip.org/news/cern-unveils-plans-for-ai-foundation-model-to-tackle-particle-physics), Physics Today, by Jenessa Duncombe
 
 ## New models
 
