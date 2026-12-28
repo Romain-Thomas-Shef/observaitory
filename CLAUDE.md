@@ -50,6 +50,7 @@ pipeline/
   crossmatch.py       assigns canonical problem keys
   activity.py         works out how many submitters return
   build.py            data of the front page and source pages; the entity registry
+  weekly.py           writes the draft of the weekly note, with its numbers (spec.md §8.5)
   search.py           writes the search, page and observation files before each site build
   tests/              pytest; fixtures in tests/fixtures/<source>/
 data/
@@ -70,6 +71,7 @@ spec.md
 uv sync                                   # install pipeline deps
 uv run python -m pipeline.run --source skydex --local   # real data, into local-data/ (ignored by git)
 uv run python -m pipeline.run --all       # every enabled source, into data/
+uv run python -m pipeline.weekly          # draft of the weekly Control Room note, from the official data
 uv run pytest                             # tests (no network)
 uv run ruff check . && uv run ruff format .
 cd site && npm install && npm run dev     # local site, official data from data/ (example data until it exists); dev and build first write the search and observation files, so they need uv

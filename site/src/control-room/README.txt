@@ -28,3 +28,8 @@ Write a handle in quotes, as YAML needs: author: "@handle".
 Or, once a note issue is checked, add the label "publish note" to it: the
 workflow note.yml then writes the file and opens a pull request with it,
 showing the note's preview image at the top.
+
+The weekly update starts from a draft: "uv run python -m pipeline.weekly"
+writes it here with last week's numbers. Replace each line that starts with
+TO WRITE, or remove it with its heading; the tests fail while one is left.
+If it is published on a later day, change the day in its name and its date.

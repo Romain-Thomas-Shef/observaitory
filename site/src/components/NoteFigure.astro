@@ -14,12 +14,14 @@ interface Props {
   number: number;
   /** The note's date, an ISO time. */
   date: string;
+  /** The day it stops at, when the note asks for one. */
+  until?: string;
 }
-const { name, number, date } = Astro.props;
+const { name, number, date, until } = Astro.props;
 const overview = loadOverview();
 // The example data has no matches, so each listing is unique there.
 const unique = overview.unique ?? overview.dates.map((_, i) => overview.sources.reduce((sum, s) => sum + s.cumulative[i], 0));
-const series = upToNote(overview.dates, unique, date);
+const series = upToNote(overview.dates, unique, until ?? date);
 const last = series.dates.at(-1)!;
 const total = series.values.at(-1)!;
 const platforms = overview.sources.filter((s) => (s.cumulative[series.dates.length - 1] ?? 0) > 0).length;
