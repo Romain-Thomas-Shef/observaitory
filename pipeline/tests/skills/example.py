@@ -31,6 +31,7 @@ def load(name: str) -> ModuleType:
 
 
 obslib = load("obslib")
+search_index = load("search_index")
 
 SOURCES = """
 skydex:
