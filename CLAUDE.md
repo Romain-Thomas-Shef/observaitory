@@ -61,6 +61,7 @@ data/
   candidates.yaml     discovered sources awaiting review
   overrides.yaml      manual crossmatch fixes (force-match / force-split)
 site/                 Astro project
+skills/observaitory/  agent skill: read-only scripts over data/, with their own copy of the rules (spec.md §14); tests in pipeline/tests/skills/
 sources.yaml          tracked sources and adapter settings
 spec.md
 ```

@@ -31,6 +31,7 @@ Stored snapshots are never edited. A platform's first one holds everything, and 
 | [`pipeline/`](pipeline) | Python: fetching, matching, and the data behind each page |
 | [`site/`](site) | the website, made with [Astro](https://astro.build) |
 | [`data/`](data) | the daily snapshots, the number of submitters, the matches and the AI news |
+| [`skills/`](skills) | an agent skill that reads the data on the user's computer: search and counts, read-only |
 | [`docs/sources/`](docs/sources) | notes on how each platform can be read |
 | [`changelog/`](changelog) | the prompts behind each pull request, except the automatic ones, as the project is built with [Claude Code](https://claude.com/claude-code) |
 
