@@ -21,7 +21,7 @@ From 21 December to 27 December, the platforms gained [36,776 unique contributio
 - [More AI requires more mathematicians](https://www.science.org/doi/10.1126/science.aen5026), by Jesse Wolfson and Jeffrey Streets
 - [The year AI came for math](https://www.scientificamerican.com/article/ai-comes-for-math/), by Joseph Howlett, Jeffery DelViscio, Oscar Durand, Dipen Maharjan and Ruben Del Rio
 - [Why biologists sense an AI reckoning ahead](https://www.technologyreview.com/2026/12/21/1154381/why-biologists-sense-an-ai-reckoning-ahead/), by James O'Donnell
-- [Why scientists are pushing back against Anthropic's Claude AI restrictions](https://www.scientificamerican.com/article/why-scientists-are-pushing-back-against-anthropics-claude-ai-restrictions/), by Peter Hall
+- [Why scientists are breaking up with Claude](https://www.scientificamerican.com/article/why-scientists-are-pushing-back-against-anthropics-claude-ai-restrictions/), by Peter Hall
 - [Why we need a strong theoretical physics community in the advent of AI](https://physicsworld.com/a/why-we-need-a-strong-theoretical-physics-community-in-the-advent-of-ai/), by Hannah Price
 - [Survival Kit for a (Young) Theoretical Physicist in the Age of AI](https://arxiv.org/abs/2612.35589), by Giulia Venditti and Louk Rademaker
 
