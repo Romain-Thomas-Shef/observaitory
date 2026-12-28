@@ -96,8 +96,9 @@ def draft(
     monday: date,
     now: datetime,
     author: str | None = None,
+    number: int = 1,
 ) -> str:
-    """The note's text for the week from `monday`."""
+    """The note's text for the week from `monday`, the `number`th weekly note."""
     data = files["overview.json"]
     if monday.weekday() != 0:
         raise ValueError(f"{monday} is not a Monday")
@@ -129,7 +130,7 @@ def draft(
     others = [_event(e) for e in news if e["kind"] != "model"]
     lines = [
         "---",
-        f'title: "The week of {_long(monday)}: {TO_WRITE}, the main thing in a few words"',
+        f'title: "Week #{number} at the observAItory"',
         f"date: {now.astimezone(UTC):%Y-%m-%dT%H:%M:%SZ}",
         *([f'author: "{author}"'] if author else []),
         "---",
@@ -199,7 +200,8 @@ def main(argv: Sequence[str] | None = None) -> int:
         return 1
     events = yaml.safe_load((REPOSITORY / "data" / "events.yaml").read_text(encoding="utf-8")) or []
     try:
-        text = draft(files, events, monday, now, args.author)
+        number = len(list(args.out.glob("*-week-of-*.md"))) + 1
+        text = draft(files, events, monday, now, args.author, number)
     except ValueError as error:
         print(f"No draft: {error}.", file=sys.stderr)
         return 1

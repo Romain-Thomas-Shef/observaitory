@@ -61,7 +61,8 @@ def test_a_draft_has_the_week_s_numbers_and_leaves_the_words() -> None:
     # 220 + 70 this week; 140 + 40 the week before; 40 + 180 + 290 in all.
     assert "[290 unique contributions](/), up 61% from the week before, for a total of 510." in text
     assert "\n\n::: figure largest-platforms until 2026-01-18\n\n" in text
-    assert text.count("TO WRITE") == 6
+    assert 'title: "Week #1 at the observAItory"' in text
+    assert text.count("TO WRITE") == 5
     assert "New models" not in text
     # With no AI event, the section still asks for the week's reads.
     assert "## Reads of the week\n\nTO WRITE: what came out this week" in text
@@ -69,7 +70,8 @@ def test_a_draft_has_the_week_s_numbers_and_leaves_the_words() -> None:
 
 
 def test_an_earlier_week_and_no_author() -> None:
-    text = draft(files(), [], date(2026, 1, 5), NOW)
+    text = draft(files(), [], date(2026, 1, 5), NOW, number=3)
+    assert 'title: "Week #3 at the observAItory"' in text
     assert "author:" not in text
     assert "From 5 January to 11 January, the platforms gained [180 unique contributions]" in text
     assert "for a total of 220." in text
