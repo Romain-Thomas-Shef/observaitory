@@ -137,11 +137,6 @@ def draft(
         "",
         f"{TO_WRITE}: two or three sentences on what stood out this week, and why it matters.",
         "",
-        "## Worth a look",
-        "",
-        f"{TO_WRITE}: one to three contributions or problems, each with a link and why you "
-        "chose it. No authors' names.",
-        "",
         "## The week in numbers",
         "",
         f"From {_long(monday)} to {_long(sunday)}, the platforms gained "
@@ -158,7 +153,8 @@ def draft(
         lines += [*others, ""]
     lines += [
         f"{TO_WRITE}: what came out this week on AI and science, one per line, with no summary: "
-        f"`- [title](link), by its authors`. Remove this {'line' if others else 'part'} if none.",
+        "`- [title](link), website or journal, by its authors`. "
+        f"Remove this {'line' if others else 'part'} if none.",
         "",
         "## Other reads",
         "",
@@ -168,12 +164,7 @@ def draft(
     ]
     if models:
         lines += ["## New models", "", *models, ""]
-    lines += [
-        "## On the observAItory",
-        "",
-        f"{TO_WRITE}: new pages, platforms or fixes, in a line or two. Remove this part if none.",
-    ]
-    return "\n".join(lines) + "\n"
+    return "\n".join(lines)
 
 
 def main(argv: Sequence[str] | None = None) -> int:
