@@ -1,74 +1,74 @@
 {
-  "fetched_at": "2026-12-27T07:09:10+00:00",
-  "until": "2026-12-26",
+  "fetched_at": "2026-12-28T08:03:42+00:00",
+  "until": "2026-12-27",
   "returns": [
     {
       "from": 1,
       "to": 4,
-      "back": 935,
-      "of": 1879
+      "back": 960,
+      "of": 1936
     },
     {
       "from": 5,
       "to": 8,
-      "back": 607,
-      "of": 1791
+      "back": 608,
+      "of": 1807
     },
     {
       "from": 9,
       "to": 12,
-      "back": 502,
-      "of": 1703
+      "back": 509,
+      "of": 1713
     },
     {
       "from": 13,
       "to": 16,
-      "back": 392,
-      "of": 1594
+      "back": 404,
+      "of": 1620
     },
     {
       "from": 17,
       "to": 20,
-      "back": 253,
-      "of": 1381
+      "back": 274,
+      "of": 1450
     },
     {
       "from": 21,
       "to": 24,
-      "back": 125,
-      "of": 1056
+      "back": 129,
+      "of": 1084
     },
     {
       "from": 25,
       "to": 28,
-      "back": 77,
-      "of": 620
+      "back": 105,
+      "of": 855
     }
   ],
   "groups": [
     {
       "from": 1,
       "to": 1,
-      "submitters": 546,
-      "contributions": 546
+      "submitters": 550,
+      "contributions": 550
     },
     {
       "from": 2,
       "to": 5,
-      "submitters": 603,
-      "contributions": 1866
+      "submitters": 615,
+      "contributions": 1896
     },
     {
       "from": 6,
       "to": 20,
-      "submitters": 431,
-      "contributions": 4676
+      "submitters": 440,
+      "contributions": 4854
     },
     {
       "from": 21,
       "to": null,
-      "submitters": 443,
-      "contributions": 87385
+      "submitters": 454,
+      "contributions": 92943
     }
   ]
 }
