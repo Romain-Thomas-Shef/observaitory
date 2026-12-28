@@ -8,13 +8,15 @@ We observed 9 platforms over the past week and saw the numbers growing on all of
 
 What will happen to all these contributions? What we want to do here at the observAItory is to try to understand what this new paradigm means for research and researchers, but also to meet the people behind these contributions, and learn what brings them to participate and how they are contributing. We believe there is a way for the research community and the people contributing on these platforms to work together.
 
-It is also interesting to note that some science services, giving access to data or to the literature, are experiencing problems. For example, Springer Nature has been down for the last few days due to a cybersecurity incident, [NRAO](https://status.nrao.edu/) has taken down its services and announced that it will take 8 to 10 weeks before they are all back online, and Simbad, an astronomical database, is experiencing trouble as well.
-
 ## The week in numbers
 
 From 21 December to 27 December, the platforms gained [36,776 unique contributions](/), for a total of 136,386. They also gained [1,018 contributors](/observations/submitters/), counting someone once on each platform.
 
 ::: figure largest-platforms until 2026-12-27
+
+## Science services offline
+
+Some science services, giving access to data or to the literature, are experiencing problems. For example, Springer Nature has been down for the last few days due to a cybersecurity incident, [NRAO](https://status.nrao.edu/) has taken down its services and announced that it will take 8 to 10 weeks before they are all back online, and Simbad, an astronomical database, is experiencing trouble as well.
 
 ## Reads of the week
 
