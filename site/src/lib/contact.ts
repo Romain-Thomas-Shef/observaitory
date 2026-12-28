@@ -5,3 +5,4 @@ export const ISSUES = `${REPOSITORY}/issues/new/choose`;
 export const CONTACT = "admin@observaitory.org";
 /** The project's account on Bluesky, its handle being the domain. */
 export const BLUESKY = { handle: "@observaitory.org", url: "https://bsky.app/profile/observaitory.org" };
+export const X = { handle: "@observAItory", url: "https://x.com/observAItory" };
