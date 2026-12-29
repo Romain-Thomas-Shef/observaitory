@@ -1,0 +1,178 @@
+name: 'Interview: researchers'
+description: Answer our questions about doing research, with or without AI, for an interview in the Control Room.
+title: 'Interview: '
+labels:
+  - interview
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for taking part! Please answer all the questions. A few sentences each is plenty, and rough is fine. If a question doesn't apply to you, just say so.
+
+        Please don't use AI to write your answers: we're interested in the humans behind the work. Using it to translate or check your spelling is fine.
+
+        Please be respectful of other people and their work, including when you disagree. Criticising ideas is welcome; attacking people is not.
+
+        **This issue is public: anyone can read your answers as soon as you send it**, before the interview is published. If you would rather answer in private, write to [admin@observaitory.org](mailto:admin@observaitory.org) instead.
+  - type: markdown
+    attributes:
+      value: |
+        ## About you
+  - type: input
+    id: name
+    attributes:
+      label: Name
+    validations:
+      required: true
+  - type: input
+    id: country
+    attributes:
+      label: Country
+    validations:
+      required: true
+  - type: input
+    id: field
+    attributes:
+      label: Field
+    validations:
+      required: true
+  - type: input
+    id: orcid
+    attributes:
+      label: ORCID (optional)
+  - type: markdown
+    attributes:
+      value: |
+        ## Getting started
+  - type: textarea
+    id: interest
+    attributes:
+      label: 1. What got you interested in science?
+    validations:
+      required: true
+  - type: textarea
+    id: start
+    attributes:
+      label: 2. When did you start working with AI? If you don't use it, have you ever tried?
+    validations:
+      required: true
+  - type: textarea
+    id: platforms
+    attributes:
+      label: Have you ever read, checked or posted anything on AI-assisted platforms? If so, which ones?
+    validations:
+      required: true
+  - type: textarea
+    id: rest
+    attributes:
+      label: 3. What do you do outside work?
+    validations:
+      required: true
+  - type: markdown
+    attributes:
+      value: |
+        ## How you work
+  - type: textarea
+    id: setup
+    attributes:
+      label: 4. What's your setup?
+      description: The tools you use, AI or not, and what you use each one for. If you don't use AI, tell us why.
+    validations:
+      required: true
+  - type: textarea
+    id: use
+    attributes:
+      label: 5. How do you use AI, if at all? And which parts do you prefer to do yourself?
+    validations:
+      required: true
+  - type: textarea
+    id: choose
+    attributes:
+      label: 6. How do you choose what to explore?
+    validations:
+      required: true
+  - type: markdown
+    attributes:
+      value: |
+        ## Your work
+  - type: textarea
+    id: enjoyed
+    attributes:
+      label: 7. Tell us about a piece of work you enjoyed. How did it go?
+    validations:
+      required: true
+  - type: textarea
+    id: failed
+    attributes:
+      label: 8. Tell us about something that didn't work. What happened?
+      description: Please don't name other people.
+    validations:
+      required: true
+  - type: textarea
+    id: confident
+    attributes:
+      label: 9. What makes you confident enough to publish something?
+    validations:
+      required: true
+  - type: markdown
+    attributes:
+      value: |
+        ## Looking further
+  - type: textarea
+    id: worry
+    attributes:
+      label: 10. Does anything worry you about the use of AI in science? If so, what would reassure you?
+    validations:
+      required: true
+  - type: textarea
+    id: hopeful
+    attributes:
+      label: 11. And what makes you hopeful about it?
+    validations:
+      required: true
+  - type: textarea
+    id: worth
+    attributes:
+      label: 12. What makes your own work worth it for you?
+    validations:
+      required: true
+  - type: markdown
+    attributes:
+      value: |
+        ## Your question to the other community
+  - type: textarea
+    id: question
+    attributes:
+      label: 13. What would you like to ask someone who contributes to AI-assisted platforms?
+      description: Ask something you're curious about, in the way you'd like to be asked. We hope to put your question to one of the next people we interview, so a real person will read it.
+    validations:
+      required: true
+  - type: markdown
+    attributes:
+      value: |
+        ## Publication
+  - type: dropdown
+    id: links
+    attributes:
+      label: Can we link to your work?
+      options:
+        - 'Yes'
+        - Only what I link to in my answers
+        - 'No'
+    validations:
+      required: true
+  - type: checkboxes
+    id: consent
+    attributes:
+      label: Your agreement
+      options:
+        - label: I am 18 or over
+          required: true
+        - label: You can publish my answers, with light edits I have approved
+          required: true
+  - type: markdown
+    attributes:
+      value: |
+        We may choose not to publish an answer, or not to pass on a question, if it isn't respectful.
+
+        This is run by Romain Thomas as a personal project. I use your answers only to publish this interview on observaitory.org, with your consent, and keep them while it is online. You can withdraw at any time by writing to [admin@observaitory.org](mailto:admin@observaitory.org), and I will take it down. Copies may remain in GitHub's history.
