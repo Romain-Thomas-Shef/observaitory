@@ -59,7 +59,8 @@ body:
   - type: textarea
     id: platforms
     attributes:
-      label: Have you ever read, checked or posted anything on AI-assisted platforms? If so, which ones?
+      label: Have you ever read, checked or posted anything on AI-assisted research platforms? If so, which ones?
+      description: 'For example: aiXiv, Hexagon, Left to Solve or Skydex.'
     validations:
       required: true
   - type: textarea
@@ -143,7 +144,7 @@ body:
   - type: textarea
     id: question
     attributes:
-      label: 13. What would you like to ask someone who contributes to AI-assisted platforms?
+      label: 13. What would you like to ask someone who contributes to AI-assisted research platforms?
       description: Ask something you're curious about, in the way you'd like to be asked. We hope to put your question to one of the next people we interview, so a real person will read it.
     validations:
       required: true
