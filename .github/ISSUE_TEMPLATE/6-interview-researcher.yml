@@ -3,6 +3,9 @@ description: Answer our questions about doing research, with or without AI, for 
 title: 'Interview: '
 labels:
   - interview
+assignees:
+  - Romain-Thomas-Shef
+  - EdwinB12
 body:
   - type: markdown
     attributes:

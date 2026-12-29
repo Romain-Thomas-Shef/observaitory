@@ -3,6 +3,9 @@ description: Answer our questions about doing science with AI, for an interview 
 title: 'Interview: '
 labels:
   - interview
+assignees:
+  - Romain-Thomas-Shef
+  - EdwinB12
 body:
   - type: markdown
     attributes:
