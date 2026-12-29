@@ -47,7 +47,7 @@ body:
   - type: textarea
     id: start
     attributes:
-      label: 2. When did you start working with AI, and what got you started in contributing to AI-assisted platforms?
+      label: 2. When did you start working with AI, and what got you started in contributing to AI-assisted research platforms?
     validations:
       required: true
   - type: checkboxes
