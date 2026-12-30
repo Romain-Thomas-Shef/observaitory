@@ -1,5 +1,5 @@
 {
-  "fetched_at": "2026-12-30T07:53:15+00:00",
+  "fetched_at": "2026-12-30T11:39:21+00:00",
   "until": "2026-12-29",
   "returns": [
     {
@@ -35,7 +35,7 @@
     {
       "from": 21,
       "to": 24,
-      "back": 159,
+      "back": 158,
       "of": 1295
     },
     {
@@ -68,13 +68,13 @@
       "from": 6,
       "to": 20,
       "submitters": 450,
-      "contributions": 4917
+      "contributions": 4915
     },
     {
       "from": 21,
       "to": null,
       "submitters": 475,
-      "contributions": 100100
+      "contributions": 100117
     }
   ]
 }
