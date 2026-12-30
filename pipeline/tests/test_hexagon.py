@@ -191,6 +191,22 @@ def test_a_list_that_changed_while_read_is_read_again(site: FakeHexagon) -> None
     assert len(site.fetch().listed) == 6
 
 
+def test_works_posted_while_the_list_is_read_wait_for_the_next_day(site: FakeHexagon) -> None:
+    answer = site.answer
+
+    def growing(request: httpx.Request) -> httpx.Response:
+        response = answer(request)
+        site.total += 1  # one more work, placed before the first page
+        return response
+
+    site.client = httpx.Client(transport=httpx.MockTransport(growing))
+    assert len(site.fetch().listed) == 6
+    lists = [
+        r for r in site.requests if r.url.path.endswith("/works") and "cursor" not in r.url.params
+    ]
+    assert len(lists) == 1
+
+
 def test_requests_are_spaced(monkeypatch: pytest.MonkeyPatch, site: FakeHexagon) -> None:
     pauses: list[float] = []
     monkeypatch.setattr(hexagon, "sleep", pauses.append)

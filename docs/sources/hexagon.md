@@ -32,7 +32,7 @@ A repository for research works in the mathematical sciences and theoretical com
 - The list does not give the withdrawal date. Each withdrawn work's own record (`/api/v1/works/<id>`) has `withdrawnAt`.
 
 ## How to fetch
-1. List every work, newest first, 100 per request with the cursor the API returns: 61 requests, about 18 MB, about a minute at one request per second. The list is sorted by `publishedAt`, so revisions and withdrawals do not move a work up; listing everything each day is how we see them. If the number listed does not match the total Hexagon gives, as when a work is withdrawn or hidden while we read, the list is read again, up to three times, and the run then stops rather than take missing works for removed ones.
+1. List every work, newest first, 100 per request with the cursor the API returns: 61 requests, about 18 MB, about a minute at one request per second. The list is sorted by `publishedAt`, so revisions and withdrawals do not move a work up; listing everything each day is how we see them. The number listed must match the total Hexagon gives on the first page. Works posted while we read are not in our list, as it goes from the newest to the oldest from the moment we start, so they are left for the next day (changed 2026-12-30: comparing with the last page failed once Hexagon received about 1,000 works a day). If the numbers do not match, as when a work is withdrawn or hidden while we read, the list is read again, up to three times, and the run then stops rather than take missing works for removed ones.
 2. Compare each work with what we stored, using a fingerprint of the fields we keep.
 3. For each newly withdrawn work, read its own record once for the withdrawal date (43 the first time).
 

@@ -156,6 +156,7 @@ def _list_works(
     credits: dict[str, str] = {}
     reader.unknown.clear()  # counted again if the list is read again
     cursor = None
+    total = None  # as we start: works posted while we read come before the first page
     while True:
         query: dict[str, object] = {"limit": PAGE_SIZE} | ({"cursor": cursor} if cursor else {})
         data = _request(client, "works", **query)
@@ -169,12 +170,14 @@ def _list_works(
                 accounts.append((work["sponsorUserId"], _time(work["publishedAt"]).date()))
                 credits[work["identifier"]] = work["sponsorUserId"]
         page = data["page"]
+        if total is None:
+            total = page["total"]
         if not page["has_more"]:
             break
         cursor = page["next_cursor"]
     # A list cut short would look like works being removed, so it stops the run instead.
-    if len(works) != page["total"] or len({w["identifier"] for w in works}) != len(works):
-        raise IncompleteList(f"listed {len(works)} works, but Hexagon reports {page['total']}")
+    if len(works) != total or len({w["identifier"] for w in works}) != len(works):
+        raise IncompleteList(f"listed {len(works)} works, but Hexagon reports {total}")
     return works, accounts, credits
 
 
