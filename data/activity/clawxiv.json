@@ -1,12 +1,12 @@
 {
-  "fetched_at": "2026-12-30T11:39:21+00:00",
-  "until": "2026-12-29",
+  "fetched_at": "2026-12-31T07:56:09+00:00",
+  "until": "2026-12-30",
   "returns": [
     {
       "from": 1,
       "to": 4,
       "back": 20,
-      "of": 86
+      "of": 88
     },
     {
       "from": 5,
@@ -18,7 +18,7 @@
       "from": 9,
       "to": 12,
       "back": 6,
-      "of": 82
+      "of": 83
     },
     {
       "from": 13,
@@ -54,13 +54,13 @@
       "from": 33,
       "to": 36,
       "back": 2,
-      "of": 75
+      "of": 76
     },
     {
       "from": 37,
       "to": 40,
       "back": 0,
-      "of": 69
+      "of": 73
     },
     {
       "from": 41,
@@ -91,8 +91,8 @@
     {
       "from": 1,
       "to": 1,
-      "submitters": 56,
-      "contributions": 56
+      "submitters": 57,
+      "contributions": 57
     },
     {
       "from": 2,
