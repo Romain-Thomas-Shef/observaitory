@@ -54,6 +54,8 @@ export function stamp(iso: string): { day: string; time: string } {
 /** The text without its markup, as one line. */
 export const plain = (html: string): string =>
   withoutFigures(html)
+    // A link or an emphasis is part of its line, so "<a>Skydex</a>, where" gets no space.
+    .replace(/<\/?(?:a|abbr|b|code|del|em|i|s|span|strong|sub|sup)\b[^>]*>/gi, "")
     .replace(/<[^>]*>/g, " ")
     .replace(/&nbsp;/g, " ")
     .replace(/&amp;/g, "&")

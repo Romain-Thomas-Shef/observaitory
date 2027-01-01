@@ -42,6 +42,7 @@ test("the date stamp is in UTC", () => {
 
 test("the description is the note's first sentence, without markup", () => {
   assert.equal(firstSentence("<p>Checked <a href='/x'>Oddsky</a> today. It is open.</p>"), "Checked Oddsky today.");
+  assert.equal(firstSentence("<p>On <a href='/x'>Skydex</a>, and <em>here</em>, <br>today.</p>"), "On Skydex, and here, today.");
   assert.equal(firstSentence("<p>No full stop</p>"), "No full stop");
   assert.ok(firstSentence(`<p>${"word ".repeat(80)}</p>`).length <= 200);
 });
