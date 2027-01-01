@@ -74,4 +74,4 @@ Would you cite an amateur discovery in an article? If not, what is that discover
 
 ---
 
-**Want to share your own story?** [Answer our interview questions on GitHub](https://github.com/Romain-Thomas-Shef/observaitory/issues/new/choose). We welcome both citizen scientists and researchers.
+**Want to share your own story?** [Answer our interview questions on GitHub](https://github.com/Romain-Thomas-Shef/observaitory/issues/new/choose). We welcome both citizen scientists and researchers, and all points of view, whether you are pro-AI, anti-AI or somewhere in the middle.
