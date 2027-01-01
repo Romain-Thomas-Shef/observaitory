@@ -369,7 +369,7 @@ export function submittersCard(platforms: Platform[], until: string): string {
 export function controlRoomCard(): string {
   const body = `
   <text x="${PAD - 4}" y="318" font-family="${HEAD}" font-size="112" letter-spacing="-4" fill="${tokens.text}">The Control Room</text>
-  <text font-family="${HEAD}" font-size="34" fill="${tokens.ink}"><tspan x="${PAD}" y="392">Short notes on what we see in the data,</tspan><tspan x="${PAD}" y="436">written by a person.</tspan></text>`;
+  <text font-family="${HEAD}" font-size="34" fill="${tokens.ink}"><tspan x="${PAD}" y="392">Notes and conversations about</tspan><tspan x="${PAD}" y="436">AI-assisted research, written by people.</tspan></text>`;
   return frame("", "NOTES FROM THE OBSERVER", body, false);
 }
 
