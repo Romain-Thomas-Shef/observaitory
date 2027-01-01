@@ -7,7 +7,7 @@ import { fileName, fontFiles, holds, imageScale } from "../lib/figureimage";
 
 const PAD = 28;
 /** Parts that only make sense on the page. */
-const LEFT_OUT = ".controls, .zoom, .onpage, #onpage, [role='tooltip'], script, noscript, .embed-open, .embed-panel, .image-save, .switch[aria-pressed='false'], .key li:has([aria-pressed='false']), [hidden]";
+const LEFT_OUT = ".controls, .zoom, .onpage, #onpage, [role='tooltip'], script, noscript, .embed-open, .embed-panel, .image-save, figcaption, .switch[aria-pressed='false'], .key li:has([aria-pressed='false']), [hidden]";
 
 const asDataUrl = (blob: Blob) =>
   new Promise<string>((resolve, reject) => {
@@ -68,10 +68,9 @@ function choices(figure: HTMLElement): string {
 function sheet(figure: HTMLElement, title: string, day: string, width: number): HTMLElement {
   const copy = figure.cloneNode(true) as HTMLElement;
   copy.style.margin = "16px 0 0";
-  const caption = copy.querySelector("figcaption")!;
   // The numbered events belong to the chart while it shows them.
   const events = figure.parentElement!.querySelector<HTMLElement>(":scope > #events-box, :scope > #events");
-  if (figure.querySelector("#events-switch") && events && !events.hidden) caption.before(events.cloneNode(true));
+  if (figure.querySelector("#events-switch") && events && !events.hidden) copy.append(events.cloneNode(true));
   copy.querySelector<HTMLElement>(".fig")!.style.paddingBottom = "20px"; // no icon in the image
   const chosen = choices(figure);
   if (chosen) copy.querySelector(".fig")!.prepend(element("p", "margin-bottom: 10px; font: 0.95rem var(--f-ui); color: var(--muted)", chosen));

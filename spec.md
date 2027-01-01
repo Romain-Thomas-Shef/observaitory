@@ -374,7 +374,7 @@ Figure 1 can be shown in other websites (decided 2026-12-21). Its caption ends w
 ### 8.2.6 Downloading a figure
 Every figure can be saved as an image (decided 2027-01-01), with a small icon and the word "Download" in the bottom right corner of its panel. The button covers nothing of the figure, and embedded copies (§8.2.5) do not have it.
 - **The image shows what is on the screen:** the range, the scale, the lines that are on, the zoom, the theme, and the numbered events with their list when they are switched on. Choices made with "Colour by" and the like are written above the figure. Buttons, and the names of lines that are off, are left out.
-- **Around the figure** are a title, its caption, the last day of its data, and the site's logo, name and the page's address, so a shared image says where it comes from. A figure in a Control Room note gives the day where the note's data stops.
+- **Around the figure** are a title, the last day of its data ("Data up to …"), and the site's logo, name and the page's address, so a shared image says where it comes from. The caption stays on the page and is not in the image (decided 2027-01-01), so each figure of a platform page has its own title, such as "Skydex: new contributions each day". Example data is named as such in the bottom line. A figure in a Control Room note gives the day where the note's data stops.
 - It is a PNG, at least twice as sharp as the screen, named after the page and the last day of data, such as `observaitory-erdos-2026-12-31.png`, with the figure's number when the page has several.
 - **It is made in the reader's browser**, from the page's own styles and fonts: no server, no library, and nothing is sent anywhere.
 
