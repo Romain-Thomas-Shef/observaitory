@@ -17,6 +17,10 @@ export const OBSERVATIONS: { label: string; href: string }[] = [
     href: "/observations/submitters/",
   },
   {
+    label: "Do submitters come back?",
+    href: "/observations/returning/",
+  },
+  {
     label: "Mathematics, by area",
     href: "/observations/math-areas/",
   },
