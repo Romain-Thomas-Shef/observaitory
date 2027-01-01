@@ -70,4 +70,4 @@ What do you want to see to trust a discovery made by an amateur using AI?
 
 Would you cite an amateur discovery in an article? If not, what is that discovery missing?
 
-*Some words explained by us. **Precovering:** finding an object in images taken before it was discovered. **MPC:** the Minor Planet Center, which collects the observed positions of asteroids, comets and other small bodies. **ITF:** its list of detections not yet linked to a known object. **Opposition:** when an object is opposite the Sun in the sky, which is the best time to observe it; for distant objects, about once a year.*
+*Some words explained by us. **Precovering:** finding an object in images taken before it was discovered. **MPC:** the Minor Planet Center, which collects the observed positions of asteroids, comets and other small bodies. **ITF:** the Isolated Tracklet File, its list of detections not yet linked to a known object. **Opposition:** when an object is opposite the Sun in the sky, which is the best time to observe it; for distant objects, about once a year.*
