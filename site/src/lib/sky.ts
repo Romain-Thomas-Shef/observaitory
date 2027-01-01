@@ -8,8 +8,9 @@ export type Row = [string, string, number, string, number];
 /** An object: name (or null), RA, Dec, galactic l and b in degrees, category and catalogue
  * (indices), results, and its contributions (indices into `rows`, newest first). */
 export type SkyObject = [string | null, number, number, number, number, number, number, number, number[]];
-/** An object in a batch's table: RA, Dec, l, b, and its batch's row. */
-export type BatchObject = [number, number, number, number, number];
+/** An object in a batch's table: RA, Dec, l, b, its batch's row and category (index), and the
+ * catalogue (index) of its name, with the name when the table gives one. */
+export type BatchObject = [number, number, number, number, number, number, number, string | null];
 
 export interface Sky {
   until: string;
@@ -48,8 +49,10 @@ function exampleSky(): Sky {
   for (let i = 0; i < 300; i++) {
     const ra = random() * 360;
     const dec = (Math.asin(2 * random() - 1) * 180) / Math.PI;
-    rows.push([`Example contribution ${i + 1}`, "#", 0, overview.snapshot, -1]);
-    objects.push([`Example object ${i + 1}`, ra, dec, ra, dec, i % 4, i % 3, 1, [i]]);
+    const day = overview.dates.at(-1 - Math.floor(i / 25)) ?? overview.snapshot;
+    rows.push([`Example contribution ${i + 1}`, "#", 0, day, -1]);
+    const own = i % 12 === 11 ? [i - 1, i] : [i];
+    objects.push([`Example object ${i + 1}`, ra, dec, ra, dec, i % 4, i % 3, own.length, own]);
   }
   return {
     until: overview.snapshot,

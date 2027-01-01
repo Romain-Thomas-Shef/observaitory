@@ -3,6 +3,7 @@ import "../styles/global.css";
 import Footer from "../components/Footer.astro";
 import Header from "../components/Header.astro";
 import { dataKind } from "../lib/data";
+import { fresh } from "../lib/fresh";
 import { LAUNCHED } from "../lib/launch";
 
 interface Props {
@@ -16,7 +17,7 @@ const { title, description, image = "/og/index.png" } = Astro.props;
 const analytics = import.meta.env.PROD && dataKind === "official";
 const BEACON = '{"token": "2951892dd0324997ab1a5a3a0a8abf7f"}';
 const url = new URL(Astro.url.pathname, Astro.site).href;
-const imageUrl = new URL(image, Astro.site).href;
+const imageUrl = fresh(new URL(image, Astro.site).href, process.env.GITHUB_SHA);
 const fonts =
   "https://fonts.googleapis.com/css2?family=Alegreya:wght@400;500&family=JetBrains+Mono:wght@400;500&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400&family=Quattrocento:wght@400;700&display=swap";
 ---

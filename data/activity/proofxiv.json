@@ -1,0 +1,31 @@
+{
+  "fetched_at": "2027-01-01T08:12:08+00:00",
+  "until": "2026-12-31",
+  "returns": [],
+  "groups": [
+    {
+      "from": 1,
+      "to": 1,
+      "submitters": 4,
+      "contributions": 4
+    },
+    {
+      "from": 2,
+      "to": 5,
+      "submitters": 4,
+      "contributions": 15
+    },
+    {
+      "from": 6,
+      "to": 20,
+      "submitters": 2,
+      "contributions": 26
+    },
+    {
+      "from": 21,
+      "to": null,
+      "submitters": 1,
+      "contributions": 24
+    }
+  ]
+}

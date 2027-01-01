@@ -49,8 +49,14 @@ export const shownEverywhere = (e: NewsEvent) => e.weights !== "open" || e.every
 export const eventsBetween = (events: NewsEvent[], start: string | null, end: string) =>
   events.filter((e) => (start === null || e.date >= start) && e.date <= end);
 
-/** For a source's page: the events from its first day on, and the last one before it. */
-export const eventsForSource = (events: NewsEvent[], start: string, end: string) => [
-  ...events.filter((e) => e.date < start).slice(-1),
-  ...eventsBetween(events, start, end),
-];
+/** An event longer than this before a source's first day says little about its start. */
+const DAYS_BEFORE = 10;
+
+/** For a source's page: the events from its first day on, and the last one in the 10 days before. */
+export const eventsForSource = (events: NewsEvent[], start: string, end: string) => {
+  const earliest = new Date(Date.parse(start) - DAYS_BEFORE * 86_400_000).toISOString().slice(0, 10);
+  return [
+    ...events.filter((e) => e.date >= earliest && e.date < start).slice(-1),
+    ...eventsBetween(events, start, end),
+  ];
+};

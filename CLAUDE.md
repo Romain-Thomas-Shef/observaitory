@@ -48,12 +48,15 @@ pipeline/
   check.py            checks the snapshots before a merge, in CI
   run.py              command line entry point
   crossmatch.py       assigns canonical problem keys
+  activity.py         works out how many submitters return
   build.py            data of the front page and source pages; the entity registry
+  weekly.py           writes the draft of the weekly note, with its numbers (spec.md §8.5)
   search.py           writes the search, page and observation files before each site build
   tests/              pytest; fixtures in tests/fixtures/<source>/
 data/
   snapshots/<date>/   immutable Parquet per source: what changed that day
   contributors/       number of contributors per day and source, never names
+  activity/           how many submitters return, and how much they post: totals per source, never names
   registry/           canonical entities (problem keys)
   candidates.yaml     discovered sources awaiting review
   overrides.yaml      manual crossmatch fixes (force-match / force-split)
@@ -68,6 +71,7 @@ spec.md
 uv sync                                   # install pipeline deps
 uv run python -m pipeline.run --source skydex --local   # real data, into local-data/ (ignored by git)
 uv run python -m pipeline.run --all       # every enabled source, into data/
+uv run python -m pipeline.weekly          # draft of the weekly Control Room note, from the official data
 uv run pytest                             # tests (no network)
 uv run ruff check . && uv run ruff format .
 cd site && npm install && npm run dev     # local site, official data from data/ (example data until it exists); dev and build first write the search and observation files, so they need uv
@@ -101,7 +105,8 @@ The values are those of the dark theme.
 | `--card` | `#111831` | figure panels |
 | `--wash` | `#172042` | code blocks, subtle fills |
 | `--text` | `#ebe7df` | body text |
-| `--ink` | `#a9b4c9` | headings, links, primary |
+| `--heading` | `#e4ecfb` | headings, brighter than the body text |
+| `--ink` | `#a9b4c9` | links, primary |
 | `--muted` | `#a8998a` | captions, metadata |
 | `--teal` | `#7fb3bf` | secondary |
 | `--gold` | `#d3a865` | accent |
@@ -116,7 +121,7 @@ The values are those of the dark theme.
 
 - Fonts (Google Fonts): **Quattrocento** for headings, **Newsreader** for body, **Alegreya** for UI and navigation, **JetBrains Mono** for identifiers, labels and code.
 - Large titles with tight tracking (`letter-spacing: -0.035em`, line-height ~1.02); narrow reading column (~44rem) with wider figure plates (~64rem).
-- Every chart is a numbered figure with a caption ("**Figure N:** …"), as wide as the figure, except figures in Control Room notes, whose captions have no number (`spec.md` §8.5). Hairline rules, 4px radius, no heavy shadows.
+- Every chart is a figure with a caption as wide as the figure. On a page with several figures the captions are numbered ("**Figure N:** …"); the only figure of a page has no number (`spec.md` §8.2), nor do figures in Control Room notes (§8.5). Hairline rules, 4px radius, no heavy shadows.
 - Text shown on the site says "platform", never "source"; code, data and docs keep "source" (`spec.md` §8.1).
 - The site is dark first. The light theme, chosen with the switch in the header, gives each token a second value in `tokens.css` and changes nothing else, so check visual changes in both. Coloured text uses `--accent`, not `--gold`. Never use literal colours in components, except black and white in masks, where they are never seen.
 - Must work at phone width with no horizontal page scroll.

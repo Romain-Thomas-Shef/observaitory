@@ -41,10 +41,11 @@ def fetch(
 ) -> Listing:
     """List every paper and read each one's detail, which names its problems and submitter.
 
-    Submitters are only counted; their accounts never leave this function."""
+    Submitters are only counted; their accounts are never stored."""
     papers = _list(client)
     domains: dict[str, str | None] = {}
     accounts: list[tuple[str, date]] = []
+    credits: dict[str, tuple[str, ...]] = {}
     listed: dict[str, str | None] = {}
     changed: list[RawRecord] = []
     for paper in papers:
@@ -52,6 +53,8 @@ def fetch(
         sleep(PAUSE)
         published = _utc(paper["created_at"])
         withdrawn = bool(paper.get("hidden")) or paper.get("level") == _RETRACTED
+        if detail.get("submitter"):
+            credits[f"{source.key}:{paper['id']}"] = (detail["submitter"],)
         if detail.get("submitter") and not withdrawn:
             accounts.append((detail["submitter"], published.date()))
         problems = detail.get("problems") or []
@@ -83,6 +86,7 @@ def fetch(
         changed=changed,
         contributors=len({account for account, _ in accounts}),
         contributor_history={} if known else _contributor_history(accounts, now),
+        credits=credits,
     )
 
 

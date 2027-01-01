@@ -11,6 +11,7 @@ from pipeline.config import Source
 from pipeline.records import Record
 from pipeline.sources import hexagon
 from pipeline.sources.base import Listing
+from pipeline.tests.factory import credited
 
 FIXTURES = Path(__file__).parent / "fixtures" / "hexagon"
 NOW = datetime(2026, 12, 19, 4, tzinfo=UTC)
@@ -159,6 +160,7 @@ def test_contributors_are_counted_by_account(site: FakeHexagon) -> None:
     site.works[1]["sponsorUserId"] = site.works[0]["sponsorUserId"]
     listing = site.fetch()
     assert listing.contributors == 5
+    assert credited(listing) == listing.contributors
     history = listing.contributor_history
     assert history[date(2026, 9, 1)] == 1
     assert history[date(2026, 12, 19)] == 5
@@ -187,6 +189,22 @@ def test_a_list_that_changed_while_read_is_read_again(site: FakeHexagon) -> None
 
     site.client = httpx.Client(transport=httpx.MockTransport(once))
     assert len(site.fetch().listed) == 6
+
+
+def test_works_posted_while_the_list_is_read_wait_for_the_next_day(site: FakeHexagon) -> None:
+    answer = site.answer
+
+    def growing(request: httpx.Request) -> httpx.Response:
+        response = answer(request)
+        site.total += 1  # one more work, placed before the first page
+        return response
+
+    site.client = httpx.Client(transport=httpx.MockTransport(growing))
+    assert len(site.fetch().listed) == 6
+    lists = [
+        r for r in site.requests if r.url.path.endswith("/works") and "cursor" not in r.url.params
+    ]
+    assert len(lists) == 1
 
 
 def test_requests_are_spaced(monkeypatch: pytest.MonkeyPatch, site: FakeHexagon) -> None:

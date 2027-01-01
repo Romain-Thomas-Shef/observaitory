@@ -1,7 +1,7 @@
 /** Draws the figures of a source's page from the JSON embedded in it. */
 import * as Plot from "@observablehq/plot";
 import { followUpWord, formatCount, formatDate, plural, threeDayAverage, type SourcePage } from "../lib/overview";
-import { EVENT_ROW, eventMarks, placeEvents, TITLES_MIN_WIDTH } from "./events";
+import { eventMarks, eventRow, placeEvents, TITLES_MIN_WIDTH } from "./events";
 
 const page: SourcePage = JSON.parse(document.getElementById("source-data")!.textContent!);
 const style = {
@@ -48,10 +48,10 @@ if (page.followUps > 0) {
   });
 }
 
-/** Figure 1 starts at the first day, or earlier if the event before it comes first. */
-const firstDay = new Date(
-  Math.min(noon(page.dates[0]).getTime(), ...page.events.map((e) => noon(e.date).getTime())),
-);
+let showEvents = false;
+/** Figure 1 starts at the first day, or earlier if an event that shows comes before it. */
+const firstDay = () =>
+  new Date(Math.min(...[page.dates[0], ...(showEvents ? page.events.map((e) => e.date) : [])].map((d) => noon(d).getTime())));
 const lastDay = noon(page.dates.at(-1)!);
 
 /** Days to label from `from`: every day if there is room, otherwise evenly spread. */
@@ -69,14 +69,18 @@ function drawDaily(width: number): Element[] {
   const withTitles = width >= TITLES_MIN_WIDTH;
   const plotWidth = width - 46 - 8;
   // An event before the first day would sit on the axis: leave about 14 pixels before it.
-  const days = (lastDay.getTime() - firstDay.getTime()) / DAY + 1;
-  const room = firstDay < noon(page.dates[0]) ? (14 / plotWidth) * days : 0;
-  const domain: [Date, Date] = [shift(firstDay, -0.5 - room), shift(lastDay, 0.5)];
-  const events = placeEvents(page.events, domain[0].getTime(), domain[1].getTime(), plotWidth, withTitles);
-  const rows = withTitles ? 0 : Math.max(0, ...events.map((e) => e.row + 1));
+  const first = firstDay();
+  const days = (lastDay.getTime() - first.getTime()) / DAY + 1;
+  const room = first < noon(page.dates[0]) ? (14 / plotWidth) * days : 0;
+  const domain: [Date, Date] = [shift(first, -0.5 - room), shift(lastDay, 0.5)];
+  const news = showEvents ? page.events : [];
+  const [start, end] = domain.map((d) => d.getTime());
+  const events = placeEvents(news, start, end, plotWidth, true);
+  // Circles are drawn over the bars, which would hide them; titles and lines under.
+  const top = withTitles ? { under: eventMarks(events, true), over: [] } : { under: [], over: eventRow(news, start, end, plotWidth) };
   document.getElementById("events")?.classList.toggle("on-chart", withTitles);
   return panels.map((panel, i) =>
-    drawPanel(panel, width, domain, i === 0 ? eventMarks(events, withTitles) : eventLines(events), i === 0 ? rows : 0),
+    drawPanel(panel, width, domain, i === 0 ? top : { under: eventLines(events), over: [] }),
   );
 }
 
@@ -88,8 +92,7 @@ function drawPanel(
   { label, one, many, values, color, height }: Panel,
   width: number,
   domain: [Date, Date],
-  events: Plot.Markish[],
-  eventRows: number,
+  events: { under: Plot.Markish[]; over: Plot.Markish[] },
 ) {
   const averages = threeDayAverage(values);
   const days = page.dates.map((day, i) => ({
@@ -102,22 +105,22 @@ function drawPanel(
   }));
   return Plot.plot({
     width,
-    height: height + eventRows * EVENT_ROW,
+    height,
     marginLeft: 46,
     marginRight: 8,
-    marginTop: 28 + eventRows * EVENT_ROW,
+    marginTop: 28,
     marginBottom: 26,
     style,
     x: {
       type: "utc",
       label: null,
       domain,
-      ticks: dayTicks(width, firstDay),
+      ticks: dayTicks(width, firstDay()),
       tickFormat: dayLabel,
     },
     y: { label, grid: true, nice: true, ticks: height > 200 ? 5 : 3, tickFormat: formatCount },
     marks: [
-      ...events,
+      ...events.under,
       Plot.rectY(days, {
         x1: (d) => shift(d.date, -0.36),
         x2: (d) => shift(d.date, 0.36),
@@ -131,6 +134,7 @@ function drawPanel(
         stroke: "var(--gold)",
         strokeWidth: 2.2,
       }),
+      ...events.over,
       Plot.tip(days, Plot.pointerX({ x: "date", y: "count", title: "title", ...tip })),
     ],
   });
@@ -169,19 +173,28 @@ function drawContributors(width: number, height: number) {
 /**
  * Draws now, and again when the box changes size. The box is emptied first, so its
  * height is the room the layout gives it (as beside a long list of categories), not the
- * height of the last drawing.
+ * height of the last drawing. Returns a function that draws it again.
  */
-function keepDrawn(id: string, draw: (width: number, height: number) => Element[]): void {
+function keepDrawn(id: string, draw: (width: number, height: number) => Element[]): () => void {
   const box = document.getElementById(id);
-  if (!box) return;
+  if (!box) return () => {};
   let last = "";
-  new ResizeObserver(() => {
-    const size = `${box.clientWidth}x${box.clientHeight}`;
-    if (size === last) return;
+  const redraw = () => {
     box.replaceChildren();
     box.replaceChildren(...draw(box.clientWidth, box.clientHeight));
     last = `${box.clientWidth}x${box.clientHeight}`;
+  };
+  new ResizeObserver(() => {
+    if (`${box.clientWidth}x${box.clientHeight}` !== last) redraw();
   }).observe(box);
+  return redraw;
 }
-keepDrawn("daily", (width) => drawDaily(width));
+const redrawDaily = keepDrawn("daily", (width) => drawDaily(width));
+const eventsButton = document.getElementById("events-switch");
+eventsButton?.addEventListener("click", () => {
+  showEvents = !showEvents;
+  eventsButton.setAttribute("aria-pressed", String(showEvents));
+  document.getElementById("events")!.hidden = !showEvents;
+  redrawDaily();
+});
 keepDrawn("contributors", (width, height) => [drawContributors(width, height)]);

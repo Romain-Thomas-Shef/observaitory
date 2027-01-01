@@ -11,6 +11,7 @@ from pipeline.config import Source
 from pipeline.records import Record
 from pipeline.sources import proofxiv
 from pipeline.sources.base import Listing
+from pipeline.tests.factory import credited
 
 FIXTURES = Path(__file__).parent / "fixtures" / "proofxiv"
 NOW = datetime(2026, 12, 19, 4, tzinfo=UTC)
@@ -106,6 +107,7 @@ def test_nothing_about_people_or_labels_is_kept(site: FakeProofXiv) -> None:
 def test_submitters_are_counted_by_day(site: FakeProofXiv) -> None:
     listing = site.fetch()
     assert listing.contributors == 3
+    assert credited(listing) == listing.contributors
     assert listing.contributor_history[date(2026, 11, 4)] == 1
     assert listing.contributor_history[date(2026, 12, 19)] == 3
 

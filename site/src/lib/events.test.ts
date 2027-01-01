@@ -9,7 +9,7 @@ const titles = (events: { title: string }[]) => events.map((e) => e.title);
 const events = parseEvents(
   entry("2026-01-04", "After") +
     entry("2025-11-01", "Long before") +
-    entry("2025-12-01", "Just before") +
+    entry("2025-12-22", "Just before") +
     entry("2026-01-01", "First day") +
     entry("2026-01-03", "Last day"),
 );
@@ -56,6 +56,12 @@ test("events after the last day are left out", () => {
 test("a source's page has its events and the one before", () => {
   assert.deepEqual(titles(eventsForSource(events, "2026-01-01", "2026-01-03")), ["Just before", "First day", "Last day"]);
   assert.deepEqual(eventsForSource(events.slice(4), "2026-01-01", "2026-01-03"), []);
+});
+
+test("an event more than 10 days before a source's first day is left out", () => {
+  assert.deepEqual(titles(eventsForSource(events, "2026-01-02", "2026-01-03")), ["First day", "Last day"]);
+  assert.deepEqual(titles(eventsForSource(events.slice(0, 2), "2026-01-01", "2026-01-03")), ["Just before"]);
+  assert.deepEqual(eventsForSource(events.slice(0, 2), "2026-01-02", "2026-01-03"), []);
 });
 
 test("the real list can be read", () => {

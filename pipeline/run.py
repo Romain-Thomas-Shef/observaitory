@@ -4,11 +4,12 @@ import argparse
 import json
 import sys
 from collections.abc import Mapping, Sequence
-from datetime import UTC, datetime
+from datetime import UTC, date, datetime, timedelta
 from pathlib import Path
 
 import httpx
 
+from pipeline.activity import summarise
 from pipeline.build import build
 from pipeline.config import SOURCES_FILE, ConfigError, Source, load_sources
 from pipeline.http import new_client
@@ -25,13 +26,15 @@ from pipeline.sources import (
     skydex,
     whataifound,
 )
-from pipeline.sources.base import Adapter
+from pipeline.sources.base import Adapter, Listing
 from pipeline.store import (
+    State,
     excluded,
     find_changes,
     known_fingerprints,
     load_state,
     load_stored,
+    save_activity,
     save_contributors,
     save_run,
     write_snapshot,
@@ -59,6 +62,16 @@ def contributions(root: Path, key: str) -> int:
         r.kind in ("result", "follow_up") and r.status == "active"
         for r in load_state(root, key).values()
     )
+
+
+def posted(listing: Listing, state: State) -> list[tuple[str, date]]:
+    """Every (account, day) of the contributions we hold, for the totals of spec.md §7.2 only."""
+    return [
+        (account, (record.published_at or record.fetched_at).astimezone(UTC).date())
+        for record_id, accounts in listing.credits.items()
+        if (record := state.get(record_id)) and record.kind in ("result", "follow_up")
+        for account in accounts
+    ]
 
 
 def update(
@@ -94,6 +107,9 @@ def update(
         now,
         listing.authors_listed,
     )
+    until = now.astimezone(UTC).date() - timedelta(days=1)
+    if totals := summarise(posted(listing, state), until):
+        save_activity(root, source.key, totals, now)
     save_run(root, source.key, now)
 
     for warning in listing.warnings:

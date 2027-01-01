@@ -4,31 +4,43 @@
  * ends with "Embed this figure", for the page's own address with ?embed=<number> (spec.md §8.2.5).
  */
 import EmbedCode from "./EmbedCode.astro";
+import ImageSave from "./ImageSave.astro";
 
 interface Props {
   number?: number;
   example?: boolean;
-  /** The caption without "Figure N:", as in a Control Room note (spec.md §8.5). */
+  /** The caption without "Figure N:", as when it is the only figure of its page (spec.md §8.2). */
   unnumbered?: boolean;
   /** What the figure shows, and the frame's height in pixels at full width. */
-  embed?: { title: string; height: number };
+  embed?: { title: string; height: number; path?: string };
+  /** The title of the downloaded image, if not the page's own; false for no image. */
+  image?: string | false;
+  /** The last day the figure shows, if not the last day of data. */
+  day?: string;
 }
-const { number, example = false, unnumbered = false, embed } = Astro.props;
+const { number, example = false, unnumbered = false, embed, image, day } = Astro.props;
+const saved = number !== undefined && image !== false;
 ---
 
 <figure data-number={number}>
-  <div class="fig"><slot name="content" /></div>
+  <div class:list={["fig", { saved }]}>
+    <slot name="content" />
+    {saved && <ImageSave title={image} day={day} />}
+  </div>
   {number !== undefined && (
     <figcaption>
       {!unnumbered && <><b>Figure {number}:</b> </>}<slot />{example && <em> Example data.</em>}
-      {embed && <EmbedCode path={`${Astro.url.pathname}?embed=${number}`} title={embed.title} height={embed.height} />}
+      {embed && <EmbedCode path={embed.path ?? `${Astro.url.pathname}?embed=${number}`} title={embed.title} height={embed.height} />}
     </figcaption>
   )}
 </figure>
 
 <style>
   figure { margin: 28px 0 0; min-width: 0; }
-  .fig { padding: 20px; background: var(--card); border: 1px solid var(--rule); border-radius: var(--radius); }
+  .fig { position: relative; padding: 20px; background: var(--card); border: 1px solid var(--rule); border-radius: var(--radius); }
+  /* Room for the icon that saves the figure, so it never covers what is above it */
+  .saved { padding-bottom: 30px; }
+  :global(html.embed) .saved { padding-bottom: 20px; }
   figcaption { margin-top: 12px; font-size: 0.95rem; line-height: 1.5; color: var(--muted); }
   b { font-weight: 500; color: var(--text); }
 </style>

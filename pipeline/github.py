@@ -7,6 +7,7 @@ import subprocess
 import tempfile
 from collections.abc import Iterator
 from datetime import UTC, datetime
+from pathlib import Path
 from typing import Any, Literal
 from urllib.parse import quote
 
@@ -93,6 +94,42 @@ class Repository:
                 text=True,
             ).stdout
         return added_by(log)
+
+    def texts(self, *patterns: str) -> dict[str, str]:
+        """Return the files that match any of the patterns, by path in the repository.
+
+        Patterns are those of `.gitignore`: "/docs/*.md" is the Markdown files directly in docs.
+        Read from a clone without history that holds only these files: one download, instead of a
+        request for each file.
+        """
+        with tempfile.TemporaryDirectory() as clone:
+            git = ["git", "-c", f"http.userAgent={USER_AGENT}", "-C", clone]
+            url = f"{SITE}/{self.name}.git"
+            for command in (
+                ["init", "--quiet"],
+                ["remote", "add", "origin", url],
+                # Files are fetched at the checkout, together, and only those that match.
+                ["config", "remote.origin.promisor", "true"],
+                ["config", "remote.origin.partialclonefilter", "blob:none"],
+                ["fetch", "--quiet", "--depth=1", "--filter=blob:none", "origin", self.commit],
+                ["sparse-checkout", "set", "--no-cone", "--stdin"],
+                ["checkout", "--quiet", self.commit],
+            ):
+                subprocess.run(
+                    [*git, *command],
+                    check=True,
+                    timeout=600,
+                    text=True,
+                    input="\n".join(patterns) if "--stdin" in command else None,
+                )
+            root = Path(clone)
+            return {
+                path.relative_to(root).as_posix(): path.read_text("utf-8", errors="replace")
+                for path in root.rglob("*")
+                if path.is_file()
+                and not path.is_symlink()
+                and path.relative_to(root).parts[0] != ".git"
+            }
 
     def history(self, path: str) -> list[tuple[str, datetime]]:
         """Return the last 100 commits that changed a file, newest first, with their dates."""

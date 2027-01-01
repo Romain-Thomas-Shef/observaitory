@@ -11,6 +11,7 @@ from pipeline.config import Source
 from pipeline.records import Record
 from pipeline.sources import aixiv
 from pipeline.sources.base import Listing
+from pipeline.tests.factory import credited
 
 FIXTURES = Path(__file__).parent / "fixtures" / "aixiv"
 NOW = datetime(2026, 12, 19, 4, tzinfo=UTC)
@@ -149,6 +150,7 @@ def test_a_paper_withdrawn_later(site: FakeAiXiv) -> None:
 def test_contributors_are_first_authors_of_its_own_papers(site: FakeAiXiv) -> None:
     listing = site.fetch()
     assert listing.contributors == 2
+    assert credited(listing) == listing.contributors
     assert listing.contributor_history == {date(2026, 12, 18): 2, date(2026, 12, 19): 2}
 
 

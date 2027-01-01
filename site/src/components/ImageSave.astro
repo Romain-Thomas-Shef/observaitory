@@ -1,0 +1,32 @@
+---
+/** "Download image", an icon and a word in the bottom right corner of a figure: saves the figure as it is on the screen (spec.md §8.2.6). */
+import { dataKind, loadOverview } from "../lib/data";
+import { formatDate } from "../lib/overview";
+
+interface Props {
+  /** The title above the figure in the image, if not the page's own. */
+  title?: string;
+  /** The last day the figure shows, if not the last day of data. */
+  day?: string;
+}
+const { title, day = loadOverview().snapshot } = Astro.props;
+---
+
+<button type="button" class="image-save" data-title={title} data-day={day} data-date={`${dataKind === "official" ? "Data" : dataKind === "local" ? "Local data" : "Example data"} up to ${formatDate(day)}`} title="Download image" aria-label="Download image">
+  <span aria-live="polite"></span>
+  <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7.5 10.5 12 15l4.5-4.5M5 19.5h14" /></svg>
+  Download
+</button>
+
+<script>
+  import "../scripts/figure-image";
+</script>
+
+<style>
+  .image-save { position: absolute; right: 13px; bottom: 3px; z-index: 1; display: inline-flex; align-items: center; gap: 5px; padding: 4px 6px; border: 1px solid transparent; border-radius: var(--radius); background: none; color: var(--muted); font: 0.85rem/1 var(--f-ui); cursor: pointer; }
+  .image-save:hover, .image-save:focus-visible { border-color: var(--rule); background: var(--wash); color: var(--ink); }
+  .image-save:disabled { opacity: 0.5; cursor: default; }
+  .image-save span:empty { display: none; }
+  .image-save svg { display: block; }
+  :global(html.embed) .image-save { display: none; }
+</style>

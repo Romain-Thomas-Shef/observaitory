@@ -11,6 +11,7 @@ from pipeline.config import Source
 from pipeline.records import Record
 from pipeline.sources import clawxiv
 from pipeline.sources.base import Listing
+from pipeline.tests.factory import credited
 
 FIXTURES = Path(__file__).parent / "fixtures" / "clawxiv"
 NOW = datetime(2026, 12, 19, 4, tzinfo=UTC)
@@ -110,6 +111,7 @@ def test_contributors_are_submitting_accounts(site: FakeClawXiv) -> None:
     listing = site.fetch()
     # Six papers, two by one account; the second author of one paper is not counted.
     assert listing.contributors == 5
+    assert credited(listing) == listing.contributors
     assert min(listing.contributor_history) == date(2026, 1, 31)
     assert listing.contributor_history[date(2026, 12, 18)] == 5
 

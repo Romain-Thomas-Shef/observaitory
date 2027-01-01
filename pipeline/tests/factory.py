@@ -4,6 +4,7 @@ from datetime import UTC, datetime
 from typing import Any
 
 from pipeline.records import Record
+from pipeline.sources.base import Listing
 
 
 def utc(day: int, hour: int = 12) -> datetime:
@@ -25,3 +26,9 @@ def record(name: str, **changes: Any) -> Record:  # noqa: ANN401
         "fingerprint": "v1",
     }
     return Record(**(values | changes))
+
+
+def credited(listing: Listing) -> int:
+    """How many accounts a listing credits, each of its contributions being one it lists."""
+    assert listing.credits.keys() <= listing.listed.keys()
+    return len({account for accounts in listing.credits.values() for account in accounts})

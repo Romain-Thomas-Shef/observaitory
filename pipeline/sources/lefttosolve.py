@@ -63,7 +63,7 @@ def fetch(
 ) -> Listing:
     """Read the list of accepted proofs, and keep the new and changed ones."""
     reader = Reader()
-    proofs, accounts = _list_proofs(client, reader)
+    proofs, accounts, credits = _list_proofs(client, reader)
     _add_subjects(proofs, _catalogue(client))
 
     listed: dict[str, str | None] = {}
@@ -110,6 +110,7 @@ def fetch(
         contributors=len({account for account, _ in accounts}),
         # Only a first run needs the past; every list has what it takes.
         contributor_history={} if known else _contributor_history(accounts, now),
+        credits={f"{source.key}:{key}": (account,) for key, account in credits.items()},
         warnings=warnings,
         unknown_ai=dict(reader.unknown),
     )
@@ -140,16 +141,17 @@ def to_records(source: Source, raw: RawRecord) -> Iterator[Record]:
 
 def _list_proofs(
     client: httpx.Client, reader: Reader
-) -> tuple[list[dict[str, Any]], list[tuple[str, date]]]:
-    """Return every accepted proof, and the credited account of each with its day.
+) -> tuple[list[dict[str, Any]], list[tuple[str, date]], dict[str, str]]:
+    """Return every accepted proof, and the credited account of each with its day, and by proof.
 
-    Only the fields we keep are returned. The accounts are only used to count them; they never
-    leave this module. The review outcome and the points are left out; the model and agent
+    Only the fields we keep are returned. The accounts are only used to count them; they are
+    never stored. The review outcome and the points are left out; the model and agent
     are read for the names of known AI only (spec.md §7.1).
     """
     data = get(client, SOLVED).json()
     proofs: list[dict[str, Any]] = []
     accounts: list[tuple[str, date]] = []
+    credits: dict[str, str] = {}
     for row in data["solved"]:
         proof = {
             "id": row["problem_id"],
@@ -163,10 +165,11 @@ def _list_proofs(
         proofs.append(proof)
         if row.get("handle"):
             accounts.append((row["handle"].lower(), _utc(row["created_at"]).date()))
+            credits[row["problem_id"]] = row["handle"].lower()
     # A list cut short would look like proofs being removed, so it is refused instead.
     if len(proofs) != data["count"] or len({p["id"] for p in proofs}) != len(proofs):
         raise ValueError(f"listed {len(proofs)} proofs, but Left to Solve reports {data['count']}")
-    return proofs, accounts
+    return proofs, accounts, credits
 
 
 def _catalogue(client: httpx.Client) -> dict[str, list[str]]:

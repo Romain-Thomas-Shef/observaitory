@@ -152,6 +152,15 @@ def save_contributors(
     path.write_text(text + "\n", encoding="utf-8")
 
 
+def save_activity(root: Path, source: str, totals: Mapping[str, object], now: datetime) -> None:
+    """Replace how often a source's submitters return (spec.md §7.2). Each run works out the
+    whole past again, so only the latest is kept."""
+    path = root / "activity" / f"{source}.json"
+    path.parent.mkdir(parents=True, exist_ok=True)
+    text = json.dumps({"fetched_at": now.isoformat()} | dict(totals), indent=2)
+    path.write_text(text + "\n", encoding="utf-8")
+
+
 def load_runs(root: Path) -> dict[str, datetime]:
     """Return the time of the last successful run of each source."""
     path = root / "runs.json"
