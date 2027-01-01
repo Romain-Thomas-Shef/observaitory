@@ -1,12 +1,12 @@
 {
-  "fetched_at": "2026-12-31T07:56:09+00:00",
-  "until": "2026-12-30",
+  "fetched_at": "2027-01-01T08:12:08+00:00",
+  "until": "2026-12-31",
   "returns": [
     {
       "from": 1,
       "to": 4,
       "back": 40,
-      "of": 390
+      "of": 391
     },
     {
       "from": 5,
@@ -42,7 +42,7 @@
       "from": 25,
       "to": 28,
       "back": 1,
-      "of": 384
+      "of": 385
     },
     {
       "from": 29,
@@ -78,7 +78,7 @@
       "from": 49,
       "to": 52,
       "back": 0,
-      "of": 380
+      "of": 381
     },
     {
       "from": 53,
@@ -110,7 +110,7 @@
       "from": 21,
       "to": null,
       "submitters": 14,
-      "contributions": 1050
+      "contributions": 1053
     }
   ]
 }
