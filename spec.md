@@ -606,3 +606,14 @@ The whole pipeline and the site run on the maintainer's computer, with real data
 | **M6: More sources** | JAIGP, Zenodo, others from §4.2 | As each passes its access check |
 
 Before M1, each source in §4.1 gets a short access check (Q1, Q2, Q4) recorded in `docs/sources/<source>.md`.
+
+## 14. Agent skill
+
+Proposed 2026-12-28, for the maintainer to decide. `skills/observaitory/` is an agent skill, in the [Agent Skills](https://agentskills.io/specification) `SKILL.md` format, so that an AI agent can read the official data without going through the site.
+
+- **Read-only, and outside the site.** It is a few command line scripts that run on the user's computer. It adds nothing to the pipeline, the site or the workflows, and needs no server.
+- **What it reads.** The snapshots, `runs.json`, `overrides.yaml` and the registry of matches, from GitHub, with the two lists at the root (`sources.yaml`, `ai_models.yaml`) of the same commit: two requests to the GitHub API per update, then the files themselves, those under `data/` checked against their git hash. Every source is read at once, so that all the files are of one commit. Snapshots are never edited (§5.4), so a file already held is never fetched again. Only `stats.py --compare-site` and the quick lookup below read observaitory.org.
+- **Same rules as the pipeline.** It rebuilds each source's state as `store.py` does (§5.4), leaves out the records excluded on request (§11), counts contributions as the pages do (§5.1, §7), reads identifiers as `crossmatch.py` (§6.1) and words as the search (§9). Its tests compare it with the pipeline's own functions on example records, so a change there that the skill does not follow fails `CI` when the examples cover it.
+- **Its own copy of the rules.** The scripts do not import `pipeline/`, so an agent can copy the skill's folder alone. They need Polars and PyYAML, already used here, and run with `uv run` on their own or in the repository's environment.
+- **No names, no labels.** It stores and adds no names of people, and no verification labels. Titles and links are passed on as stored. Every answer carries the credit line of `data/LICENSE.md`.
+- **The search files are not an API.** One script reads the site's search files (§9) for a quick lookup. They are made for the search page and can change at any build; the skill says so, and its tests read files written by `pipeline/search.py`.
