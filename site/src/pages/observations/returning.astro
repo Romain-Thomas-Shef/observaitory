@@ -55,7 +55,7 @@ const bars = [
       </div>
 
       <div class="plate">
-        <Figure number={2} example={dataKind === "example"} embed={{ title: "Who posts the most", height: 880 }}>
+        <Figure number={2} example={dataKind === "example"} image="Who posts the most" embed={{ title: "Who posts the most", height: 880 }}>
           <Fragment slot="content">
             <div class="legend key">
               <span>Submitters who posted</span>
@@ -102,6 +102,12 @@ const bars = [
       The shares in Figure 1 do not add up, because someone who posts on days 2 and 6 counts in both points. A low point does not mean that
       people left for good either: they may return later.
     </p>
+    {dataKind !== "example" && platforms.some((p) => p.key === "palomar") && (
+      <p>
+        Palomar registered no new entries from 26 to 31 December 2026. Nobody could post there again on those days, which
+        lowers its line.
+      </p>
+    )}
     <p>
       Only the largest platforms that credit an account with every contribution are shown. aiXiv is left out because most of its
       papers are imports, and its list names authors rather than accounts. We only keep totals, never who posted.
