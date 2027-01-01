@@ -369,7 +369,14 @@ Figure 1 can be shown in other websites (decided 2026-12-21). Its caption ends w
 - It updates with the site, and its links open in a new tab, so a reader never leaves the page around it inside the frame.
 - Light colours unless the address asks for `?theme=dark`, as most pages around it are light; its background is transparent. It is not indexed by search engines, and names the front page as the main version. Visits are counted as on every page (§8.2.3).
 - **Every observation's figures** can be embedded too (decided 2026-12-21), with "Embed this figure" at the end of each caption. Their embed address is the observation's own page with `?embed=<figure number>`, such as `/observations/erdos/?embed=1`: the page then shows only that figure's plate (with what belongs to it, such as the list that opens when a cell is chosen), under the logo and the site's name, and with the same colours, links and visits as the embed page of Figure 1. The page's canonical address stays the one without `?embed`, so search engines do not list it twice.
-- Platform pages, and a dated image of a figure for papers and talks, may follow on the same model.
+- Platform pages may follow on the same model.
+
+### 8.2.6 Downloading a figure
+Every figure can be saved as an image (decided 2027-01-01), with a small icon and the word "Download" in the bottom right corner of its panel. The button covers nothing of the figure, and embedded copies (§8.2.5) do not have it.
+- **The image shows what is on the screen:** the range, the scale, the lines that are on, the zoom, the theme, and the numbered events with their list when they are switched on. Choices made with "Colour by" and the like are written above the figure. Buttons, and the names of lines that are off, are left out.
+- **Around the figure** are a title, its caption, the last day of its data, and the site's logo, name and the page's address, so a shared image says where it comes from. A figure in a Control Room note gives the day where the note's data stops.
+- It is a PNG, at least twice as sharp as the screen, named after the page and the last day of data, such as `observaitory-erdos-2026-12-31.png`, with the figure's number when the page has several.
+- **It is made in the reader's browser**, from the page's own styles and fonts: no server, no library, and nothing is sent anywhere.
 
 ### 8.3 Budgets
 - First load of `/` under 300 KB transferred, excluding fonts.
