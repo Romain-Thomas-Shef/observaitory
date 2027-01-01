@@ -4,7 +4,6 @@
  * and, alone, on its embed page (spec.md §8.2.5).
  */
 import Figure from "./Figure.astro";
-import EmbedCode from "./EmbedCode.astro";
 import { dataKind } from "../lib/data";
 import { embed } from "../lib/embed";
 import { HIGHLIGHTED, formatCount, formatDate, largestSources, rangesFor, type Overview } from "../lib/overview";
@@ -23,7 +22,7 @@ const ranges = rangesFor(data);
 const Events = embedded ? "details" : "div";
 ---
 
-<Figure number={1} unnumbered example={dataKind === "example"}>
+<Figure number={1} unnumbered example={dataKind === "example"} image={embedded ? false : "Contributions over time"} embed={embedded ? undefined : { path: "/embed/growth/", title: "Contributions over time", height: 700 }}>
   <Fragment slot="content">
     <div class="controls">
       {data.events.length > 0 && (
@@ -48,7 +47,7 @@ const Events = embedded ? "details" : "div";
       aria-label={`Cumulative contributions per platform at each daily snapshot, ${range}. Largest: ${summary}.`}
     ></div>
   </Fragment>
-  Timeline of contributions: the running total of each platform, day by day, one line per platform. Data up to {formatDate(data.snapshot)}.{!embedded && <> <EmbedCode path="/embed/growth/" title="Contributions over time" height={700} /></>}
+  Timeline of contributions: the running total of each platform, day by day, one line per platform. Data up to {formatDate(data.snapshot)}.
 </Figure>
 <Events id="events-box" class={embedded ? "events-box" : undefined} hidden>
   {embedded && <summary>The numbered events</summary>}

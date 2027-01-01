@@ -27,7 +27,7 @@ const total = series.values.at(-1)!;
 const platforms = overview.sources.filter((s) => (s.cumulative[series.dates.length - 1] ?? 0) > 0).length;
 ---
 
-<Figure number={number} unnumbered example={dataKind === "example"}>
+<Figure number={number} unnumbered example={dataKind === "example"} image="Unique contributions" day={last}>
   <Fragment slot="content">
     <div
       class="note-figure"
