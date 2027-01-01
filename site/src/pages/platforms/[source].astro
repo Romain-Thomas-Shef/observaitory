@@ -127,9 +127,10 @@ const fetched = new Date(page.fetchedAt).toLocaleString("en-GB", { dateStyle: "l
             <div class="controls"><button type="button" id="events-switch" aria-pressed="false">Events</button></div>
           )}
           <div id="daily" role="img" aria-label={dailyText(page.dates, page.newResults.map((n, i) => n + page.newFollowUps[i]), page.followUps > 0, word)}></div>
+          <p class="average"><i></i>3-day average</p>
           <noscript>The figure needs JavaScript.</noscript>
         </div>
-        New contributions each day{page.followUps > 0 && `, with the ${word}s among them below`}. The gold line is a 3-day average.
+        New contributions each day{page.followUps > 0 && `, with the ${word}s among them below`}.
       </Figure>
       {page.events.length > 0 && (
         <ol id="events" hidden>
@@ -307,6 +308,8 @@ const fetched = new Date(page.fetchedAt).toLocaleString("en-GB", { dateStyle: "l
   .controls button:hover { color: var(--ink); }
   .controls button[aria-pressed="true"] { background: var(--wash); color: var(--ink); }
   #daily { min-height: 400px; }
+  .average { display: flex; align-items: center; gap: 8px; margin: 8px 0 0; font-family: var(--f-mono); font-size: 0.75rem; line-height: 1.3; color: var(--muted); }
+  .average i { width: 18px; height: 3px; border-radius: 2px; background: var(--gold); }
   #events[hidden] { display: none; }
   #events { display: grid; grid-template-columns: 1fr 1fr; gap: 6px 28px; margin: 14px 0 0; padding: 0; list-style: none; font-family: var(--f-ui); font-size: 0.95rem; line-height: 1.4; }
   /* The titles are on the chart: keep the list for screen readers, and show it on keyboard focus. */
