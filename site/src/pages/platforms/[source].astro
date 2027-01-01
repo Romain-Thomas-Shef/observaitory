@@ -121,7 +121,7 @@ const fetched = new Date(page.fetchedAt).toLocaleString("en-GB", { dateStyle: "l
       </p>
     </div>
     <div class="plate">
-      <Figure number={1} example={example}>
+      <Figure number={1} example={example} image={`${page.name}: new contributions each day`}>
         <div slot="content">
           {page.events.length > 0 && (
             <div class="controls"><button type="button" id="events-switch" aria-pressed="false">Events</button></div>
@@ -145,13 +145,13 @@ const fetched = new Date(page.fetchedAt).toLocaleString("en-GB", { dateStyle: "l
 
       <div class="pair">
         {page.contributors.length > 0 && (
-          <Figure number={2} example={example}>
+          <Figure number={2} example={example} image={`${page.name}: submitters so far`}>
             <div slot="content" id="contributors" role="img" aria-label={`Number of submitters over time, reaching ${formatCount(latestContributors!.count)}.`}></div>
             Number of submitters so far.
           </Figure>
         )}
         {page.subfields.length > 0 && (
-          <Figure number={areasFigure} example={example}>
+          <Figure number={areasFigure} example={example} image={`${page.name}: contributions by category`}>
             <dl slot="content" class="areas">
               {areas.map(({ name, count }) => (
                 <div>
@@ -186,7 +186,7 @@ const fetched = new Date(page.fetchedAt).toLocaleString("en-GB", { dateStyle: "l
         {aiPanels.map((panel, i) => {
           const largest = Math.max(...panel.bars.map((b) => b.count), ...panel.muted.map(([, n]) => n));
           return (
-            <Figure number={aiFigure + i} example={example}>
+            <Figure number={aiFigure + i} example={example} image={`${page.name}: contributions by the ${panel.title} they name`}>
               <dl slot="content" class="areas ai">
                 {panel.bars.map(({ name, company, count }) => (
                   <div>

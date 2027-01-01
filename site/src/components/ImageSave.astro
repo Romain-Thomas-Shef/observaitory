@@ -1,6 +1,6 @@
 ---
 /** "Download image", an icon and a word in the bottom right corner of a figure: saves the figure as it is on the screen (spec.md §8.2.6). */
-import { loadOverview } from "../lib/data";
+import { dataKind, loadOverview } from "../lib/data";
 import { formatDate } from "../lib/overview";
 
 interface Props {
@@ -12,7 +12,7 @@ interface Props {
 const { title, day = loadOverview().snapshot } = Astro.props;
 ---
 
-<button type="button" class="image-save" data-title={title} data-day={day} data-date={formatDate(day)} title="Download image" aria-label="Download image">
+<button type="button" class="image-save" data-title={title} data-day={day} data-date={`${dataKind === "official" ? "Data" : dataKind === "local" ? "Local data" : "Example data"} up to ${formatDate(day)}`} title="Download image" aria-label="Download image">
   <span aria-live="polite"></span>
   <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7.5 10.5 12 15l4.5-4.5M5 19.5h14" /></svg>
   Download
