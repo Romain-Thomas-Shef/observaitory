@@ -13,7 +13,7 @@ Guidance for Claude Code when working in this repository.
 Scope is **all sciences** (mathematics, theoretical CS, astronomy, and whatever comes next).
 The full product spec lives in `spec.md`; read it before starting any feature. If code and spec disagree, flag it rather than silently picking one.
 
-Status: **early.** Ten sources are tracked, and `update.yml` fetches them daily into `data/` through auto-merged data PRs. Works and problems are matched across sources (`spec.md` §6). The site has its front page, the source pages, the search, the observations and the Method page, which show the official data, or labelled example data from `site/src/example-data/` or real records from a local run. The site is online at https://observaitory.org and open to search engines; `deploy.yml` publishes it after each change of `main` and three times a day (`spec.md` §12.1).
+Status: **early.** Eleven sources are tracked, and `update.yml` fetches them daily into `data/` through auto-merged data PRs. Works and problems are matched across sources (`spec.md` §6). The site has its front page, the source pages, the search, the observations and the Method page, which show the official data, or labelled example data from `site/src/example-data/` or real records from a local run. The site is online at https://observaitory.org and open to search engines; `deploy.yml` publishes it after each change of `main` and three times a day (`spec.md` §12.1).
 
 ## Hard constraints
 
@@ -117,6 +117,7 @@ The values are those of the dark theme.
 | `--sky` | `#86a9e8` | eighth chart series |
 | `--lemon` | `#ece07a` | ninth chart series |
 | `--violet` | `#9a6be0` | tenth chart series |
+| `--jade` | `#2f8f5b` | eleventh chart series |
 | `--rule` | `#a9b4c933` | hairline borders |
 
 - Fonts (Google Fonts): **Quattrocento** for headings, **Newsreader** for body, **Alegreya** for UI and navigation, **JetBrains Mono** for identifiers, labels and code.
