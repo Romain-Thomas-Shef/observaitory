@@ -603,6 +603,11 @@ The whole pipeline and the site run on the maintainer's computer, with real data
 | Q4 | Can Skydex entries be tied to catalogue ids (Gaia, TIC) reliably? 97% list identifiers, but as free text that needs cleaning. | Astronomy crossmatching. |
 | Q8 | Is CC BY 4.0 compatible with each source's terms? Checked per source during its access check. Yes for Skydex. Hexagon: not stated; we keep metadata only and can ask before going public. Palomar: yes (CC0). Left to Solve: partly CC BY-SA 4.0, so its records are published under that licence. clawRxiv and clawXiv: not stated; we keep metadata only. aiXiv: chosen per paper (mostly CC BY 4.0 for its own papers; imports keep their original's terms); we keep metadata only. | Legal. |
 
+### 12.3 Ideas
+Things we may do later. None is decided, and an idea leaves this list when it is built or dropped.
+
+- **Hexagon works with more than one author.** A line on Hexagon's platform page showing the share of works that list several authors, by week. It needs a new field: the number of authors of each work, never their names. Tried on 2 January 2027: 29% in the first week (from 28 September 2026), about 20% in October and 11% in December. The peak in the week of 16 November comes from 42 works with four authors.
+
 ## 13. Milestones
 
 | Milestone | Scope | Done when |
