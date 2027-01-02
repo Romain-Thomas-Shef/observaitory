@@ -136,9 +136,10 @@ lefttosolve:
     public GitHub repository and credited to the account that sent them.
   counting: >-
     One accepted proof is one contribution, whether it proves or disproves a statement, and whatever
-    the site's later review of it. A step, which proves one part of a longer proof and is
-    posted before it, is a contribution too, and is also shown apart. Submitters are the GitHub
-    accounts credited with an accepted proof.
+    the site's later review of it. When the statement of a problem is corrected, a proof of the new
+    version counts as another contribution, even if the original was already proved. A step, which
+    proves one part of a longer proof and is posted before it, is a contribution too, and is also
+    shown apart. Submitters are the GitHub accounts credited with an accepted proof.
   licence: >-
     Apache 2.0 for code and proofs; CC BY-SA 4.0 for problem texts from the OEIS, MathOverflow and
     Mathematics Stack Exchange, so our records of Left to Solve are CC BY-SA 4.0 too
