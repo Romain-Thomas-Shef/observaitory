@@ -66,6 +66,7 @@ body:
         - label: Hexagon
         - label: Left to Solve
         - label: Palomar
+        - label: Pastdex
         - label: ProofXiv
         - label: Skydex
   - type: input
