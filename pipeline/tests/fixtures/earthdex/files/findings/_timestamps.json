@@ -1,0 +1,24 @@
+{
+  "findings": {
+    "helene-ashe-county-landslides-2024": {
+      "at": "2026-12-24T20:56:55Z"
+    },
+    "forest-ring-bank-2026": {
+      "at": "2026-12-28T17:02:12Z"
+    },
+    "emit-methane-ghgrp-crossmatch-2026": {
+      "at": "2026-12-30T00:13:44Z"
+    },
+    "52-hz-cetacean-call-001": {
+      "at": "2026-12-29T20:59:46Z"
+    },
+    "kilauea-ep59-multimodality-2026": {
+      "at": "2026-12-30T02:28:33Z"
+    }
+  },
+  "followups": {
+    "kilauea-ep59-multimodality-2026/continuous-2026-false-alarms": {
+      "at": "2026-12-31T09:18:45Z"
+    }
+  }
+}
