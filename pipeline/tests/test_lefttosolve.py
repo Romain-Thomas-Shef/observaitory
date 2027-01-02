@@ -140,6 +140,24 @@ def test_other_origins() -> None:
     assert lefttosolve._identifiers("arxiv-1812.02032") == ["arXiv: 1812.02032"]
 
 
+def test_a_corrected_problem_keeps_its_origin_and_subjects() -> None:
+    assert lefttosolve._identifiers("mo-395373-c2") == ["MathOverflow: 395373"]
+    assert lefttosolve._identifiers("oeis-a243677-c3") == ["OEIS: A243677"]
+    proofs = [
+        {"id": "mo-395373-c2", "step": False},
+        {"id": "mo-395373-c2.R1.H1", "step": True},
+        {"id": "opg-graphs-without-c4", "step": False},
+    ]
+    catalogue = {
+        "mo-395373": ["General Topology"],
+        "opg-graphs-without": ["Group Theory"],
+        "opg-graphs-without-c4": ["Combinatorics"],  # its own id comes first
+    }
+    lefttosolve._add_subjects(proofs, catalogue)
+    subjects = [["General Topology"], ["General Topology"], ["Combinatorics"]]
+    assert [p["subjects"] for p in proofs] == subjects
+
+
 def test_a_proof_ending_like_a_step_stays_itself() -> None:
     # Only the parts after the problem are dropped, never the whole id.
     assert lefttosolve._problem("R2") == "R2"
