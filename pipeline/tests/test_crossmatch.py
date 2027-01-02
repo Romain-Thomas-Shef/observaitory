@@ -296,3 +296,15 @@ def test_skydex_site_pages_are_not_findings() -> None:
         identifiers=["original: https://skydex.org/t/stars", "original: https://skydex.org/abc"],
     )
     assert {k for _, k in keys(linked) if k.startswith("skydex:")} == {"skydex:abc"}
+
+
+def test_a_link_to_an_earthdex_finding_is_the_same_work() -> None:
+    linked = at(
+        "askully",
+        "ASK-1",
+        identifiers=[
+            "original: https://earthdex.org/u/someone",
+            "original: https://earthdex.org/abc",
+        ],
+    )
+    assert {k for _, k in keys(linked) if k.startswith("earthdex:")} == {"earthdex:abc"}
