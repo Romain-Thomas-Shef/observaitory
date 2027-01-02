@@ -17,7 +17,7 @@ from pipeline.sources import skydex
 from pipeline.sources.base import Listing, RawRecord
 
 # What we read from each file; a new version reads every file again.
-READ = "1"
+READ = "2"
 # The six topics each finding chooses from, and our field for it where it is not Earth science.
 TOPICS = {
     "geology": None,

@@ -33,11 +33,12 @@ DOWNLOADS_AT_ONCE = 6
 # The lines that credit the people and the AI behind a finding.
 CREDITS = ("discoverer", "found_by", "measured_by")
 # What we read from each file: "ai1" added the declared AI, "ai2" the trailers of its commit,
-# "ai3" its Agent-Model, Agent-Platform and Authored-by trailers, "ai3-t" the page's heading as
+# "ai3" its Agent-Model, Agent-Platform and Authored-by trailers, "ai4" the same with the models of
+# 21 December 2026 in the list (Claude Opus 5.6 and Sonnet 5.6), "-t" the page's heading as
 # the title.
 # "pos" the position of the object and the table of a batch's objects, "pos2" identifiers without
 # links to accounts.
-READ = "ai3-t-pos2"
+READ = "ai4-t-pos2"
 # What we read from the tables of a batch. It ends the fingerprint of batches only, so reading more
 # from tables re-reads the batches and no other finding. "names1" added tables of any name, and
 # the names of the objects; "names2" Gaia numbers in columns such as "dr4_source_id".

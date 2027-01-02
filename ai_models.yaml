@@ -87,6 +87,7 @@ not_ai:
 
 models:
   Anthropic:
+    Claude Opus 5.6: {match: '(claude[-\s._]?)?opus[-\s._]?5[-\s._]6'}
     Claude Opus 5.5: {match: '(claude[-\s._]?)?opus[-\s._]?5[-\s._]5'}
     Claude Opus 4.8: {match: '(claude[-\s._]?)?opus[-\s._]?4[-\s._]8'}
     Claude Opus 4.6: {match: '(claude[-\s._]?)?opus[-\s._]?4[-\s._]6'}
@@ -94,6 +95,7 @@ models:
     Claude Fable 5.1: {match: '(claude[-\s._]?)?fable[-\s._]?5[-\s._]1'}
     # Not the start of a later version, such as 5.3.
     Claude Fable 5: {match: '(claude[-\s._]?)?fable[-\s._]?5(?![-\s._]\d(?!\d))'}
+    Claude Sonnet 5.6: {match: '(claude[-\s._]?)?sonnet[-\s._]?5[-\s._]6'}
     Claude Sonnet 5.5: {match: '(claude[-\s._]?)?sonnet[-\s._]?5[-\s._]5'}
     Claude Haiku 5.5: {match: '(claude[-\s._]?)?haiku[-\s._]?5[-\s._]5'}
     Claude Mythos 5.2: {match: '(claude[-\s._]?)?mythos[-\s._]?5[-\s._]2'}

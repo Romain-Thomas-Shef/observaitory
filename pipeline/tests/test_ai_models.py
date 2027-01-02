@@ -190,3 +190,19 @@ def test_a_description_beside_a_known_name_is_not_an_unknown_ai() -> None:
     assert reader.fields(["GPT-6, newmodel-2"]) == ["GPT-6", ai_models.OTHER]
     assert reader.fields(["newmodel"]) == [ai_models.OTHER]
     assert reader.fields(["claude-code + newtool"]) == ["claude-code", ai_models.OTHER]
+
+
+@pytest.mark.parametrize(
+    ("declared", "model"),
+    [
+        ("Claude Opus 5.6", "Claude Opus 5.6"),
+        ("claude-opus-5-6", "Claude Opus 5.6"),
+        ("Opus 5.6 (1M context)", "Claude Opus 5.6"),
+        ("claude-sonnet-5-6", "Claude Sonnet 5.6"),
+        ("Sonnet 5.6", "Claude Sonnet 5.6"),
+        ("GPT-5.6", "GPT-5.6"),
+    ],
+)
+def test_models_of_21_december_2026_keep_their_version(declared: str, model: str) -> None:
+    stored = ai_models.Reader().fields([declared])
+    assert [n.name for n in ai_models.classify(ai_models.default(), stored).names] == [model]
