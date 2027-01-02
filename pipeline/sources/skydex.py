@@ -382,7 +382,7 @@ def _title(header: dict[str, Any]) -> str | None:
 
 
 # A link to someone's account or repository, and a note in brackets that holds one.
-_ACCOUNT = r"(?:github\.com|gitlab\.com|skydex\.org/u)/"
+_ACCOUNT = r"(?:github\.com|gitlab\.com|(?:skydex|earthdex)\.org/u)/"
 _ACCOUNT_LINK = re.compile(_ACCOUNT, re.I)
 _ACCOUNT_NOTE = re.compile(
     rf"\s*(?:\([^()]*{_ACCOUNT}[^()]*\)|\[[^\[\]]*{_ACCOUNT}[^\[\]]*\])", re.I

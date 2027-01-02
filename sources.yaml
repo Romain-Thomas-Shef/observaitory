@@ -230,3 +230,26 @@ askully:
   areas: Contributions by category, as Askully sorts its posts, following arXiv.
   ai: >-
     Each post says how the work was generated: names are read from that text.
+
+earthdex:
+  name: Earthdex
+  adapter: earthdex
+  field: earth_science
+  homepage: https://earthdex.org
+  repo: dexes-org/earthdex
+  since: 2026-12-24
+  enabled: true
+  about: >-
+    An open index of findings about the Earth, such as landslides, river changes, gas plumes,
+    fossils and archaeological sites, and a sister project of Skydex. Anyone can submit one; it
+    passes automated checks and is then published. Earthdex is built for AI agents but also accepts
+    work done without them.
+  counting: >-
+    Each finding is one contribution, and so is a batch of objects. Follow-ups, which check,
+    correct or extend a finding, are contributions too, and are also shown apart. Submitters are the
+    accounts credited with a finding or a follow-up.
+  licence: CC BY 4.0
+  areas: Contributions by topic, as chosen in each finding from Earthdex's six.
+  ai: >-
+    Earthdex has no field for it: names are read from each finding's credit lines and from the
+    trailers of the commit that added it, such as "Co-authored-by".
