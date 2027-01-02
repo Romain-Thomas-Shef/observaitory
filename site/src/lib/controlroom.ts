@@ -1,4 +1,4 @@
-/** The Control Room: short notes written by a person (spec.md §8.5). Pure functions, so they can be tested. */
+/** The Control Room: notes and conversations written by people (spec.md §8.5). Pure functions, so they can be tested. */
 
 export interface Note {
   /** `<YYYY-MM-DD>-<slug>`, from the file name; the note's address is `/control-room/<id>/`. */
@@ -54,6 +54,8 @@ export function stamp(iso: string): { day: string; time: string } {
 /** The text without its markup, as one line. */
 export const plain = (html: string): string =>
   withoutFigures(html)
+    // A link or an emphasis is part of its line, so "<a>Skydex</a>, where" gets no space.
+    .replace(/<\/?(?:a|abbr|b|code|del|em|i|s|span|strong|sub|sup)\b[^>]*>/gi, "")
     .replace(/<[^>]*>/g, " ")
     .replace(/&nbsp;/g, " ")
     .replace(/&amp;/g, "&")
@@ -94,7 +96,7 @@ ${n.author ? `    <author><name>${escape(n.author)}</name></author>
   return `<?xml version="1.0" encoding="utf-8"?>
 <feed xmlns="http://www.w3.org/2005/Atom" xml:base="${new URL("/", site).href}">
   <title>The Control Room: The observAItory</title>
-  <subtitle>Short notes and observations on AI-assisted research, written by a person.</subtitle>
+  <subtitle>Notes and conversations about AI-assisted research, written by people.</subtitle>
   <link href="${home}"/>
   <link rel="self" href="${new URL("/control-room/feed.xml", site).href}"/>
   <id>${home}</id>
