@@ -30,8 +30,9 @@ PAUSE = 1.0  # seconds after each request, before the next one in its place
 RECORDS_AT_ONCE = 3  # full records read at the same time; the listing is read page by page
 LISTINGS = 3  # tries at a complete list, as the registry can change while we read
 # What we read from each project's files; it ends the fingerprint, so reading more re-reads every
-# entry once. "ai1" added the declared AI; "ai2" reads long descriptions whole.
-READ = ":ai2"
+# entry once. "ai1" added the declared AI; "ai2" reads long descriptions whole;
+# "ai3" knows Claude Opus 5.6 and Sonnet 5.6.
+READ = ":ai3"
 UNREAD = ":ai-unread"  # ends the fingerprint of an entry whose declaration is to be read again
 FILES_AT_ONCE = 50  # projects whose file is read in one query
 PROGRESS = 300  # entries between two lines of progress, about every two minutes

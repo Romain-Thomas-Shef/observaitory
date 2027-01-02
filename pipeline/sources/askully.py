@@ -28,7 +28,7 @@ SITE = "https://askully.org"
 LIST = f"{SITE}/posts/"
 PAUSE = 1.0  # seconds between pages
 LISTINGS = 3  # tries at a complete list, as posts can arrive while we read
-READ = "1"  # what we read from each post's page; a new version reads every page once
+READ = "2"  # what we read from each post's page; a new version reads every page once
 # Askully's domains, which follow arXiv's, as our fields. Astrophysics is astronomy.
 FIELDS = {
     "Computer Science": "computer_science",
