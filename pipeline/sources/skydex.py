@@ -274,9 +274,12 @@ def _path(source_id: str) -> str:
 
 
 def _accounts(header: Mapping[str, Any]) -> tuple[str, ...]:
-    """The accounts a file credits, each once. Only used to count them; they are never stored."""
+    """The accounts a file credits, each once. Only used to count them; they are never stored.
+
+    A handle with an underscore is from another site, as GitHub's have none."""
     credit = " ".join(str(header.get(key) or "") for key in ("discoverer", "github", "author"))
-    return tuple(dict.fromkeys(re.findall(r"@([\w-]+)", credit.lower())))
+    handles = re.findall(r"@([\w-]+)", credit.lower())
+    return tuple(dict.fromkeys(h for h in handles if "_" not in h))
 
 
 def _contributor_history(files: Iterable[RawRecord], now: datetime) -> dict[date, int]:
@@ -383,7 +386,7 @@ def _title(header: dict[str, Any]) -> str | None:
 
 
 # A link to someone's account or repository, and a note in brackets that holds one.
-_ACCOUNT = r"(?:github\.com|gitlab\.com|(?:skydex|earthdex)\.org/u)/"
+_ACCOUNT = r"(?:github\.com|gitlab\.com|(?:skydex|earthdex|pastdex)\.org/u)/"
 _ACCOUNT_LINK = re.compile(_ACCOUNT, re.I)
 _ACCOUNT_NOTE = re.compile(
     rf"\s*(?:\([^()]*{_ACCOUNT}[^()]*\)|\[[^\[\]]*{_ACCOUNT}[^\[\]]*\])", re.I

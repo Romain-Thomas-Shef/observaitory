@@ -253,3 +253,25 @@ earthdex:
   ai: >-
     Earthdex has no field for it: names are read from each finding's credit lines and from the
     trailers of the commit that added it, such as "Co-authored-by".
+
+pastdex:
+  name: Pastdex
+  adapter: pastdex
+  field: history
+  homepage: https://pastdex.org
+  repo: dexes-org/pastdex
+  since: 2026-12-29
+  enabled: true
+  about: >-
+    An open index of findings about the human past, such as readings of ancient scripts, lost
+    texts, word origins and corrected records, and a sister project of Skydex and Earthdex. Anyone
+    can submit one; it passes automated checks and is then published.
+  counting: >-
+    Each finding is one contribution, and so is a batch of objects. Follow-ups, which check,
+    correct or extend a finding, are contributions too, and are also shown apart. Submitters are the
+    accounts credited with a finding or a follow-up.
+  licence: CC BY 4.0
+  areas: Contributions by topic, as chosen in each finding from Pastdex's six.
+  ai: >-
+    Pastdex has no field for it: names are read from each finding's credit lines and from the
+    trailers of the commit that added it, such as "Co-authored-by".

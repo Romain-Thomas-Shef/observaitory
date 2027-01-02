@@ -158,7 +158,7 @@ export const formatChange = (n: number): string =>
 export const HIGHLIGHTED = 5;
 
 /** How many series colours the tokens define (`--s1` …). Beyond that, colours repeat. */
-export const SERIES_COLOURS = 10;
+export const SERIES_COLOURS = 11;
 
 /**
  * A colour for each source, the same in the cells and in Figure 1. Each source prefers a

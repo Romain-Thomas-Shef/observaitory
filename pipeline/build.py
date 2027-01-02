@@ -17,6 +17,7 @@ FIELD_NAMES = {
     "theoretical_cs": "Theoretical computer science",
     "astronomy": "Astronomy",
     "earth_science": "Earth science",
+    "history": "History",
     "physics": "Physics",
     "computer_science": "Computer science",
     "biology": "Biology",

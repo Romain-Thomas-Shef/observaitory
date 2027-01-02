@@ -19,6 +19,7 @@
   --sky: #86a9e8;
   --lemon: #ece07a;
   --violet: #9a6be0;
+  --jade: #2f8f5b;
   --rule: #a9b4c933;
   /* Accent for text: gold, but dark enough to read on a light page */
   --accent: var(--gold);
@@ -41,6 +42,7 @@
   --s8: var(--sky);
   --s9: var(--lemon);
   --s10: var(--violet);
+  --s11: var(--jade);
 
   --f-head: "Quattrocento", Georgia, serif;
   --f-body: "Newsreader", Georgia, serif;
@@ -72,6 +74,7 @@
   --sky: #1f72e4;
   --lemon: #9c8a00;
   --violet: #6a1bb5;
+  --jade: #04664a;
   --rule: #24437a33;
   --accent: #8a5d0c;
   --action: #b3206f;
