@@ -51,6 +51,7 @@ Problem ids name their source: `oeis-a068780`, `Erdos559…`, `mo-38179`, `arxiv
 ## Special cases
 - Some proofs link to a pull request on GitHub and 2,837 to a receipt on the site; we link to the problem's page instead, which every proof has.
 - 1,259 proofs are of a variant of another problem (`variantOf`). Each counts as a proof of its own.
+- **Corrected problems** (seen since 2026-12-28): when the statement of a problem is corrected, Left to Solve adds a problem with a new id, `mo-395373-c2` for `mo-395373`, and its page says "Corrects mo-395373". On 2 January, 4,859 accepted proofs were of corrected problems, 4,354 of them also listed with a proof of the original. Each counts as a proof of its own, like variants. The catalogue lists only the original id, so subjects and identifiers are taken from it.
 
 ## Declared AI in reductions
 Added 2026-12-19. A problem proved by reduction to its steps is listed once all its steps are, with the agent `reduction` and no model: 2,093 of 69,638 proofs on 19 December, 426 of them results. The pull request that made the reduction declares its agent and model in "Agent:" and "Model:" lines (9 of a sample of 10), as Left to Solve asks of every pull request. We read those two lines only, through GitHub's query API, 50 pull requests to a query: about 45 queries for the first run, then only new reductions. The 3,239 proofs with no agent or model at all were left as they are: none of a sample of 10 pull requests declared one.

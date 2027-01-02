@@ -46,6 +46,8 @@ AREAS = (
 OTHER_AREA = "Other"
 # A step's id is its problem's id followed by the parts of the reduction, e.g. `.R3.H1`.
 _REDUCTION_PART = re.compile(r"^[RH]\d+$")
+# A problem whose statement was corrected gets a new id, `mo-395373-c2` for `mo-395373`.
+_CORRECTION = re.compile(r"-c\d+$")
 # Identifiers that name the problem at its origin, for crossmatching.
 _ORIGINS = (
     (re.compile(r"^oeis-a(\d+)$", re.I), lambda n: f"OEIS: A{int(n):06d}"),
@@ -199,10 +201,14 @@ def _subjects(problem: str, fields: object) -> list[str]:
 
 
 def _add_subjects(proofs: list[dict[str, Any]], catalogue: Mapping[str, list[str]]) -> None:
-    """Give each proof the subjects of its problem; a step takes those of the problem it is for."""
+    """Give each proof the subjects of its problem; a step takes those of the problem it is for.
+
+    The catalogue lists a corrected problem under its original id only."""
     matched = 0
     for proof in proofs:
         problem = _problem(proof["id"]) if proof["step"] else proof["id"]
+        if problem not in catalogue:
+            problem = _original(problem)
         matched += problem in catalogue
         proof["subjects"] = catalogue.get(problem, [])
     if proofs and matched < LEAST_MATCHED * len(proofs):
@@ -224,12 +230,18 @@ def _problem(step_id: str) -> str:
     return ".".join(parts)
 
 
+def _original(problem_id: str) -> str:
+    """Return the id a problem had before its statement was corrected, or the same id."""
+    return _CORRECTION.sub("", problem_id)
+
+
 def _area(problem_id: str) -> str:
     lowered = problem_id.lower()
     return next((name for start, name in AREAS if lowered.startswith(start)), OTHER_AREA)
 
 
 def _identifiers(problem_id: str) -> list[str]:
+    problem_id = _original(problem_id)
     for pattern, identifier in _ORIGINS:
         if match := pattern.match(problem_id):
             return [identifier(match.group(1))]
