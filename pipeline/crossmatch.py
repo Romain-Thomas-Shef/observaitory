@@ -30,7 +30,7 @@ _OWN_NAMESPACE = {"hexagon": "hex"}
 # Sources where an arXiv id names the paper a problem was taken from, not the work itself.
 _ARXIV_IS_PROBLEM = {"lefttosolve"}
 # Sources where a DOI names the data or the papers a finding used, not the finding itself.
-_DOI_IS_MATERIAL = {"earthdex"}
+_DOI_IS_MATERIAL = {"earthdex", "pastdex"}
 
 _OEIS = re.compile(r"\bA(\d{6})\b")
 # After "problem" or "#", any number. Straight after the name, as in "Erdős 689: …", only
@@ -58,6 +58,7 @@ _ORIGINALS = (
     # A finding's page; the site's other pages (/t/, /u/, …) have a slash in their address.
     (re.compile(r"skydex\.org/([a-z0-9][\w.-]*)/?(?:[?#]|$)", re.I), "skydex"),
     (re.compile(r"earthdex\.org/([a-z0-9][\w.-]*)/?(?:[?#]|$)", re.I), "earthdex"),
+    (re.compile(r"pastdex\.org/([a-z0-9][\w.-]*)/?(?:[?#]|$)", re.I), "pastdex"),
 )
 
 # Identifiers that name a problem, as the adapters label them.
@@ -229,6 +230,7 @@ _WORK_ORDER = (
     "clawxiv",
     "skydex",
     "earthdex",
+    "pastdex",
     "doi",
     "arxiv",
     "aixiv",

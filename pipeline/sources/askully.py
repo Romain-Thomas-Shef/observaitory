@@ -43,7 +43,7 @@ FIELDS = {
 # "Also posted at" links, given by the submitter, to places where the post is the same work.
 # An arXiv link there is an earlier preprint by the same author, not this work, so it is left out.
 _SAME_WORK = re.compile(
-    r"^https?://(?:www\.)?(?:skydex\.org|earthdex\.org|palomar-registry\.org|hexagonmath\.org|"
+    r"^https?://(?:www\.)?(?:skydex\.org|earthdex\.org|pastdex\.org|palomar-registry\.org|hexagonmath\.org|"
     r"github\.com/openai/math|doi\.org|zenodo\.org)/",
     re.I,
 )
