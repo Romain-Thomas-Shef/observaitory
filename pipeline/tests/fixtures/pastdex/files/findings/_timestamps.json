@@ -1,0 +1,30 @@
+{
+ "findings": {
+  "antikythera-mechanism-venus-001": {
+   "at": "2026-12-29T20:54:20Z",
+   "sha": "3610d26"
+  },
+  "arabian-nights-jullanar-001": {
+   "at": "2026-12-29T20:28:04Z",
+   "sha": "b5b82ee"
+  },
+  "goryeosa-solar-eclipses-001": {
+   "at": "2026-12-29T23:48:45Z",
+   "sha": "1998c4f"
+  },
+  "edh-list-concordance-audit-001": {
+   "at": "2026-12-30T00:13:00Z",
+   "sha": "62a879e"
+  },
+  "lunar-eclipses-1808-001": {
+   "at": "2026-12-30T17:53:37Z",
+   "sha": "656365d"
+  }
+ },
+ "followups": {
+  "goryeosa-solar-eclipses-001/g085-wonjong-year-eleven": {
+   "at": "2026-12-30T08:46:41Z",
+   "sha": "0c7b597"
+  }
+ }
+}

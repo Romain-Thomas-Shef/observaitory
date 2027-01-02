@@ -1,11 +1,12 @@
 """Earthdex: findings about the Earth kept as Markdown files on GitHub, in the format of Skydex.
 
-What is counted, and why, is in docs/sources/earthdex.md.
+What is counted, and why, is in docs/sources/earthdex.md. Pastdex, which was split from Earthdex,
+is read by the same code with its own topics (pastdex.py).
 """
 
 import json
 import subprocess
-from collections.abc import Iterator, Mapping
+from collections.abc import Collection, Iterator, Mapping
 from datetime import datetime
 
 import httpx
@@ -30,7 +31,12 @@ TOPICS = {
 
 
 def fetch(
-    source: Source, known: Mapping[str, str | None], client: httpx.Client, now: datetime
+    source: Source,
+    known: Mapping[str, str | None],
+    client: httpx.Client,
+    now: datetime,
+    *,
+    topics: Mapping[str, str | None] = TOPICS,
 ) -> Listing:
     """List every finding and follow-up. All are read each day, from one small clone."""
     repository = Repository(client, source.settings["repo"])
@@ -67,7 +73,7 @@ def fetch(
         if known.get(record_id) != listed[record_id]:
             wanted.append(source_id)
             topic = headers[source_id].get("topic")
-            if "/" not in source_id and topic not in TOPICS:
+            if "/" not in source_id and topic not in topics:
                 warnings.append(f"{source_id}: unknown topic {topic!r}, stored without an area")
 
     trailers: dict[str, str] = {}
@@ -111,26 +117,32 @@ def fetch(
     )
 
 
-def to_records(source: Source, raw: RawRecord) -> Iterator[Record]:
+def to_records(
+    source: Source,
+    raw: RawRecord,
+    *,
+    topics: Mapping[str, str | None] = TOPICS,
+    open_places: Collection[str] = ("public",),
+) -> Iterator[Record]:
     """Turn one file into a record. Names, labels and places in the file are left behind."""
     header = skydex._header(raw.text)
     finding, _, follow_up = raw.source_id.partition("/")
-    topic = header.get("topic") if header.get("topic") in TOPICS and not follow_up else None
+    topic = header.get("topic") if header.get("topic") in topics and not follow_up else None
     # Some places are withheld to protect them. Coordinates are never stored, and identifiers,
-    # which could name the place, only when the finding says that its place is public.
-    public = header.get("location") == "public"
+    # which could name the place, only when the finding says that it has nothing to protect.
+    shown = header.get("location") in open_places
     yield Record(
         record_id=f"{source.key}:{raw.source_id}",
         source=source.key,
         source_id=raw.source_id,
         url=f"{source.homepage}/{finding}" + (f"#followup-{follow_up}" if follow_up else ""),
         title=skydex._title(header) or raw.source_id,
-        field=TOPICS.get(topic) or source.field,
+        field=topics.get(topic) or source.field,
         subfield=topic.capitalize() if topic else None,
         kind="follow_up" if follow_up else "result",
         parent_id=f"{source.key}:{finding}" if follow_up else None,
         batch_size=skydex._batch(header),
-        identifiers=skydex._identifiers(header.get("identifiers")) if public else [],
+        identifiers=skydex._identifiers(header.get("identifiers")) if shown else [],
         ai_models=skydex._declared_ai(header, raw.ai_lines),
         published_at=raw.published_at,
         fetched_at=raw.fetched_at,

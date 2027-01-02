@@ -31,15 +31,15 @@ FOLLOW_UP = f"{KILAUEA}/continuous-2026-false-alarms"
 class FakeGitHub:
     """Answers from the saved files."""
 
-    def __init__(self, monkeypatch: pytest.MonkeyPatch) -> None:
+    def __init__(self, monkeypatch: pytest.MonkeyPatch, fixtures: Path = FIXTURES) -> None:
         self.trees = {
-            "findings": json.loads((FIXTURES / "findings.json").read_text()),
-            "findings/followups": json.loads((FIXTURES / "followups.json").read_text()),
+            "findings": json.loads((fixtures / "findings.json").read_text()),
+            "findings/followups": json.loads((fixtures / "followups.json").read_text()),
         }
-        root = FIXTURES / "files"
+        root = fixtures / "files"
         self.texts = {p.relative_to(root).as_posix(): p.read_text() for p in root.rglob("*.md")}
         self.timestamps = json.loads((root / "findings/_timestamps.json").read_text())
-        self.log = (FIXTURES / "added.log").read_text()
+        self.log = (fixtures / "added.log").read_text()
         self.client = httpx.Client(transport=httpx.MockTransport(self.answer))
         monkeypatch.setattr(Repository, "texts", lambda _, *patterns: self.texts)
         monkeypatch.setattr(Repository, "added_by", lambda _, folder: read_added(self.log))
